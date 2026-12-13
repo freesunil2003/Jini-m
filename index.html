@@ -78,6 +78,7 @@
   .nclock{text-align:center;opacity:.75}
   #clock{font-family:Sora,system-ui,sans-serif;font-size:clamp(54px,17vmin,170px);font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
   #date{font-size:clamp(14px,3.2vmin,24px);opacity:.6;margin-top:6px}
+  #nPlace{font-size:clamp(15px,3.4vmin,26px);font-weight:600;margin-top:4px}
   .ncards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:2vmin}
   .ncard{display:flex;align-items:center;gap:2.4vmin;padding:2.2vmin;border-radius:18px;background:rgba(255,194,74,.06);border:1px solid rgba(255,194,74,.14);min-width:0}
   .ncard div{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -142,6 +143,11 @@
   #gset .btns button{flex:1;font:inherit;font-size:16px;padding:13px;border-radius:14px;border:0;background:#24272c;color:var(--ink)}
   #gset .btns button.main{background:var(--c);color:#1a1300;font-weight:700}
   #gset .card{max-height:calc(100dvh - 36px);overflow:auto}
+  #gPeopleBox{display:flex;flex-direction:column;gap:6px;font-size:14px}
+  #gPeople{display:flex;flex-direction:column;gap:6px;opacity:.85}
+  .prow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:#0A0B0D}
+  .prow button{font:inherit;width:36px;height:36px;border-radius:50%;border:0;background:#24272c;color:var(--ink)}
+  #gModelNow{font-size:12px;opacity:.6}
   #gset textarea{font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--c-dim);background:#0A0B0D;color:var(--ink);resize:vertical}
   #camb{position:fixed;top:calc(8px + env(safe-area-inset-top));left:12px;z-index:6;font-size:12px;color:#FF7A59;opacity:.8;pointer-events:none}
   #camb[hidden]{display:none}
@@ -198,7 +204,7 @@
 
 <!-- Night view -->
 <section id="night">
-  <div class="nclock"><div id="clock">--:--</div><div id="date"></div></div>
+  <div class="nclock"><div id="clock">--:--</div><div id="date"></div><div id="nPlace"></div></div>
   <div class="ncards">
     <div class="ncard"><canvas id="moonC" width="120" height="120"></canvas><div><b id="tithi">Chaand</b><span id="moonTxt"></span></div></div>
     <div class="ncard"><div id="wxNow">--°</div><div><b id="wxTxt">Mausam…</b><span id="wxPlace"></span></div></div>
@@ -239,11 +245,18 @@
     <p id="gsetMsg"></p>
     <label>API key<input id="gKey" type="password" autocomplete="off" placeholder="AIza…"></label>
     <label>Awaaz (male)<select id="gVoice"><option>Charon</option><option>Puck</option><option>Fenrir</option><option>Orus</option></select></label>
-    <label>Model<input id="gModel" autocomplete="off"></label>
+    <label>Model<select id="gModel">
+      <option value="auto">Auto (jo chale, apne aap)</option>
+      <option value="gemini-3.8-live">Gemini 3.8 Live</option>
+      <option value="gemini-3.1-flash-live-preview">Gemini 3.1 Flash Live</option>
+      <option value="gemini-2.5-flash-native-audio-preview-12-2025">Gemini 2.5 Flash audio (Dec)</option>
+      <option value="gemini-2.5-flash-native-audio-preview-09-2025">Gemini 2.5 Flash audio (Sep)</option>
+    </select><small id="gModelNow"></small></label>
     <label>Chehre ka rang<select id="gAcc"><option value="#FFC24A">Amber</option><option value="#7FD3FF">Neela</option><option value="#9BE59B">Hara</option></select></label>
     <label>Tumhara naam<input id="gName" autocomplete="off" placeholder="JINI isi naam se bulayega"></label>
     <label>Shahar (mausam ke liye, khaali = phone ki location)<input id="gCity" autocomplete="off" placeholder="jaise Delhi"></label>
     <label>JINI ki yaadein (ek line = ek baat)<textarea id="gFacts" rows="3" placeholder="class 8 mein padhta hai"></textarea></label>
+    <div id="gPeopleBox"><span>Jaan-pehchaan wale log</span><div id="gPeople"></div></div>
     <label class="row"><input type="checkbox" id="gWatch"> Camera dost: chehra aur mood pehchaano (camera on rahega, photo kahin nahi jaati)</label>
     <label class="row"><input type="checkbox" id="gHalf"> JINI ke bolte waqt mic band (speaker ki goonj se bachne ke liye)</label>
     <p class="note">Key sirf isi phone ke browser mein save hoti hai. Key aistudio.google.com se banti hai.</p>
@@ -403,7 +416,8 @@ function drawFace(){
   const s = Math.min(fw/108, fh/(S.mode === 'tutor' ? 104 : 118)) * (S.mode === 'night' ? 0.62 : 1);   // features (~84 x 100 units) fill the rectangle
   const acc = cfg.accent;
   ctx.save();
-  ctx.translate(fx + fw/2, fy + fh*0.5 - S.bounce*4*s/3);
+  const shk = S.shakeUntil && performance.now() < S.shakeUntil ? Math.sin(performance.now() / 28) * 5 * s * ((S.shakeUntil - performance.now()) / 2000) : 0;
+  ctx.translate(fx + fw/2 + shk, fy + fh*0.5 - S.bounce*4*s/3);
   ctx.scale(s, s);
   ctx.translate(-100, -104);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -728,11 +742,20 @@ const LS = {
 const cfg = {
   key:   LS.get('jini_key', ''),
   voice: LS.get('jini_voice', 'Charon'),
-  model: LS.get('jini_model', 'gemini-3.8-live'),
+  model: LS.get('jini_model2', 'auto'),
   half:  LS.get('jini_half', '1') === '1',
   accent: LS.get('jini_accent', '#FFC24A'),
   city: LS.get('jini_city', '')
 };
+/* Gemini Live models, sabse naya pehle. "auto" mein jo na chale uske baad agla apne aap try hota hai. */
+const LIVE_MODELS = ['gemini-3.8-live', 'gemini-3.1-flash-live-preview',
+  'gemini-2.5-flash-native-audio-preview-12-2025', 'gemini-2.5-flash-native-audio-preview-09-2025'];
+function modelList(){
+  if (cfg.model !== 'auto') return [cfg.model];
+  const ok = LS.get('jini_model_ok', '');
+  return ok && LIVE_MODELS.includes(ok) ? [ok, ...LIVE_MODELS.filter(m => m !== ok)] : LIVE_MODELS.slice();
+}
+const curModel = () => { const l = modelList(); return l[Math.min(G.mi || 0, l.length - 1)]; };
 const WS_OVERRIDE = new URLSearchParams(location.search).get('ws');   // local testing only
 
 const G = { ws:null, want:false, ready:false, fails:0, greeted:false,
@@ -744,7 +767,7 @@ const G = { ws:null, want:false, ready:false, fails:0, greeted:false,
    MEMORY  (name + facts, kept on this phone)
    ========================================================= */
 const MEM = (() => { try { return JSON.parse(LS.get('jini_mem', '{}')) || {}; } catch(_){ return {}; } })();
-MEM.name = MEM.name || ''; MEM.facts = Array.isArray(MEM.facts) ? MEM.facts : [];
+MEM.name = MEM.name || ''; MEM.facts = Array.isArray(MEM.facts) ? MEM.facts : []; MEM.people = Array.isArray(MEM.people) ? MEM.people : [];
 function saveMem(){ LS.set('jini_mem', JSON.stringify(MEM)); }
 
 /* =========================================================
@@ -824,7 +847,7 @@ async function faceWatch(on){
     try {
       const vision = await import(MP + '/vision_bundle.mjs');
       const files = await vision.FilesetResolver.forVisionTasks(MP + '/wasm');
-      const opts = d => ({ baseOptions:{ modelAssetPath: FACE_MODEL, delegate: d }, runningMode:'VIDEO', numFaces:1, outputFaceBlendshapes:true });
+      const opts = d => ({ baseOptions:{ modelAssetPath: FACE_MODEL, delegate: d }, runningMode:'VIDEO', numFaces:3, outputFaceBlendshapes:true });
       try { CAM.lm = await vision.FaceLandmarker.createFromOptions(files, opts('GPU')); }
       catch(_){ CAM.lm = await vision.FaceLandmarker.createFromOptions(files, opts('CPU')); }
     } catch(e){
@@ -859,20 +882,78 @@ function watchStep(){
   if (CAM.lm && camv.readyState >= 2 && !shot.classList.contains('show') && S.mode !== 'night' && camv.currentTime !== CAM.lastVT){
     CAM.lastVT = camv.currentTime;
     let r = null; try { r = CAM.lm.detectForVideo(camv, now); } catch(_){}
-    const lm = r && r.faceLandmarks && r.faceLandmarks[0];
-    if (lm){
-      S.tLookX = Math.max(-1, Math.min(1, -(lm[1].x*2 - 1) * 1.4));   // look at the person (front camera is not mirrored)
-      S.tLookY = Math.max(-1, Math.min(1, (lm[1].y*2 - 1) * 1.1));
+    const L = (r && r.faceLandmarks) || [];
+    if (L.length){
+      const faces = L.map((lm, i) => ({ lm, i, size: dist2(lm[234], lm[454]), looking: isLooking(lm), sig: faceSig(lm) }));
+      const main = faces.reduce((a, b) => b.size > a.size ? b : a);          // sabse paas wala chehra
+      S.tLookX = Math.max(-1, Math.min(1, -(main.lm[1].x*2 - 1) * 1.4));    // look at the person (front camera is not mirrored)
+      S.tLookY = Math.max(-1, Math.min(1, (main.lm[1].y*2 - 1) * 1.1));
       S.nextSaccade = 1.5;
       if (!CAM.faceOn && now - CAM.lastFace > 60000) onFaceArrive();
       CAM.faceOn = true; CAM.lastFace = now;
-      const e = r.faceBlendshapes && r.faceBlendshapes[0] ? readEmotion(r.faceBlendshapes[0].categories) : 'normal';
-      document.getElementById('emoTag').textContent = EMO_TXT[e];
+      const bs = r.faceBlendshapes && r.faceBlendshapes[main.i];
+      const e = bs ? readEmotion(bs.categories) : 'normal';
+      document.getElementById('emoTag').textContent = EMO_TXT[e] + (faces.length > 1 ? ' · ' + faces.length + ' log' : '');
       if (e !== CAM.emoCand){ CAM.emoCand = e; CAM.emoSince = now; }
       else if (e !== CAM.emo && now - CAM.emoSince > 1500){ CAM.emo = e; onEmotion(e); }
-    } else { if (now - CAM.lastFace > 1500) document.getElementById('emoTag').textContent = 'Koi nahi'; if (CAM.faceOn && now - CAM.lastFace > 4000){ CAM.faceOn = false; CAM.emo = CAM.emoCand = 'normal'; } }
+      // owner ka chehra seekho: jab woh akela, seedha dekh raha ho
+      if (faces.length === 1 && main.looking && MEM.name && !MEM.ownerSig){
+        CAM.ownAcc = addSig(CAM.ownAcc, main.sig);
+        if (CAM.ownAcc.n >= 40){ MEM.ownerSig = avgSig(CAM.ownAcc); saveMem(); }
+      }
+      // koi aur bhi saamne khada hai aur JINI ko dekh raha hai?
+      if (faces.length >= 2){
+        const guest = MEM.ownerSig
+          ? faces.reduce((a, b) => sigDist(b.sig, MEM.ownerSig) > sigDist(a.sig, MEM.ownerSig) ? b : a)
+          : faces.reduce((a, b) => b.size < a.size ? b : a);
+        if (guest.looking){
+          if (!CAM.guestSince){ CAM.guestSince = now; CAM.gAcc = null; }
+          CAM.gAcc = addSig(CAM.gAcc, guest.sig);
+          if (now - CAM.guestSince > 2000 && now - (CAM.lastGuest || -1e9) > 3*60000) onGuest(avgSig(CAM.gAcc));
+        }
+      } else CAM.guestSince = 0;
+    } else {
+      CAM.guestSince = 0;
+      if (now - CAM.lastFace > 1500) document.getElementById('emoTag').textContent = 'Koi nahi';
+      if (CAM.faceOn && now - CAM.lastFace > 4000){ CAM.faceOn = false; CAM.emo = CAM.emoCand = 'normal'; }
+    }
   }
   setTimeout(watchStep, 180);
+}
+/* chehre ki halki pehchaan: landmarks ke beech ke anupaat (sirf andaza, isliye JINI poochh ke pakka karta hai) */
+const dist2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const dist3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, (a.z - b.z));
+function isLooking(lm){
+  const w = lm[263].x - lm[33].x; if (Math.abs(w) < 1e-4) return false;
+  const yaw = (lm[1].x - (lm[33].x + lm[263].x) / 2) / w;
+  const pitch = (lm[1].y - (lm[33].y + lm[263].y) / 2) / Math.abs(w);
+  return Math.abs(yaw) < 0.16 && pitch > 0.2 && pitch < 0.95;
+}
+function faceSig(lm){
+  const d = dist3(lm[33], lm[263]) || 1, f = (a, b) => dist3(lm[a], lm[b]) / d;
+  return [f(133,362), f(6,1), f(10,6), f(234,454), f(10,152), (f(33,1) + f(263,1)) / 2, (f(6,61) + f(6,291)) / 2, f(1,152), (f(234,1) + f(454,1)) / 2];
+}
+function addSig(acc, s){ acc = acc || { sum: s.map(() => 0), n: 0 }; s.forEach((v, i) => acc.sum[i] += v); acc.n++; return acc; }
+const avgSig = acc => acc.sum.map(v => +(v / acc.n).toFixed(4));
+const sigDist = (a, b) => a.reduce((t, v, i) => t + Math.abs(v - b[i]) / (Math.abs(b[i]) || 1), 0) / a.length;
+function guestFrame(){
+  const w0 = camv.videoWidth || 640, h0 = camv.videoHeight || 480, sc = Math.min(1, 640 / Math.max(w0, h0));
+  const c = document.createElement('canvas'); c.width = Math.round(w0*sc); c.height = Math.round(h0*sc);
+  c.getContext('2d').drawImage(camv, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.8).split(',')[1];
+}
+function onGuest(sig){
+  CAM.lastGuest = performance.now(); CAM.guestSig = sig;
+  if (!G.ready || S.asleep || MUS.playing) return;
+  const known = MEM.people.filter(p => p.sig).map(p => ({ p, d: sigDist(sig, p.sig) })).sort((a, b) => a.d - b.d);
+  const best = known[0], second = known[1];
+  const owner = MEM.name || 'user';
+  setMood('excited', 2000); S.bounce = 1;
+  try { G.ws.send(JSON.stringify({ realtimeInput:{ video:{ data: guestFrame(), mimeType:'image/jpeg' } } })); } catch(_){}
+  if (best && best.d < 0.08 && (!second || best.d < 0.75 * second.d))
+    sendText(`[Camera note] ${owner} ke saath koi aur JINI ko dekh raha hai. Shayad ye ${best.p.name} hain${best.p.rishta ? ' (' + best.p.rishta + ')' : ''}. Pakka nahi hai, isliye pehle pyaar se poochho "Kya aap ${best.p.name} ho?". Haan kahein to naam leke baat karo aur remember_person dobara bulao.`);
+  else
+    sendText(`[Camera note] ${owner} ke saath ek naya vyakti JINI ko dekh raha hai (photo abhi bheji hai). Pyaar se namaste karo, unka naam aur ${owner} se rishta poochho, aur 2-3 baatein karo. Naam pata chale to remember_person se save karo.`);
 }
 function onFaceArrive(){
   setMood('hasna', 1800); S.bounce = 1;
@@ -898,6 +979,8 @@ Apni feeling dikhane ke liye set_mood tool use karo: joke pe hasna, sahi jawab p
 YAADDASHT
 User ka naam: ${MEM.name || 'abhi pata nahi. Pehli baat mein pyaar se naam poochho aur set_user_name se save karo.'}
 Tumhe ye baatein yaad hain: ${MEM.facts.length ? MEM.facts.join('; ') : 'abhi kuch nahi'}.
+Tum in logon ko jaante ho: ${MEM.people.length ? MEM.people.map(p => p.name + (p.rishta ? ' (' + p.rishta + ')' : '') + (p.baat ? ': ' + p.baat : '')).join('; ') : 'abhi kisi ko nahi'}.
+Camera se kisi naye vyakti ka pata chale to unse baat karo aur remember_person se unka naam, rishta aur ek-do baatein save karo. Kisi ko pehchaanne ka sirf andaza hota hai, isliye pehle poochh ke pakka karo.
 User koi kaam ki baat bataye (class, school, pasand, birthday, ghar wale) to remember_fact se save karo. Naam kabhi kabhi lo, har line mein nahi.
 
 COMMANDS
@@ -958,6 +1041,8 @@ const TOOLS = [{ functionDeclarations: [
     parameters:{ type:'OBJECT', properties:{
       title:{ type:'STRING' },
       svg:{ type:'STRING', description:'Poora <svg> code, viewBox="0 0 400 300", gehre background pe chamakte rang (#FFC24A, #7FD3FF, #9BE59B, #FF7A6B, white), text labels font-size 16+. Sirf basic shapes, koi image ya script nahi.' } }, required:['svg'] } },
+  { name:'remember_person', description:'User ke saath aaye kisi vyakti ko yaad rakho (naam, rishta, unki koi baat). Camera dost on ho to unka chehra bhi yaad ho jaata hai.',
+    parameters:{ type:'OBJECT', properties:{ name:{ type:'STRING' }, rishta:{ type:'STRING', description:'User se rishta, jaise dost, bhai, maa' }, baat:{ type:'STRING', description:'Unke baare mein koi baat' } }, required:['name'] } },
   { name:'face_watch', description:'Camera dost on/off: JINI user ka chehra dekh ke aankhein milata hai aur mood pehchaanta hai.',
     parameters:{ type:'OBJECT', properties:{ on:{ type:'BOOLEAN' } }, required:['on'] } }
 ]}];
@@ -1046,7 +1131,7 @@ async function liveStart(){
     showSub('Mic ke liye page https:// link se kholo (file se nahi).', 6000); setMood('udaas', 3000); return;
   }
   if (!cfg.key && !WS_OVERRIDE){ openSettings('Pehle apni Gemini API key daalo.'); return; }
-  G.want = true; G.fails = 0; setLiveUI('wait');
+  G.want = true; G.fails = 0; G.mi = 0; setLiveUI('wait');
   try { await startAudio(); }
   catch(e){ G.want = false; stopAudio(); setLiveUI('off'); blockedHelp(); return; }
   connect();
@@ -1061,7 +1146,7 @@ function connect(){
     'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=' + encodeURIComponent(cfg.key);
   const ws = new WebSocket(url); G.ws = ws; G.ready = false;
   ws.onopen = () => ws.send(JSON.stringify({ setup:{
-    model: 'models/' + cfg.model,
+    model: 'models/' + curModel(),
     generationConfig:{ responseModalities:['AUDIO'], speechConfig:{ voiceConfig:{ prebuiltVoiceConfig:{ voiceName: cfg.voice } } } },
     systemInstruction:{ parts:[{ text: sysPrompt() }] },
     tools: G.noSearch ? TOOLS : TOOLS.concat([{ googleSearch:{} }]),
@@ -1076,7 +1161,15 @@ function connect(){
     if (G.ws !== ws) return;
     G.ws = null; G.ready = false;
     if (!G.want) return;
-    if (!G.noSearch && /search|grounding|tool/i.test(ev.reason || '')){ G.noSearch = true; setTimeout(() => G.want && connect(), 300); return; }
+    const why = ev.reason || '';
+    const keyBad = /api[_ ]?key|API_KEY_INVALID/i.test(why);
+    const modelBad = !keyBad && /not found|not supported|unsupported|model|quota|exhausted|rate.?limit|resource/i.test(why);
+    if (modelBad && cfg.model === 'auto' && (G.mi || 0) < modelList().length - 1){      // agla model try karo
+      G.mi = (G.mi || 0) + 1; G.fails = 0;
+      showSub('Model badal raha hoon: ' + curModel(), 3000); setLiveUI('wait');
+      setTimeout(() => G.want && connect(), 400); return;
+    }
+    if (!G.noSearch && /search|grounding|tool/i.test(why)){ G.noSearch = true; setTimeout(() => G.want && connect(), 300); return; }
     const fatal = ev.code === 1007 || ev.code === 1008 || /api key|permission|not found|invalid|quota/i.test(ev.reason || '');
     if (fatal || ++G.fails > 4){
       liveStop(); showSub('Gemini: ' + (ev.reason || ('connection band, code ' + ev.code)), 7000); setMood('udaas', 3000);
@@ -1091,7 +1184,7 @@ function sendText(t){
 }
 function onServer(m){
   if (m.setupComplete){
-    G.ready = true; G.fails = 0; setLiveUI('on');
+    G.ready = true; G.fails = 0; setLiveUI('on'); LS.set('jini_model_ok', curModel()); G.mi = 0;   // chalne wala model ab list mein pehla hai
     if (G.wakeGreet){ const t = G.wakeGreet; G.wakeGreet = ''; sendText(t); }
     else if (!G.greeted){ G.greeted = true; sendText(MEM.name ? `${MEM.name} ko naam leke ek line mein namaste bolo.` : 'Namaste bolo, ek line mein apna parichay do aur user ka naam poochho.'); }
     return;
@@ -1159,6 +1252,16 @@ async function handleTools(calls){
         else { stepIdx = Math.max(0, Math.min(custom.steps.length - 1, (parseInt(a.step, 10) || 1) - 1)); curSub = '📷 Sawal'; if (G.teach) G.teach.visited.add(stepIdx); if (S.mode !== 'tutor') setMode('tutor'); else renderLesson(); S.tLookX = 0.6; }
       }
       else if (c.name === 'set_user_name' && a.name){ MEM.name = String(a.name).trim().slice(0, 40); saveMem(); setMood('hasna', 2000); }
+      else if (c.name === 'remember_person' && a.name){
+        const nm = String(a.name).trim().slice(0, 40);
+        let p = MEM.people.find(x => x.name.toLowerCase() === nm.toLowerCase());
+        if (!p){ p = { name:nm }; MEM.people.push(p); if (MEM.people.length > 30) MEM.people.shift(); }
+        if (a.rishta) p.rishta = String(a.rishta).slice(0, 40);
+        if (a.baat) p.baat = String(a.baat).slice(0, 160);
+        if (CAM.guestSig) p.sig = p.sig ? p.sig.map((v, i) => +((v + CAM.guestSig[i]) / 2).toFixed(4)) : CAM.guestSig;
+        saveMem(); setMood('hasna', 1800);
+        res = { ok:true, chehra_yaad: !!p.sig };
+      }
       else if (c.name === 'remember_fact' && a.fact){
         const f = String(a.fact).trim().slice(0, 160);
         if (!MEM.facts.includes(f)){ MEM.facts.push(f); if (MEM.facts.length > 40) MEM.facts.shift(); saveMem(); }
@@ -1201,6 +1304,16 @@ function geoNow(){
     navigator.geolocation.getCurrentPosition(p => ok({ lat:p.coords.latitude, lon:p.coords.longitude }), () => no(new Error('location ki permission nahi mili')), { timeout:9000, maximumAge:3600e3 });
   });
 }
+async function placeName(c){                      // GPS se shahar/mohalle ka naam (BigDataCloud, free)
+  const key = c.lat.toFixed(2) + ',' + c.lon.toFixed(2);
+  try { const old = JSON.parse(LS.get('jini_place', '{}')); if (old.key === key && old.name) return old.name; } catch(_){}
+  try {
+    const j = await (await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en&latitude=' + c.lat + '&longitude=' + c.lon)).json();
+    const loc = j.locality && j.city && j.locality !== j.city ? j.locality + ', ' + j.city : (j.city || j.locality || j.principalSubdivision);
+    if (loc){ LS.set('jini_place', JSON.stringify({ key, name: loc })); return loc; }
+  } catch(_){}
+  return 'Aapke yahan';
+}
 async function wxCoords(city){
   city = (city || cfg.city || '').trim();
   if (city){
@@ -1209,8 +1322,8 @@ async function wxCoords(city){
     if (!g) throw new Error(city + ' naam ka shahar nahi mila');
     return { lat:g.latitude, lon:g.longitude, place:g.name };
   }
-  try { const c = await geoNow(); LS.set('jini_geo', JSON.stringify(c)); return { ...c, place:'Aapke yahan' }; }
-  catch(e){ const s = LS.get('jini_geo', ''); if (s) return { ...JSON.parse(s), place:'Aapke yahan' }; throw new Error('Setting mein apna shahar likho, ya location Allow karo'); }
+  try { const c = await geoNow(); LS.set('jini_geo', JSON.stringify(c)); return { ...c, place: await placeName(c) }; }
+  catch(e){ const s = LS.get('jini_geo', ''); if (s){ const c = JSON.parse(s); return { ...c, place: await placeName(c) }; } throw new Error('Setting mein apna shahar likho, ya location Allow karo'); }
 }
 async function fetchWeather(force, city){
   if (!force && !city && WX.data && Date.now() - WX.at < 30*60e3) return WX.data;
@@ -1263,7 +1376,8 @@ async function renderNight(){
     const w = await fetchWeather(false);
     document.getElementById('wxNow').textContent = w.abhi.icon + ' ' + w.abhi.temp + '°';
     document.getElementById('wxTxt').textContent = w.abhi.haal;
-    document.getElementById('wxPlace').textContent = (cfg.city ? w.jagah + ' · ' : '') + 'Mehsoos ' + w.abhi.mehsoos + '° · Nami ' + w.abhi.nami + '%';
+    document.getElementById('wxPlace').textContent = 'Mehsoos ' + w.abhi.mehsoos + '° · Nami ' + w.abhi.nami + '%';
+    document.getElementById('nPlace').textContent = '📍 ' + w.jagah;
     document.getElementById('wx5').innerHTML = w.din.map(d =>
       '<div class="wd"><b>' + d.din + '</b><span class="wi">' + d.icon + '</span><span>' + d.max + '° <i>' + d.min + '°</i></span>' +
       (d.baarish != null ? '<small>💧' + d.baarish + '%</small>' : '') + '</div>').join('');
@@ -1405,9 +1519,23 @@ function sleepEnd(){
   S.asleep = false; stopWake();
   document.getElementById('wakeHint').hidden = true;
 }
+function buzz(){                                   // 2 second: phone vibrate + chehra hile + chhoti si dhun
+  try { navigator.vibrate && navigator.vibrate(2000); } catch(_){}
+  S.shakeUntil = performance.now() + 2000;
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+    [[660, 0], [880, 0.16], [1320, 0.32]].forEach(([f, t]) => {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, ac.currentTime + t); g.gain.exponentialRampToValueAtTime(0.25, ac.currentTime + t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + t + 0.35);
+      o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + 0.4);
+    });
+    setTimeout(() => ac.close(), 1500);
+  } catch(_){}
+}
 function wake(){
   if (!S.asleep) return;
-  sleepEnd();
+  sleepEnd(); buzz();
   setMode('face'); setMood('hasna', 2500); S.bounce = 1;
   const greet = `${MEM.name || 'User'} ne tumhe jagaya hai, abhi ${new Date().toLocaleTimeString('hi-IN', { hour:'numeric', minute:'2-digit' })} baje hain. Naam leke ek line mein ${new Date().getHours() < 12 ? 'good morning' : 'hello'} bolo aur poochho aaj kya karna hai.`;
   if (G.ready) sendText(greet);
@@ -1423,19 +1551,29 @@ function openSettings(msg){
   document.getElementById('gKey').value = cfg.key;
   document.getElementById('gVoice').value = cfg.voice;
   document.getElementById('gModel').value = cfg.model;
+  const okm = LS.get('jini_model_ok', ''); document.getElementById('gModelNow').textContent = G.ready ? 'Abhi chal raha: ' + curModel() : (okm ? 'Pichhli baar chala: ' + okm : '');
   document.getElementById('gHalf').checked = cfg.half;
   document.getElementById('gAcc').value = cfg.accent;
   document.getElementById('gName').value = MEM.name;
   document.getElementById('gCity').value = cfg.city;
   document.getElementById('gFacts').value = MEM.facts.join('\n');
   document.getElementById('gWatch').checked = CAM.watching;
+  const pl = document.getElementById('gPeople'); pl.textContent = '';
+  if (!MEM.people.length) pl.textContent = 'Abhi koi nahi. Kisi ke saath JINI ke saamne aao, JINI naam poochh ke yaad rakhega.';
+  MEM.people.forEach((p, i) => {
+    const row = document.createElement('div'); row.className = 'prow';
+    const t = document.createElement('span'); t.textContent = p.name + (p.rishta ? ' (' + p.rishta + ')' : '') + (p.sig ? ' · chehra yaad' : '');
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', p.name + ' ko bhulao');
+    x.onclick = () => { MEM.people.splice(i, 1); saveMem(); openSettings(''); };
+    row.append(t, x); pl.appendChild(row);
+  });
   gset.hidden = false;
 }
 document.getElementById('gCancel').onclick = () => { gset.hidden = true; };
 document.getElementById('gSave').onclick = () => {
   cfg.key = document.getElementById('gKey').value.trim();
   cfg.voice = document.getElementById('gVoice').value;
-  cfg.model = document.getElementById('gModel').value.trim() || 'gemini-3.8-live';
+  cfg.model = document.getElementById('gModel').value || 'auto'; LS.set('jini_model2', cfg.model);
   cfg.half = document.getElementById('gHalf').checked;
   cfg.accent = document.getElementById('gAcc').value; LS.set('jini_accent', cfg.accent); applyAccent();
   LS.set('jini_key', cfg.key); LS.set('jini_voice', cfg.voice); LS.set('jini_model', cfg.model); LS.set('jini_half', cfg.half ? '1' : '0');
@@ -1481,7 +1619,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {S, setMode, setMood, G, handleCommand, WAKE};
+window.__JINI = {S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel};
 requestAnimationFrame(frame);
 })();
 </script>
