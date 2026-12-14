@@ -128,7 +128,7 @@
   body.mode-night #shot.peek,body.mode-night #emoTag{opacity:.25}
   
 
-  body.mode-tutor #sub{bottom:auto;top:calc(23% + env(safe-area-inset-top));font-size:15px;max-width:94vw}
+  body.mode-tutor #sub{bottom:auto;top:calc(21% + env(safe-area-inset-top));font-size:14px;line-height:1.3;max-width:90vw;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:3px 10px;border-radius:10px;background:rgba(10,11,13,.75)}
   #ldot{position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;width:10px;height:10px;border-radius:50%;z-index:6;transition:background .3s}
   #ldot.off{background:transparent}
   #ldot.wait{background:#FFC24A;animation:pulse 1s infinite}
@@ -179,6 +179,12 @@
   @media (max-width:520px){ #tNew .lg{display:none} #tNew,#tExit{padding:9px 11px} }
   #subjects .keep{border-color:var(--c-dim)}
   #board.welcome #bEx{display:none}
+  .steps{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:.45em}
+  .steps li{transition:opacity .3s,color .3s;padding:.15em .3em;border-radius:8px}
+  .steps li.done{opacity:.55}
+  .steps li.next{opacity:.3}
+  .steps li.now{color:#fff;background:rgba(255,194,74,.14);opacity:1;font-weight:600}
+  .steps li::marker{color:var(--c);font-weight:700}
   #trow #subjects{flex:1;min-width:0}
   #tExit{flex:none;font:inherit;font-size:15px;font-weight:600;padding:9px 14px;border-radius:999px;border:1px solid #FF7A59;
     background:rgba(255,122,89,.14);color:#FF9A80;min-height:40px}
@@ -645,8 +651,12 @@ function renderLesson(){
     const n = custom.steps.length, lastStep = stepIdx === n - 1;
     $('bTag').textContent = `STEP ${stepIdx+1}/${n}`;
     $('bTitle').textContent = custom.title;
-    $('bBody').textContent = custom.steps[stepIdx];
-    $('bEx').textContent = lastStep && custom.answer ? 'Jawab: ' + custom.answer : '';
+    const esc = t => String(t).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[ch]);
+    $('bBody').innerHTML = '<ol class="steps">' + custom.steps.map((st, k) =>
+      '<li class="' + (k === stepIdx ? 'now' : k < stepIdx ? 'done' : 'next') + '">' + esc(st) + '</li>').join('') + '</ol>';
+    const cur = $('bBody').querySelector('.now'); if (cur) cur.scrollIntoView({ block:'nearest', behavior:'smooth' });
+    const isSawal = !!custom.img || /[=\d]/.test(custom.title);
+    $('bEx').textContent = lastStep && custom.answer ? (isSawal ? 'Jawab: ' : 'Saar: ') + custom.answer : '';
     $('bEx').hidden = !(lastStep && custom.answer);
     img.hidden = !custom.img; if (custom.img) img.src = custom.img;
     $('bPic').hidden = !boardPic; if (boardPic) $('bPic').src = boardPic;
@@ -1037,9 +1047,11 @@ COMMANDS
 - "good morning", "hello JINI", "JINI wake up", "utho", "jago": set_mode face, naam leke good morning (ya hello) bolo.
 - Night mode mein tum so rahe ho: jagane wale shabdon ke alawa kisi baat ka jawab mat do.
 - "class band karo", "padhai khatam", "bahar niklo", "wapas jao": set_mode face.
-- "padhai" ya "tutor": show_lesson ya set_mode tutor. Tum Maths, Science, Social Studies, English, Hindi aur Sanskrit padhate ho.
+- "padhai" ya "tutor": set_mode tutor, aur poochho kya padhna hai. Tum Maths, Science, Social Studies, English, Hindi aur Sanskrit padhate ho.
 - Padhai ka koi bhi NAYA sawal (bolke poochha ho ya photo se), hamesha show_steps se board pe likho; purane lesson board pe mat chhodo.
-  show_lesson sirf tab bulao jab user khud kisi vishay ka sample lesson maange.
+  Koi topic poochhe (jaise "types of angles samjhao") to bhi PEHLE show_steps se board pe likho, phir bolna shuru karo.
+  "Ready?" ya "shuru karein?" mat poochho. Step 1 se aakhri step tak bina ruke ek-ek karke samjhao (har step se pehle go_to_step),
+  aur aakhri step ke baad hi chhota sawaal poochho. Jahan chitra madad kare wahan show_picture bhi bulao.
 - "ye sawal samjhao" / "is sawal ko dekho": look_with_camera purpose sawal. Photo milne par sawal dhyan se padho.
   show_steps se board pe steps likho (har step ek chhoti line, 3 se 8 steps, answer alag). Phir step 1 se shuru karke
   har step par go_to_step bulao aur use 1-2 line mein bolke samjhao. End mein jawab batao aur poochho samajh aaya ya nahi.
@@ -1066,17 +1078,15 @@ const TOOLS = [{ functionDeclarations: [
     parameters:{ type:'OBJECT', properties:{ mode:{ type:'STRING', enum:['face','tutor','night'] } }, required:['mode'] } },
   { name:'set_mood', description:'JINI ke chehre ka expression badlo, baat ke hisaab se: khush (normal), hasna (joke par), udaas, gussa (mazaak wala), excited (sahi jawab, achhi khabar), calm (shaant), mazak (aankh maarna).',
     parameters:{ type:'OBJECT', properties:{ mood:{ type:'STRING', enum:['khush','hasna','udaas','gussa','excited','calm','mazak'] } }, required:['mood'] } },
-  { name:'show_lesson', description:'Tutor board pe ek subject kholo aur tutor mode on karo.',
-    parameters:{ type:'OBJECT', properties:{ subject:{ type:'STRING', enum:SUBJ } }, required:['subject'] } },
   { name:'look_with_camera', description:'Camera se ek photo leke tumhe bhejta hai (sawal ya dawai ke liye 3 second ka countdown). Sirf tab use karo jab user khud dekhne/photo lene ko kahe.',
     parameters:{ type:'OBJECT', properties:{
       purpose:{ type:'STRING', enum:['sawal','dawai','dekho','mood'], description:'sawal = padhai ka sawal, dawai = dawai ka label, dekho = jo saamne hai, mood = user ka chehra' },
       back_camera:{ type:'BOOLEAN', description:'true sirf tab jab user peeche wala camera bole' } }, required:['purpose'] } },
-  { name:'show_steps', description:'Tutor board pe kisi sawal ka step-by-step hal likho aur tutor mode kholo.',
+  { name:'show_steps', description:'Padhai ka KOI BHI topic ya sawal (jaise "Types of angles", "Photosynthesis", "2x + 6 = 14") board pe 3 se 8 steps mein likho aur class kholo. Topic ho to har step ek point (jaise "Acute angle: 90° se chhota"), sawal ho to hal ka ek kadam.',
     parameters:{ type:'OBJECT', properties:{
-      title:{ type:'STRING', description:'Sawal chhote mein' },
-      steps:{ type:'ARRAY', items:{ type:'STRING' }, description:'Har step ek chhoti line' },
-      answer:{ type:'STRING', description:'Aakhri jawab' } }, required:['title','steps'] } },
+      title:{ type:'STRING', description:'Topic ya sawal chhote mein' },
+      steps:{ type:'ARRAY', items:{ type:'STRING' }, description:'Har step ek chhoti line, board pe likhne layak' },
+      answer:{ type:'STRING', description:'Sawal ho to aakhri jawab; topic ho to ek line ka saar' } }, required:['title','steps'] } },
   { name:'go_to_step', description:'Board pe step number dikhao (1 se shuru) jab tum woh step samjha rahe ho.',
     parameters:{ type:'OBJECT', properties:{ step:{ type:'INTEGER' } }, required:['step'] } },
   { name:'set_user_name', description:'User ka naam yaad rakho.',
@@ -1318,10 +1328,14 @@ function onServer(m){
   }
   if (sc.outputTranscription && sc.outputTranscription.text){
     G.inText = ''; G.outText += sc.outputTranscription.text;
-    showSub(G.outText.slice(-140), 4000);
+    showSub(G.outText.slice(S.mode === 'tutor' ? -90 : -140), 4000);
   }
   if (sc.turnComplete){
     if (G.userTalked && G.teach) G.teach.active = false;      // user ne beech mein sawaal poochha: auto-padhai ruk jaaye
+    if (S.mode === 'tutor' && G.outText.length > 110 && (!custom || Date.now() - custom.at > 90000) && Date.now() - (G.boardNudge || 0) > 60000){
+      G.boardNudge = Date.now();                    // class mein bol raha hai par board khaali/purana hai
+      setTimeout(() => sendText('[Note] Board pe abhi tumhara topic nahi likha hai. Jo samjha rahe ho use turant show_steps se board pe likho, phir step 1 se aakhri step tak go_to_step ke saath samjhao.'), 500);
+    }
     G.inText = ''; G.outText = ''; G.userTalked = false;
     const T = G.teach;
     if (T && T.active && custom){
@@ -1339,7 +1353,7 @@ async function handleTools(calls){
       const a = c.args || {};
       if (c.name === 'set_mode' && ['face','tutor','night'].includes(a.mode)){ setMode(a.mode); if (a.mode === 'night') res = { ok:true, note:'Good night bol chuke ho. Ab bilkul chup raho, kuch mat bolo.' }; }
       else if (c.name === 'set_mood' && MOOD_LIST.includes(a.mood)) setMood(a.mood, 4000);
-      else if (c.name === 'show_lesson'){ if (LESSONS[a.subject]){ curSub = a.subject; curIdx = 0; custom = null; } setMode('tutor'); }
+      else if (c.name === 'show_lesson'){ setMode('tutor'); res = { ok:true, note:'Sample lesson band hai. Topic ko show_steps se board pe likho.' }; }
       else if (c.name === 'look_with_camera'){
         const purpose = ['sawal','dawai','dekho','mood'].includes(a.purpose) ? a.purpose : 'dekho';
         const url = await snapCamera(purpose, !!a.back_camera);
@@ -1351,7 +1365,7 @@ async function handleTools(calls){
       else if (c.name === 'show_steps'){
         const steps = (Array.isArray(a.steps) ? a.steps : []).map(x => String(x)).filter(Boolean).slice(0, 12);
         if (!steps.length) res = { ok:false, error:'steps khaali hain' };
-        else { custom = { title:String(a.title || 'Sawal'), steps, answer:String(a.answer || ''), img:CAM.lastImg }; stepIdx = 0; curSub = '📷 Sawal'; boardPic = '';
+        else { custom = { title:String(a.title || 'Sawal'), steps, answer:String(a.answer || ''), img:CAM.lastImg, at:Date.now() }; stepIdx = 0; curSub = '📷 Sawal'; boardPic = '';
           G.teach = { active:true, visited:new Set([0]), nudges:0 }; if (S.mode !== 'tutor') setMode('tutor'); else renderLesson(); res = { ok:true, total_steps:steps.length }; }
       }
       else if (c.name === 'go_to_step'){
