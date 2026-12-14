@@ -174,6 +174,11 @@
   #bImg{align-self:flex-end;width:34%;max-height:26%;object-fit:cover;border-radius:10px;border:2px solid #2A2C31;margin-bottom:-4px}
   #bImg[hidden],#bEx[hidden]{display:none}
   #trow{display:flex;gap:8px;align-items:center;flex:none;min-width:0}
+  #tNew{flex:none;font:inherit;font-size:15px;font-weight:600;padding:9px 14px;border-radius:999px;border:0;background:var(--c);color:#1a1300;min-height:40px}
+  #subjects.only button:not(.keep){display:none}
+  @media (max-width:520px){ #tNew .lg{display:none} #tNew,#tExit{padding:9px 11px} }
+  #subjects .keep{border-color:var(--c-dim)}
+  #board.welcome #bEx{display:none}
   #trow #subjects{flex:1;min-width:0}
   #tExit{flex:none;font:inherit;font-size:15px;font-weight:600;padding:9px 14px;border-radius:999px;border:1px solid #FF7A59;
     background:rgba(255,122,89,.14);color:#FF9A80;min-height:40px}
@@ -192,7 +197,7 @@
 
 <!-- Tutor view -->
 <section id="tutor">
-  <div id="trow"><button id="tExit" aria-label="Class band karo">✕ Band</button><div id="subjects"></div></div>
+  <div id="trow"><button id="tExit" aria-label="Class band karo">✕ Band</button><div id="subjects"></div><button id="tNew" aria-label="Naya sawal">📷<span class="lg"> Naya</span> sawal</button></div>
   <article id="board">
     <img id="bImg" alt="Sawal ki photo" hidden>
     <div class="tag" id="bTag"></div>
@@ -604,7 +609,7 @@ const LESSONS = {
   ]
 };
 const SUBJ = Object.keys(LESSONS);
-let curSub = SUBJ[0], curIdx = 0;
+let curSub = '', curIdx = 0;
 const subjWrap = document.getElementById('subjects');
 SUBJ.forEach(s => {
   const b = document.createElement('button'); b.textContent = s;
@@ -612,14 +617,30 @@ SUBJ.forEach(s => {
   subjWrap.appendChild(b);
 });
 let custom = null, stepIdx = 0;          // a photographed question solved step by step
-const sawalBtn = document.createElement('button'); sawalBtn.textContent = '📷 Sawal'; sawalBtn.hidden = true;
+const sawalBtn = document.createElement('button'); sawalBtn.textContent = '📷 Sawal'; sawalBtn.hidden = true; sawalBtn.className = 'keep';
 sawalBtn.onclick = () => { if (custom){ curSub = '📷 Sawal'; renderLesson(); } };
-subjWrap.prepend(sawalBtn);
+const vishayBtn = document.createElement('button'); vishayBtn.textContent = '📚 Vishay'; vishayBtn.className = 'keep'; vishayBtn.hidden = true;
+vishayBtn.onclick = () => { custom = null; boardPic = ''; if (G.teach) G.teach.active = false; curSub = ''; renderLesson(); };   // sawal hatao, subject list dikhao
+subjWrap.prepend(sawalBtn, vishayBtn);
+document.getElementById('tNew').onclick = () => {
+  if (G.ready){ sendText('[Note] User board pe naya sawal dikhana chahta hai. look_with_camera purpose sawal bulao.'); return; }
+  showSub('Naya sawal samjhane ke liye pehle ✨ Gemini jodo.', 3500);
+};
 function renderLesson(){
   const $ = id => document.getElementById(id), img = $('bImg');
-  sawalBtn.hidden = !custom;
+  sawalBtn.hidden = !custom; vishayBtn.hidden = !custom;
   if (custom && (curSub === '📷 Sawal' || !LESSONS[curSub])) curSub = '📷 Sawal';
+  subjWrap.classList.toggle('only', !!custom && curSub === '📷 Sawal');          // naya sawal: sirf wahi, baaki subjects chhupa do
   [...subjWrap.children].forEach(b => b.classList.toggle('on', b.textContent === curSub));
+  $('board').classList.toggle('welcome', !custom && !LESSONS[curSub]);
+  if (!custom && !LESSONS[curSub]){                                              // khaali board: koi purana data nahi
+    img.hidden = true; $('bPic').hidden = !boardPic; if (boardPic) $('bPic').src = boardPic;
+    $('bTag').textContent = 'CLASS';
+    $('bTitle').textContent = 'Aaj kya padhna hai?';
+    $('bBody').textContent = 'Koi bhi sawal bolke poochho, ya "📷 Naya sawal" dabake copy / kitaab ka sawal dikhao.\nJINI board pe step-by-step samjhayega.\n\nYa upar se koi vishay chuno.';
+    $('tcount').textContent = '';
+    return;
+  }
   if (curSub === '📷 Sawal' && custom){
     const n = custom.steps.length, lastStep = stepIdx === n - 1;
     $('bTag').textContent = `STEP ${stepIdx+1}/${n}`;
@@ -642,19 +663,23 @@ function renderLesson(){
   $('tcount').textContent = `${curIdx+1}/${L.length}`;
 }
 const onSteps = () => curSub === '📷 Sawal' && custom;
+const onWelcome = () => !onSteps() && !LESSONS[curSub];
 document.getElementById('tPrev').onclick = () => {
+  if (onWelcome()) return;
   if (!onSteps()) boardPic = '';
   if (onSteps()) stepIdx = Math.max(0, stepIdx - 1);
   else { const n = LESSONS[curSub].length; curIdx = (curIdx-1+n)%n; }
   renderLesson(); S.tLookX = -1;
 };
 document.getElementById('tNext').onclick = () => {
+  if (onWelcome()) return;
   if (!onSteps()) boardPic = '';
   if (onSteps()) stepIdx = Math.min(custom.steps.length - 1, stepIdx + 1);
   else curIdx = (curIdx+1)%LESSONS[curSub].length;
   renderLesson(); S.tLookX = 1;
 };
 document.getElementById('tSpeak').onclick = () => {
+  if (onWelcome()){ if (G.ready) sendText('User class mein hai. Pyaar se poochho aaj kya padhna hai, ya kehna ki sawal ki photo dikhaye.'); else speak('Bolo, aaj kya padhna hai?', 'khush'); return; }
   if (onSteps()){
     const st = custom.steps[stepIdx];
     if (G.ready){
@@ -1013,6 +1038,8 @@ COMMANDS
 - Night mode mein tum so rahe ho: jagane wale shabdon ke alawa kisi baat ka jawab mat do.
 - "class band karo", "padhai khatam", "bahar niklo", "wapas jao": set_mode face.
 - "padhai" ya "tutor": show_lesson ya set_mode tutor. Tum Maths, Science, Social Studies, English, Hindi aur Sanskrit padhate ho.
+- Padhai ka koi bhi NAYA sawal (bolke poochha ho ya photo se), hamesha show_steps se board pe likho; purane lesson board pe mat chhodo.
+  show_lesson sirf tab bulao jab user khud kisi vishay ka sample lesson maange.
 - "ye sawal samjhao" / "is sawal ko dekho": look_with_camera purpose sawal. Photo milne par sawal dhyan se padho.
   show_steps se board pe steps likho (har step ek chhoti line, 3 se 8 steps, answer alag). Phir step 1 se shuru karke
   har step par go_to_step bulao aur use 1-2 line mein bolke samjhao. End mein jawab batao aur poochho samajh aaya ya nahi.
