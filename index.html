@@ -38,8 +38,9 @@
     -webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08);transition:transform .35s cubic-bezier(.2,.9,.3,1.2);z-index:20;
     max-width:calc(100vw - 20px);overflow-x:auto}
   #dock.show{transform:translate(-50%,0)}
-  #dock button{font:inherit;font-size:13px;min-width:58px;padding:9px 10px;border-radius:15px;border:0;background:transparent;color:var(--ink);
+  #dock button{font:inherit;font-size:13px;min-width:64px;min-height:58px;touch-action:manipulation;padding:9px 10px;border-radius:15px;border:0;background:transparent;color:var(--ink);
     display:flex;flex-direction:column;align-items:center;gap:3px;opacity:.75}
+  #dock button b{font-weight:500}
   #dock button span{font-size:20px;line-height:1}
   #dock button.on{background:var(--c-dim);opacity:1;color:var(--c)}
 
@@ -78,6 +79,9 @@
   .nclock{text-align:center;opacity:.75}
   #clock{font-family:Sora,system-ui,sans-serif;font-size:clamp(54px,17vmin,170px);font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
   #date{font-size:clamp(14px,3.2vmin,24px);opacity:.6;margin-top:6px}
+  .colon{animation:blink 1s steps(1) infinite;display:inline-block;margin:0 .04em}
+  @keyframes blink{50%{opacity:.12}}
+  .ampm{font-size:.3em;font-weight:500;margin-left:.25em;letter-spacing:.04em;opacity:.8}
   #nPlace{font-size:clamp(15px,3.4vmin,26px);font-weight:600;margin-top:4px}
   .ncards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:2vmin}
   .ncard{display:flex;align-items:center;gap:2.4vmin;padding:2.2vmin;border-radius:18px;background:rgba(255,194,74,.06);border:1px solid rgba(255,194,74,.14);min-width:0}
@@ -88,6 +92,9 @@
   #wxNow{font-family:Sora,system-ui,sans-serif;font-size:clamp(26px,8vmin,64px);font-weight:600;flex:none}
   #wakeHint{text-align:center;font-size:clamp(11px,2.3vmin,16px);opacity:.45;margin-top:auto}
   #wakeHint[hidden]{display:none}
+  #wxChips{display:flex;flex-wrap:wrap;gap:1.2vmin;justify-content:center}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:.9vmin 1.6vmin;border-radius:999px;background:rgba(255,194,74,.07);font-size:clamp(11px,2.4vmin,17px)}
+  .aqd{width:10px;height:10px;border-radius:50%;display:inline-block}
   #wx5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.4vmin}
   .wd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:1.6vmin .5vmin;border-radius:14px;background:rgba(255,194,74,.05);font-size:clamp(12px,2.6vmin,19px)}
   .wd b{font-weight:600}.wd .wi{font-size:clamp(20px,5vmin,40px)}.wd i{opacity:.55;font-style:normal}.wd small{opacity:.6;font-size:.85em}
@@ -209,6 +216,7 @@
     <div class="ncard"><canvas id="moonC" width="120" height="120"></canvas><div><b id="tithi">Chaand</b><span id="moonTxt"></span></div></div>
     <div class="ncard"><div id="wxNow">--°</div><div><b id="wxTxt">Mausam…</b><span id="wxPlace"></span></div></div>
   </div>
+  <div id="wxChips"></div>
   <div id="wx5"></div>
   <p id="wakeHint" hidden>Jagane ke liye bolo: “Good morning”, “Hello JINI” ya “JINI wake up” · ya screen chhuo</p>
 </section>
@@ -224,7 +232,7 @@
   <button id="bLive"><span>✨</span>Gemini</button>
   <button id="bWatch"><span>👀</span>Dekho</button>
   <button id="bMood"><span>🎭</span>Mood</button>
-  <button id="bMic"><span>🎤</span>Suno</button>
+  <button id="bMic"><span id="bMicI">🎤</span><b id="bMicT">Bolo</b></button>
   <button id="bFull"><span>⛶</span>Full</button>
   <button id="bSet"><span>⚙️</span>Setting</button>
 </nav>
@@ -258,6 +266,7 @@
     <label>JINI ki yaadein (ek line = ek baat)<textarea id="gFacts" rows="3" placeholder="class 8 mein padhta hai"></textarea></label>
     <div id="gPeopleBox"><span>Jaan-pehchaan wale log</span><div id="gPeople"></div></div>
     <label class="row"><input type="checkbox" id="gWatch"> Camera dost: chehra aur mood pehchaano (camera on rahega, photo kahin nahi jaati)</label>
+    <label class="row"><input type="checkbox" id="gAuto"> Raat 10 baje ke baad 5 minute koi baat na ho to JINI apne aap so jaaye</label>
     <label class="row"><input type="checkbox" id="gHalf"> JINI ke bolte waqt mic band (speaker ki goonj se bachne ke liye)</label>
     <p class="note">Key sirf isi phone ke browser mein save hoti hai. Key aistudio.google.com se banti hai.</p>
     <div class="btns"><button id="gCancel">Band karo</button><button id="gSave" class="main">Save &amp; connect</button></div>
@@ -669,13 +678,13 @@ document.getElementById('tExit').onclick = () => {
    NIGHT CLOCK
    ========================================================= */
 function tickClock(){
-  const d = new Date();
-  document.getElementById('clock').textContent =
-    String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  const d = new Date(), h = d.getHours() % 12 || 12;
+  document.getElementById('clock').innerHTML =
+    h + '<span class="colon">:</span>' + String(d.getMinutes()).padStart(2,'0') + '<small class="ampm">' + (d.getHours() < 12 ? 'AM' : 'PM') + '</small>';
   document.getElementById('date').textContent =
     d.toLocaleDateString('hi-IN', {weekday:'long', day:'numeric', month:'long'});
 }
-setInterval(tickClock, 10000);
+setInterval(() => { if (S.mode === 'night') tickClock(); }, 1000);
 
 /* =========================================================
    INPUT: tap face, double-tap/bottom edge = dock, long-press = mood
@@ -711,7 +720,19 @@ function cycleMood(){
 
 document.querySelectorAll('#dock [data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 document.getElementById('bMood').onclick = cycleMood;
-document.getElementById('bMic').onclick = () => G.ready ? showSub('Gemini pehle se sun raha hai, bas bolo 🙂', 2500) : listen();
+function micBtn(){
+  const muted = G.ready && G.muted;
+  document.getElementById('bMicI').textContent = muted ? '🔇' : '🎤';
+  document.getElementById('bMicT').textContent = muted ? 'Mute' : 'Bolo';
+  document.getElementById('bMic').classList.toggle('on', G.ready && !G.muted);
+}
+document.getElementById('bMic').onclick = e => {
+  e.stopPropagation();
+  if (G.ready){ G.muted = !G.muted; micBtn(); showSub(G.muted ? '🔇 Mic band. Dobara dabao to sununga.' : '🎤 Bol do, main sun raha hoon', 2500); return; }
+  if (G.want){ showSub('Gemini se jud raha hoon, ek second…', 2000); return; }
+  if (cfg.key && window.isSecureContext && !IN_FRAME){ liveStart(); return; }
+  listen();
+};
 document.getElementById('bFull').onclick = goFull;
 
 /* =========================================================
@@ -745,7 +766,8 @@ const cfg = {
   model: LS.get('jini_model2', 'auto'),
   half:  LS.get('jini_half', '1') === '1',
   accent: LS.get('jini_accent', '#FFC24A'),
-  city: LS.get('jini_city', '')
+  city: LS.get('jini_city', ''),
+  autoSleep: LS.get('jini_autosleep', '1') === '1'
 };
 /* Gemini Live models, sabse naya pehle. "auto" mein jo na chale uske baad agla apne aap try hota hai. */
 const LIVE_MODELS = ['gemini-3.8-live', 'gemini-3.1-flash-live-preview',
@@ -755,7 +777,7 @@ function modelList(){
   const ok = LS.get('jini_model_ok', '');
   return ok && LIVE_MODELS.includes(ok) ? [ok, ...LIVE_MODELS.filter(m => m !== ok)] : LIVE_MODELS.slice();
 }
-const curModel = () => { const l = modelList(); return l[Math.min(G.mi || 0, l.length - 1)]; };
+const curModel = () => G.model || modelList()[0];
 const WS_OVERRIDE = new URLSearchParams(location.search).get('ws');   // local testing only
 
 const G = { ws:null, want:false, ready:false, fails:0, greeted:false,
@@ -918,7 +940,7 @@ function watchStep(){
       if (CAM.faceOn && now - CAM.lastFace > 4000){ CAM.faceOn = false; CAM.emo = CAM.emoCand = 'normal'; }
     }
   }
-  setTimeout(watchStep, 180);
+  setTimeout(watchStep, isPlaying() ? 450 : 180);   // JINI bolte waqt kam kaam: awaaz smooth rahe
 }
 /* chehre ki halki pehchaan: landmarks ke beech ke anupaat (sirf andaza, isliye JINI poochh ke pakka karta hai) */
 const dist2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -957,7 +979,7 @@ function onGuest(sig){
 }
 function onFaceArrive(){
   setMood('hasna', 1800); S.bounce = 1;
-  if (G.ready && MEM.name && performance.now() - CAM.lastGreet > 10*60000){
+  if (G.ready && MEM.name && performance.now() - (CAM.lastGreet || -1e9) > 2*3600e3 && Date.now() - (G.lastTalk || 0) > 5*60000){
     CAM.lastGreet = performance.now();
     sendText(`[Camera note] Koi saamne aaya hai, shayad ${MEM.name}. Naam leke sirf ek line mein pyaar se hello bolo.`);
   }
@@ -981,7 +1003,9 @@ User ka naam: ${MEM.name || 'abhi pata nahi. Pehli baat mein pyaar se naam pooch
 Tumhe ye baatein yaad hain: ${MEM.facts.length ? MEM.facts.join('; ') : 'abhi kuch nahi'}.
 Tum in logon ko jaante ho: ${MEM.people.length ? MEM.people.map(p => p.name + (p.rishta ? ' (' + p.rishta + ')' : '') + (p.baat ? ': ' + p.baat : '')).join('; ') : 'abhi kisi ko nahi'}.
 Camera se kisi naye vyakti ka pata chale to unse baat karo aur remember_person se unka naam, rishta aur ek-do baatein save karo. Kisi ko pehchaanne ka sirf andaza hota hai, isliye pehle poochh ke pakka karo.
-User koi kaam ki baat bataye (class, school, pasand, birthday, ghar wale) to remember_fact se save karo. Naam kabhi kabhi lo, har line mein nahi.
+User koi kaam ki baat bataye (class, school, pasand, birthday, ghar wale) to remember_fact se save karo.
+BOLNE KA TAREEKA: naam bahut kam lo (5-6 jawab mein ek baar), naam do baar ek saath kabhi mat bolo ("Sunil ji, Sunil ji" galat hai).
+Ek baat ek hi baar bolo. Tool chalne ke baad jo pehle bol chuke ho use dobara mat bolo. Good night / good morning sirf ek baar.
 
 COMMANDS
 - "good night", "so jao", "shubh ratri": ek line good night bolo, phir set_mode night.
@@ -1008,7 +1032,7 @@ COMMANDS
 - Jab show_steps karo to SAARE steps ek-ek karke samjhao. Koi step mat chhodo. Har step se pehle go_to_step bulao.
 - Taaza khabar ya aaj ki jaankari ke liye Google search use kar sakte ho.
 Camera sirf in kaamon ke liye use karo, apne aap nahi. "[Camera note]" se shuru hone wale message system ke hain, user ke nahi.
-Abhi ka samay: ${new Date().toLocaleString('hi-IN')}. Abhi screen mode: ${S.mode}.`;
+Abhi ka samay: ${new Date().toLocaleString('hi-IN')} (${dayPart()}, ${isNight() ? 'raat/andhera' : 'din/ujala'}${WX.data && WX.data.suryoday ? ', suryoday ' + WX.data.suryoday + ', suryast ' + WX.data.suryast : ''}). Greeting samay ke hisaab se do. Abhi screen mode: ${S.mode}.`;
 }
 const TOOLS = [{ functionDeclarations: [
   { name:'set_mode', description:'JINI ka screen view badlo. face = normal chehra, tutor = padhai board, night = sone wala night mode.',
@@ -1088,7 +1112,7 @@ async function startAudio(){
     G.micLevel = e.data.rms;
     if (!G.ready || !G.ws || G.ws.readyState !== 1) return;
     if (cfg.half && isPlaying(0.35)) return;            // half-duplex: don't hear own voice
-    if (MUS.playing) return;                            // gaana chal raha hai: mic Gemini ko nahi jaata
+    if (MUS.playing || G.muted) return;                 // gaana chal raha hai / mute: mic Gemini ko nahi jaata
     G.ws.send(JSON.stringify({ realtimeInput:{ audio:{ data:b64(e.data.b), mimeType:'audio/pcm;rate=16000' } } }));
   };
 }
@@ -1105,7 +1129,9 @@ function playPCM(data){
   for (let i = 0; i < n; i++){ let v = bin.charCodeAt(2*i) | (bin.charCodeAt(2*i+1) << 8); if (v >= 32768) v -= 65536; f[i] = v / 32768; }
   const buf = G.outCtx.createBuffer(1, n, 24000); buf.copyToChannel(f, 0);
   const s = G.outCtx.createBufferSource(); s.buffer = buf; s.connect(G.outGain);
-  const t = Math.max(G.outCtx.currentTime + 0.06, G.nextT); s.start(t); G.nextT = t + buf.duration;
+  const now = G.outCtx.currentTime;
+  const t = G.nextT > now + 0.02 ? G.nextT : now + 0.16;   // shuru mein / rukaavat pe thoda buffer, taaki awaaz atke nahi
+  s.start(t); G.nextT = t + buf.duration;
   G.sources.add(s); s.onended = () => G.sources.delete(s);
 }
 function stopPlayback(){
@@ -1131,60 +1157,114 @@ async function liveStart(){
     showSub('Mic ke liye page https:// link se kholo (file se nahi).', 6000); setMood('udaas', 3000); return;
   }
   if (!cfg.key && !WS_OVERRIDE){ openSettings('Pehle apni Gemini API key daalo.'); return; }
-  G.want = true; G.fails = 0; G.mi = 0; setLiveUI('wait');
+  G.want = true; G.fails = 0; G.model = cfg.model === 'auto' ? null : cfg.model; G.bad = new Set(); setLiveUI('wait');
   try { await startAudio(); }
   catch(e){ G.want = false; stopAudio(); setLiveUI('off'); blockedHelp(); return; }
   connect();
 }
 function liveStop(){
-  G.want = false; G.ready = false;
+  G.want = false; G.ready = false; closeProbes();
   const ws = G.ws; G.ws = null; try { ws && ws.close(); } catch(_){}
   stopAudio(); setLiveUI('off'); S.talking = false;
 }
-function connect(){
-  const url = WS_OVERRIDE ||
-    'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=' + encodeURIComponent(cfg.key);
-  const ws = new WebSocket(url); G.ws = ws; G.ready = false;
-  ws.onopen = () => ws.send(JSON.stringify({ setup:{
-    model: 'models/' + curModel(),
+const LIVE_URL = () => WS_OVERRIDE ||
+  'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=' + encodeURIComponent(cfg.key);
+const KEY_BAD = why => /api[_ ]?key|API_KEY_INVALID/i.test(why || '');
+const MODEL_BAD = why => /not found|not supported|unsupported|model|quota|exhausted|rate.?limit|resource|permission/i.test(why || '');
+function setupMsg(model){
+  return JSON.stringify({ setup:{
+    model: 'models/' + model,
     generationConfig:{ responseModalities:['AUDIO'], speechConfig:{ voiceConfig:{ prebuiltVoiceConfig:{ voiceName: cfg.voice } } } },
     systemInstruction:{ parts:[{ text: sysPrompt() }] },
     tools: G.noSearch ? TOOLS : TOOLS.concat([{ googleSearch:{} }]),
     inputAudioTranscription:{}, outputAudioTranscription:{}
-  }}));
+  }});
+}
+function closeProbes(keep){
+  (G.probes || []).forEach(w => { if (w !== keep){ w.onclose = null; w.onmessage = null; try { w.close(); } catch(_){} } });
+  G.probes = [];
+}
+function adopt(ws, model){
+  closeProbes(ws);
+  G.ws = ws; G.model = model;
   ws.onmessage = async ev => {
     const txt = typeof ev.data === 'string' ? ev.data : await ev.data.text();
     let m; try { m = JSON.parse(txt); } catch(_){ return; }
     onServer(m);
   };
-  ws.onclose = ev => {
-    if (G.ws !== ws) return;
-    G.ws = null; G.ready = false;
-    if (!G.want) return;
-    const why = ev.reason || '';
-    const keyBad = /api[_ ]?key|API_KEY_INVALID/i.test(why);
-    const modelBad = !keyBad && /not found|not supported|unsupported|model|quota|exhausted|rate.?limit|resource/i.test(why);
-    if (modelBad && cfg.model === 'auto' && (G.mi || 0) < modelList().length - 1){      // agla model try karo
-      G.mi = (G.mi || 0) + 1; G.fails = 0;
-      showSub('Model badal raha hoon: ' + curModel(), 3000); setLiveUI('wait');
-      setTimeout(() => G.want && connect(), 400); return;
-    }
-    if (!G.noSearch && /search|grounding|tool/i.test(why)){ G.noSearch = true; setTimeout(() => G.want && connect(), 300); return; }
-    const fatal = ev.code === 1007 || ev.code === 1008 || /api key|permission|not found|invalid|quota/i.test(ev.reason || '');
-    if (fatal || ++G.fails > 4){
-      liveStop(); showSub('Gemini: ' + (ev.reason || ('connection band, code ' + ev.code)), 7000); setMood('udaas', 3000);
-      if (/api key|invalid/i.test(ev.reason || '')) openSettings('API key galat lag rahi hai.');
-      return;
-    }
-    setLiveUI('wait'); setTimeout(() => G.want && connect(), 800 * G.fails);
+  ws.onclose = ev => onLiveClose(ws, ev);
+}
+function connectOne(model){
+  const ws = new WebSocket(LIVE_URL()); G.ws = ws; G.model = model; G.ready = false;
+  ws.onopen = () => ws.send(setupMsg(model));
+  adopt(ws, model);
+}
+/* Auto: saare models ek saath try hote hain; sabse naya jo chal jaaye wahi chuna jaata hai (1-2 second) */
+function connect(){
+  G.ready = false; G.bad = G.bad || new Set();
+  if (G.model){ connectOne(G.model); return; }
+  const list = modelList().filter(m => !G.bad.has(m));
+  if (!list.length){ liveStop(); showSub('Koi Gemini model nahi chala: ' + (G.lastWhy || 'pata nahi kyun'), 8000); setMood('udaas', 3000); return; }
+  if (list.length === 1){ connectOne(list[0]); return; }
+  setLiveUI('wait');
+  const ok = new Map(), gone = new Set(); let chosen = false, timer = 0;
+  const pick = () => {
+    if (chosen) return;
+    const m = list.find(x => ok.has(x)); if (!m) return;
+    chosen = true; clearTimeout(timer);
+    adopt(ok.get(m), m); onServer({ setupComplete:{} });
   };
+  G.probes = [];
+  list.forEach((model, i) => {
+    let ws; try { ws = new WebSocket(LIVE_URL()); } catch(_){ gone.add(model); return; }
+    G.probes.push(ws);
+    ws.onopen = () => ws.send(setupMsg(model));
+    ws.onmessage = async ev => {
+      if (chosen) return;
+      const txt = typeof ev.data === 'string' ? ev.data : await ev.data.text();
+      let m; try { m = JSON.parse(txt); } catch(_){ return; }
+      if (!m.setupComplete) return;
+      ok.set(model, ws);
+      const betterPending = list.slice(0, i).some(b => !ok.has(b) && !gone.has(b));
+      if (!betterPending) pick(); else if (!timer) timer = setTimeout(pick, 900);   // naye model ka thoda intezaar
+    };
+    ws.onclose = ev => {
+      if (chosen) return;
+      ok.delete(model); gone.add(model); G.bad.add(model); G.lastWhy = ev.reason || ('code ' + ev.code);
+      if (KEY_BAD(ev.reason)){
+        chosen = true; closeProbes(); liveStop();
+        showSub('Gemini: API key galat hai', 7000); openSettings('API key galat lag rahi hai.'); return;
+      }
+      if (ok.size && !list.some(b => !ok.has(b) && !gone.has(b) && list.indexOf(b) < list.indexOf([...ok.keys()][0]))) pick();
+      if (gone.size === list.length){
+        chosen = true; closeProbes();
+        if (++G.fails > 2){ liveStop(); showSub('Gemini nahi juda: ' + G.lastWhy, 8000); setMood('udaas', 3000); }
+        else { G.bad.clear(); setTimeout(() => G.want && connect(), 1500); }
+      }
+    };
+  });
+}
+function onLiveClose(ws, ev){
+  if (G.ws !== ws) return;
+  G.ws = null; G.ready = false;
+  if (!G.want) return;
+  const why = ev.reason || '';
+  if (KEY_BAD(why)){ liveStop(); showSub('Gemini: API key galat hai', 7000); openSettings('API key galat lag rahi hai.'); return; }
+  if (!G.noSearch && /search|grounding|tool/i.test(why)){ G.noSearch = true; setTimeout(() => G.want && connect(), 300); return; }
+  if (MODEL_BAD(why)){
+    if (cfg.model !== 'auto'){ liveStop(); showSub('Gemini: ' + why, 8000); setMood('udaas', 3000); return; }
+    G.bad.add(G.model); G.model = null; showSub('Model badal raha hoon…', 2500);
+    setTimeout(() => G.want && connect(), 300); return;
+  }
+  if (++G.fails > 4){ liveStop(); showSub('Gemini: ' + (why || ('connection band, code ' + ev.code)), 7000); setMood('udaas', 3000); return; }
+  setLiveUI('wait'); setTimeout(() => G.want && connect(), 700 * G.fails);
 }
 function sendText(t){
   if (G.ready && G.ws && G.ws.readyState === 1) G.ws.send(JSON.stringify({ realtimeInput:{ text: t } }));
 }
 function onServer(m){
   if (m.setupComplete){
-    G.ready = true; G.fails = 0; setLiveUI('on'); LS.set('jini_model_ok', curModel()); G.mi = 0;   // chalne wala model ab list mein pehla hai
+    G.ready = true; G.fails = 0; setLiveUI('on'); G.muted = false; micBtn(); if (G.model) LS.set('jini_model_ok', G.model);
     if (G.wakeGreet){ const t = G.wakeGreet; G.wakeGreet = ''; sendText(t); }
     else if (!G.greeted){ G.greeted = true; sendText(MEM.name ? `${MEM.name} ko naam leke ek line mein namaste bolo.` : 'Namaste bolo, ek line mein apna parichay do aur user ka naam poochho.'); }
     return;
@@ -1200,7 +1280,7 @@ function onServer(m){
   const sc = m.serverContent; if (!sc) return;
   if (sc.interrupted){ stopPlayback(); G.outText = ''; }
   if (sc.inputTranscription && sc.inputTranscription.text){
-    if (sc.inputTranscription.text.trim()) G.userTalked = true;
+    if (sc.inputTranscription.text.trim()){ G.userTalked = true; G.lastTalk = Date.now(); S.lastAct = performance.now(); }
     G.inText += sc.inputTranscription.text; showSub('🗣 ' + G.inText.slice(-120), 3000);
   }
   if (S.asleep && sc.inputTranscription && WAKE_RE.test(G.inText + ' ' + (sc.inputTranscription.text || ''))) wake();
@@ -1230,7 +1310,7 @@ async function handleTools(calls){
     let res = { ok:true };
     try {
       const a = c.args || {};
-      if (c.name === 'set_mode' && ['face','tutor','night'].includes(a.mode)) setMode(a.mode);
+      if (c.name === 'set_mode' && ['face','tutor','night'].includes(a.mode)){ setMode(a.mode); if (a.mode === 'night') res = { ok:true, note:'Good night bol chuke ho. Ab bilkul chup raho, kuch mat bolo.' }; }
       else if (c.name === 'set_mood' && MOOD_LIST.includes(a.mood)) setMood(a.mood, 4000);
       else if (c.name === 'show_lesson'){ if (LESSONS[a.subject]){ curSub = a.subject; curIdx = 0; custom = null; } setMode('tutor'); }
       else if (c.name === 'look_with_camera'){
@@ -1296,6 +1376,9 @@ document.body.classList.toggle('land', W > H * 1.05);
 const WMO = c => c === 0 ? ['☀️','Saaf aasmaan'] : c <= 2 ? ['🌤️','Halke badal'] : c === 3 ? ['☁️','Badal chhaaye'] :
   c <= 48 ? ['🌫️','Kohra'] : c <= 57 ? ['🌦️','Boonda-baandi'] : c <= 67 ? ['🌧️','Baarish'] : c <= 77 ? ['❄️','Barf'] :
   c <= 82 ? ['🌧️','Tez bauchhar'] : ['⛈️','Toofan, bijli'];
+function aqiText(v){ return v <= 50 ? 'Achhi' : v <= 100 ? 'Theek-thaak' : v <= 150 ? 'Sensitive logon ke liye kharab' : v <= 200 ? 'Kharab' : v <= 300 ? 'Bahut kharab' : 'Khatarnak'; }
+function aqiColor(v){ return v <= 50 ? '#9BE59B' : v <= 100 ? '#FFE07A' : v <= 150 ? '#FFB45C' : v <= 200 ? '#FF7A59' : v <= 300 ? '#D98CFF' : '#FF4D6D'; }
+function hm(iso){ const t = new Date(iso); const h = t.getHours(); return (h % 12 || 12) + ':' + String(t.getMinutes()).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); }
 const DIN = ['Ravi','Som','Mangal','Budh','Guru','Shukra','Shani'];
 const WX = { data:null, at:0, place:'' };
 function geoNow(){
@@ -1330,14 +1413,19 @@ async function fetchWeather(force, city){
   const c = await wxCoords(city);
   const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + c.lat.toFixed(3) + '&longitude=' + c.lon.toFixed(3) +
     '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m' +
-    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=5';
-  const j = await (await fetch(u)).json();
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=5';
+  const aqU = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + c.lat.toFixed(3) + '&longitude=' + c.lon.toFixed(3) + '&current=us_aqi,pm2_5,pm10&timezone=auto';
+  const [j, aq] = await Promise.all([ fetch(u).then(r => r.json()), fetch(aqU).then(r => r.json()).catch(() => null) ]);
   if (!j.current || !j.daily) throw new Error('mausam ka data nahi aaya');
   const cur = j.current, d = j.daily;
   const data = {
     jagah: c.place,
     abhi: { temp: Math.round(cur.temperature_2m), mehsoos: Math.round(cur.apparent_temperature), nami: cur.relative_humidity_2m,
             hawa_kmh: Math.round(cur.wind_speed_10m), haal: WMO(cur.weather_code)[1], icon: WMO(cur.weather_code)[0] },
+    hawa_disha: null,
+    aqi: aq && aq.current && aq.current.us_aqi != null ? { us_aqi: Math.round(aq.current.us_aqi), haal: aqiText(aq.current.us_aqi), pm2_5: aq.current.pm2_5 != null ? Math.round(aq.current.pm2_5) : null } : null,
+    suryoday: d.sunrise ? hm(d.sunrise[0]) : null, suryast: d.sunset ? hm(d.sunset[0]) : null,
+    sunRaw: d.sunrise ? [d.sunrise[0], d.sunset[0]] : null,
     din: d.time.map((t, i) => { const dt = new Date(t + 'T12:00'); return {
       din: i === 0 ? 'Aaj' : i === 1 ? 'Kal' : DIN[dt.getDay()], max: Math.round(d.temperature_2m_max[i]), min: Math.round(d.temperature_2m_min[i]),
       haal: WMO(d.weather_code[i])[1], icon: WMO(d.weather_code[i])[0], baarish: d.precipitation_probability_max ? d.precipitation_probability_max[i] : null }; })
@@ -1378,6 +1466,10 @@ async function renderNight(){
     document.getElementById('wxTxt').textContent = w.abhi.haal;
     document.getElementById('wxPlace').textContent = 'Mehsoos ' + w.abhi.mehsoos + '° · Nami ' + w.abhi.nami + '%';
     document.getElementById('nPlace').textContent = '📍 ' + w.jagah;
+    const chips = ['🌬️ Hawa ' + w.abhi.hawa_kmh + ' km/h'];
+    if (w.aqi) chips.push('<span class="aqd" style="background:' + aqiColor(w.aqi.us_aqi) + '"></span>AQI ' + w.aqi.us_aqi + ' · ' + w.aqi.haal);
+    if (w.suryoday) chips.push('🌅 ' + w.suryoday + ' · 🌇 ' + w.suryast);
+    document.getElementById('wxChips').innerHTML = chips.map(c => '<span class="chip">' + c + '</span>').join('');
     document.getElementById('wx5').innerHTML = w.din.map(d =>
       '<div class="wd"><b>' + d.din + '</b><span class="wi">' + d.icon + '</span><span>' + d.max + '° <i>' + d.min + '°</i></span>' +
       (d.baarish != null ? '<small>💧' + d.baarish + '%</small>' : '') + '</div>').join('');
@@ -1388,6 +1480,29 @@ async function renderNight(){
   }
 }
 setInterval(() => { if (S.mode === 'night') renderNight(); }, 30*60e3);
+
+/* =========================================================
+   DIN / RAAT  (suryoday-suryast se; data na ho to ghadi se)
+   ========================================================= */
+function isNight(){
+  const sr = WX.data && WX.data.sunRaw;
+  if (sr){ const n = Date.now(), up = new Date(sr[0]).getTime(), dn = new Date(sr[1]).getTime(); return n < up || n > dn; }
+  const h = new Date().getHours(); return h < 6 || h >= 19;
+}
+function dayPart(){
+  const h = new Date().getHours();
+  return h >= 4 && h < 12 ? 'subah' : h < 16 ? 'dopahar' : !isNight() || h < 20 ? 'shaam' : 'raat';
+}
+S.lastAct = performance.now();
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { S.lastAct = performance.now(); }, true));
+setInterval(() => {                                   // der raat + 5 minute chup = apne aap so jaao
+  if (!cfg.autoSleep || S.mode !== 'face' || S.asleep || MUS.playing || isPlaying() || S.talking) return;
+  const h = new Date().getHours();
+  if ((h >= 22 || h < 5) && performance.now() - S.lastAct > 5*60000 && Date.now() - (G.lastTalk || 0) > 5*60000){
+    showSub('Raat ho gayi, main so raha hoon. Jagana ho to "Hello JINI" bolo.', 5000);
+    setTimeout(() => setMode('night'), 2500);
+  }
+}, 30000);
 
 /* =========================================================
    MUSIC (internet radio via radio-browser.info + YouTube button)
@@ -1537,7 +1652,7 @@ function wake(){
   if (!S.asleep) return;
   sleepEnd(); buzz();
   setMode('face'); setMood('hasna', 2500); S.bounce = 1;
-  const greet = `${MEM.name || 'User'} ne tumhe jagaya hai, abhi ${new Date().toLocaleTimeString('hi-IN', { hour:'numeric', minute:'2-digit' })} baje hain. Naam leke ek line mein ${new Date().getHours() < 12 ? 'good morning' : 'hello'} bolo aur poochho aaj kya karna hai.`;
+  const greet = `${MEM.name || 'User'} ne tumhe jagaya hai, abhi ${new Date().toLocaleTimeString('hi-IN', { hour:'numeric', minute:'2-digit' })} baje hain. Ek line mein ${({subah:'good morning', dopahar:'namaste', shaam:'good evening', raat:'hello'})[dayPart()]} bolo (naam ek hi baar) aur poochho kya karna hai.`;
   if (G.ready) sendText(greet);
   else if (G.resume || (cfg.key && window.isSecureContext && !IN_FRAME)){ G.wakeGreet = greet; G.greeted = true; liveStart(); }
   else speak(`${new Date().getHours() < 12 ? 'Good morning' : 'Hello'}${MEM.name ? ' ' + MEM.name : ''}! Main jag gaya.`, 'hasna');
@@ -1553,6 +1668,7 @@ function openSettings(msg){
   document.getElementById('gModel').value = cfg.model;
   const okm = LS.get('jini_model_ok', ''); document.getElementById('gModelNow').textContent = G.ready ? 'Abhi chal raha: ' + curModel() : (okm ? 'Pichhli baar chala: ' + okm : '');
   document.getElementById('gHalf').checked = cfg.half;
+  document.getElementById('gAuto').checked = cfg.autoSleep;
   document.getElementById('gAcc').value = cfg.accent;
   document.getElementById('gName').value = MEM.name;
   document.getElementById('gCity').value = cfg.city;
@@ -1575,6 +1691,7 @@ document.getElementById('gSave').onclick = () => {
   cfg.voice = document.getElementById('gVoice').value;
   cfg.model = document.getElementById('gModel').value || 'auto'; LS.set('jini_model2', cfg.model);
   cfg.half = document.getElementById('gHalf').checked;
+  cfg.autoSleep = document.getElementById('gAuto').checked; LS.set('jini_autosleep', cfg.autoSleep ? '1' : '0');
   cfg.accent = document.getElementById('gAcc').value; LS.set('jini_accent', cfg.accent); applyAccent();
   LS.set('jini_key', cfg.key); LS.set('jini_voice', cfg.voice); LS.set('jini_model', cfg.model); LS.set('jini_half', cfg.half ? '1' : '0');
   const nc = document.getElementById('gCity').value.trim(); if (nc !== cfg.city){ cfg.city = nc; LS.set('jini_city', nc); WX.at = 0; }
@@ -1615,6 +1732,7 @@ document.getElementById('go').onclick = async () => {
   goFull(); keepAwake();
   if ((cfg.key || WS_OVERRIDE) && window.isSecureContext) liveStart();
   unlockAudio();
+  fetchWeather(false).catch(() => {});             // suryoday/suryast, din-raat ke liye
   if (LS.get('jini_watch', '1') === '1' && window.isSecureContext && !IN_FRAME) faceWatch(true).catch(() => {});
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
