@@ -119,8 +119,24 @@
   #picX{font:inherit;font-size:18px;width:44px;height:44px;border-radius:50%;border:0;background:#24272c;color:var(--ink)}
   #picI{width:100%;min-height:0;flex:1;display:flex;justify-content:center;background:#173328;border-radius:14px;padding:8px}
   #picI svg{width:100%;height:auto;max-height:70dvh}
-  #bPic{flex:1 1 auto;min-height:110px;max-height:48%;width:100%;display:flex;justify-content:center}
-  #bPic svg{width:100%;height:100%;max-height:100%}
+  #bPic{flex:1 1 auto;min-height:120px;max-height:46%;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:zoom-in;
+    background:rgba(255,255,255,.04);border:1.5px dashed rgba(243,241,237,.25);border-radius:14px;padding:8px}
+  #bPic .wphoto{max-width:100%;min-height:0;flex:1;object-fit:contain;border-radius:8px;border:4px solid #F3F1ED;box-shadow:0 4px 14px rgba(0,0,0,.4);transform:rotate(-1deg)}
+  .pcap{font-size:13px;opacity:.75;text-align:center}
+  #picI .wphoto{max-width:100%;max-height:70dvh;object-fit:contain;border-radius:10px}
+  body.land #board.haspic{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-auto-rows:min-content;column-gap:18px;align-content:start}
+  body.land #board.haspic > *{grid-column:1}
+  body.land #board.haspic .bhead{grid-column:1 / -1}
+  body.land #board.haspic #bPic{grid-column:2;grid-row:3 / span 6;max-height:none;height:100%;min-height:240px;align-self:stretch}
+  body.land #board.haspic #bImg{grid-column:2;grid-row:2;justify-self:end;width:60%;max-height:120px;margin:0 0 8px}
+  #bPic svg{flex:1;min-height:0;width:100%;height:auto}
+  .reading{display:flex;gap:10px;padding:14px 4px}
+  .reading span{width:14px;height:14px;border-radius:50%;background:#FFE07A;animation:dots 1s ease-in-out infinite}
+  .reading span:nth-child(2){animation-delay:.15s}.reading span:nth-child(3){animation-delay:.3s}
+  @keyframes dots{50%{transform:translateY(-8px);opacity:.4}}
+  #board.fresh{animation:fresh .45s ease-out}
+  @keyframes fresh{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
   #bPic[hidden]{display:none}
   #musicCard{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:21;display:flex;align-items:center;gap:10px;
     width:min(94vw,560px);padding:10px 12px;border-radius:20px;background:rgba(20,21,24,.92);border:1px solid var(--c-dim)}
@@ -366,6 +382,7 @@
     <div id="gPeopleBox"><span>Jaan-pehchaan wale log</span><div id="gPeople"></div></div>
     <label class="row"><input type="checkbox" id="gWatch"> Camera dost: chehra aur mood pehchaano (camera on rahega, photo kahin nahi jaati)</label>
     <label class="row"><input type="checkbox" id="gAuto"> Raat 10 baje ke baad 5 minute koi baat na ho to JINI apne aap so jaaye</label>
+    <label class="row"><input type="checkbox" id="gNoise"> Shor kam karo (pankha, TV, peeche ki awaaz pe JINI na bole)</label>
     <label class="row"><input type="checkbox" id="gHalf"> JINI ke bolte waqt mic band (speaker ki goonj se bachne ke liye)</label>
     <p class="note">Key sirf isi phone ke browser mein save hoti hai. Key aistudio.google.com se banti hai.</p>
     <h3 class="sh">🔒 Suraksha aur bharosa</h3>
@@ -765,8 +782,18 @@ function renderLesson(){
     $('tcount').textContent = '';
     return;
   }
+  if (curSub === '📷 Sawal' && custom && custom.loading){        // photo li gayi, Gemini padh raha hai
+    $('board').classList.remove('welcome');
+    $('bTag').textContent = 'NAYA SAWAL'; $('bDate').textContent = '';
+    $('bTitle').textContent = 'Sawal padh raha hoon…';
+    $('bBody').innerHTML = '<div class="reading"><span></span><span></span><span></span></div>';
+    $('bEx').hidden = true; $('bHw').hidden = true; img.hidden = !custom.img; if (custom.img) img.src = custom.img;
+    putPic(); $('tcount').textContent = '';
+    return;
+  }
   if (curSub === '📷 Sawal' && custom){
     const n = custom.steps.length;
+    if (custom.fresh){ custom.fresh = false; const bd = $('board'); bd.classList.remove('fresh'); void bd.offsetWidth; bd.classList.add('fresh'); bd.scrollTop = 0; }
     custom.upto = Math.max(custom.upto || 0, stepIdx);                    // teacher jitna likh chuka, utna board pe rehta hai
     const lastStep = custom.upto === n - 1;
     $('bTag').textContent = `STEP ${stepIdx+1}/${n}`;
@@ -803,12 +830,23 @@ function renderLesson(){
   $('tcount').textContent = `${curIdx+1}/${L.length}`;
 }
 function putPic(){
-  const box = document.getElementById('bPic');
-  box.hidden = !boardPic;
+  const box = document.getElementById('bPic'), bd = document.getElementById('board');
+  box.hidden = !boardPic; bd.classList.toggle('haspic', !!boardPic);
   if (!boardPic){ box.textContent = ''; return; }
-  if (box.firstChild !== boardPic){ box.textContent = ''; box.appendChild(boardPic); }
+  if (box.firstChild !== boardPic){
+    box.textContent = ''; box.appendChild(boardPic);
+    if (boardCap){ const c = document.createElement('small'); c.className = 'pcap'; c.textContent = boardCap; box.appendChild(c); }
+  }
   if (boardPicNew){ boardPicNew = false; drawIn(boardPic); }
 }
+document.getElementById('bPic').onclick = () => {          // chitra chhoo ke bada dekho
+  if (!boardPic) return;
+  document.getElementById('picT').textContent = boardCap.replace(/ · Wikipedia$/, '');
+  const box = document.getElementById('picI'); box.textContent = ''; box.appendChild(boardPic.cloneNode(true));
+  if (boardCap){ const c = document.createElement('small'); c.className = 'pcap'; c.textContent = boardCap; box.appendChild(c); }
+  document.getElementById('picCard').hidden = false;
+};
+document.getElementById('picX').addEventListener('click', () => { if (S.mode === 'tutor') putPic(); });
 function writeLine(li, done){                       // marker se ek-ek akshar likhna
   const txt = li.dataset.write, html = li.dataset.html; delete li.dataset.write;
   const chars = [...txt]; let i = 0;
@@ -823,6 +861,13 @@ function writeLine(li, done){                       // marker se ek-ek akshar li
   };
   S.tLookY = 0.9; S.nextSaccade = 2;                // JINI board ki taraf dekhe
   tick();
+}
+function boardLoading(url){
+  if (G.teach) G.teach.active = false;
+  custom = { title:'Naya sawal', steps:['…'], answer:'', img:url, at:Date.now(), upto:0, written:0, loading:true };
+  stepIdx = 0; curSub = '📷 Sawal'; boardPic = null; boardCap = '';
+  if (S.mode !== 'tutor') setMode('tutor'); else renderLesson();
+  setMood('sochna', 6000);
 }
 const onSteps = () => curSub === '📷 Sawal' && custom;
 const onWelcome = () => !onSteps() && !LESSONS[curSub];
@@ -957,7 +1002,8 @@ const cfg = {
   autoSleep: LS.get('jini_autosleep', '1') === '1',
   kidSafe: LS.get('jini_kid', '1') === '1',
   tokenUrl: LS.get('jini_tok_url', ''),
-  tokenSecret: LS.get('jini_tok_sec', '')
+  tokenSecret: LS.get('jini_tok_sec', ''),
+  noiseGate: LS.get('jini_ng', '1') === '1'
 };
 /* Gemini Live models, sabse naya pehle. "auto" mein jo na chale uske baad agla apne aap try hota hai. */
 const LIVE_MODELS = ['gemini-3.8-live', 'gemini-3.1-flash-live-preview',
@@ -1207,7 +1253,7 @@ COMMANDS
   TUM SCHOOL KE TEACHER HO aur board pe class le rahe ho. Tareeka:
   1) Pehle ek line mein batao aaj kya padhenge, aur show_steps se poora topic board pe likho (zaroori shabd *star* mein, jaise *90°*).
   2) Har step pe go_to_step bulao (board pe wahi line likhi jaati hai), use teacher ki tarah 2-3 line mein samjhao, roz ki zindagi ki misaal do.
-  3) Jahan chitra madad kare (shape, angle, diagram) wahan show_picture se board pe chitra banao.
+  3) Example ko dikhao: asli cheez (jaanwar, paudha, sharir ka ang, jagah, machine) ho to show_photo se asli photo, aur shape/angle/graph/diagram ho to show_picture se saaf chitra (bade labels, 3-6 cheezein, bheed nahi).
   4) 2-3 step ke baad ek chhota sawaal poochho (sawaal "?" pe khatam karo) aur jawab ka intezaar karo. Sahi ho to shabaashi, galat ho to pyaar se sudharo, phir agla step.
   5) Aakhir mein saar batao aur homework do (show_steps ke homework field mein).
   Koi topic poochhe (jaise "types of angles samjhao") to bhi PEHLE show_steps se board pe likho, phir bolna shuru karo.
@@ -1277,7 +1323,7 @@ const TOOLS = [{ functionDeclarations: [
   { name:'show_picture', description:'Example samjhane ke liye screen pe ek saaf chitra (SVG) dikhao. Tutor mode mein board pe aata hai.',
     parameters:{ type:'OBJECT', properties:{
       title:{ type:'STRING' },
-      svg:{ type:'STRING', description:'Poora <svg> code, viewBox="0 0 400 300", HARE chalkboard pe chalk ke rang: safed #F3F1ED, peela #FFE07A, neela #7FD3FF, gulabi #FF8FA3, hara #9BE59B; background mat bharo; stroke-width 3-4, fill="none" zyada; text labels font-size 18+. Sirf basic shapes (line, path, circle, rect, polygon, text), koi image ya script nahi.' } }, required:['svg'] } },
+      svg:{ type:'STRING', description:'Poora <svg> code, viewBox="0 0 400 300", HARE chalkboard pe chalk ke rang: safed #F3F1ED, peela #FFE07A, neela #7FD3FF, gulabi #FF8FA3, hara #9BE59B; background mat bharo; stroke-width 3-4, fill="none" zyada; text labels font-size 22+, kam aur bade labels. Sirf basic shapes (line, path, circle, rect, polygon, text), koi image ya script nahi.' } }, required:['svg'] } },
   { name:'remember_person', description:'User ke saath aaye kisi vyakti ko yaad rakho (naam, rishta, unki koi baat). Camera dost on ho to unka chehra bhi yaad ho jaata hai.',
     parameters:{ type:'OBJECT', properties:{ name:{ type:'STRING' }, rishta:{ type:'STRING', description:'User se rishta, jaise dost, bhai, maa' }, baat:{ type:'STRING', description:'Unke baare mein koi baat' } }, required:['name'] } },
   { name:'set_alarm', description:'Alarm, reminder ya dawai ka time lagao. Samay 24-ghante HH:MM mein do (jaise subah 6 = "06:00", raat 9 = "21:00"), ya "X minute baad" ke liye in_minutes.',
@@ -1296,6 +1342,8 @@ const TOOLS = [{ functionDeclarations: [
   { name:'quiz_answer', description:'User ne quiz ka jawab BOLKE diya: uska option index (0 se) do; card pe sahi/galat dikhega.',
     parameters:{ type:'OBJECT', properties:{ chosen:{ type:'INTEGER' } }, required:['chosen'] } },
   { name:'celebrate', description:'Confetti aur khushi: sahi jawab, paheli boojhne, birthday, ya koi achhi khabar pe.', parameters:{ type:'OBJECT', properties:{} } },
+  { name:'show_photo', description:'Kisi cheez ki ASLI photo dikhao (Wikipedia se): jaise jaanwar, paudha, insaan ke ang, jagah, mashhoor imaarat, machine. Shape/graph/hisaab ke liye show_picture behtar hai.',
+    parameters:{ type:'OBJECT', properties:{ query:{ type:'STRING', description:'English mein cheez ka naam, jaise "Sunflower", "Human heart", "Taj Mahal"' }, caption:{ type:'STRING', description:'Hindi/Hinglish mein chhota naam' } }, required:['query'] } },
   { name:'face_watch', description:'Camera dost on/off: JINI user ka chehra dekh ke aankhein milata hai aur mood pehchaanta hai.',
     parameters:{ type:'OBJECT', properties:{ on:{ type:'BOOLEAN' } }, required:['on'] } }
 ]}];
@@ -1330,19 +1378,31 @@ async function startAudio(){
   G.outGain = G.outCtx.createGain(); G.analyser = G.outCtx.createAnalyser(); G.analyser.fftSize = 512;
   G.outGain.connect(G.analyser); G.analyser.connect(G.outCtx.destination);
   G.outCtx.resume();
-  G.micStream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true, channelCount:1 } });
+  G.micStream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true, channelCount:1, voiceIsolation:true } });
   G.micCtx = new (window.AudioContext || window.webkitAudioContext)();
   await G.micCtx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type:'application/javascript' })));
   const src = G.micCtx.createMediaStreamSource(G.micStream);
   G.node = new AudioWorkletNode(G.micCtx, 'pcm16k');
   const sink = G.micCtx.createGain(); sink.gain.value = 0;
-  src.connect(G.node); G.node.connect(sink); sink.connect(G.micCtx.destination);
+  // shor kam: 100 Hz se neeche gungunahat (pankha, AC) aur 7.5 kHz se upar sarsarahat kaato
+  const hp = G.micCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 100; hp.Q.value = 0.7;
+  const lp = G.micCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7500; lp.Q.value = 0.7;
+  src.connect(hp); hp.connect(lp); lp.connect(G.node); G.node.connect(sink); sink.connect(G.micCtx.destination);
+  G.nf = 0.01; G.voiceUntil = 0;
   G.node.port.onmessage = e => {
-    G.micLevel = e.data.rms;
+    const rms = e.data.rms, now = performance.now();
+    // badalta noise floor: chup ke waqt dheere-dheere shor ka level seekhta hai
+    if (rms < G.nf * 1.8) G.nf = G.nf * 0.95 + rms * 0.05; else G.nf = Math.min(0.06, G.nf * 1.006);   // lagataar naya shor (pankha/TV) ~2 sec mein seekh leta hai
+    const gate = Math.max(0.009, G.nf * 2.6);
+    const voice = rms > gate;
+    if (voice) G.voiceUntil = now + 550;                // shabdon ke beech ka chhota gap na kate
+    const open = now < G.voiceUntil;
+    G.micLevel = open ? rms : 0;
     if (!G.ready || !G.ws || G.ws.readyState !== 1) return;
     if (cfg.half && isPlaying(0.35)) return;            // half-duplex: don't hear own voice
     if (MUS.playing || G.muted) return;                 // gaana chal raha hai / mute: mic Gemini ko nahi jaata
-    G.ws.send(JSON.stringify({ realtimeInput:{ audio:{ data:b64(e.data.b), mimeType:'audio/pcm;rate=16000' } } }));
+    const pcm = cfg.noiseGate && !open ? new Int16Array(e.data.b.byteLength / 2).buffer : e.data.b;   // sirf shor = khaamoshi bhejo
+    G.ws.send(JSON.stringify({ realtimeInput:{ audio:{ data:b64(pcm), mimeType:'audio/pcm;rate=16000' } } }));
   };
 }
 function stopAudio(){
@@ -1408,7 +1468,9 @@ function setupMsg(model){
     tools: G.noSearch ? TOOLS : TOOLS.concat([{ googleSearch:{} }]),
     inputAudioTranscription:{}, outputAudioTranscription:{},
     sessionResumption: G.resumeHandle ? { handle: G.resumeHandle } : {},   // connection toote to baat wahin se
-    contextWindowCompression:{ slidingWindow:{} }                         // lambi class mein purani baatein chhoti ho jaati hain
+    contextWindowCompression:{ slidingWindow:{} },                        // lambi class mein purani baatein chhoti ho jaati hain
+    ...(G.noVadCfg || !cfg.noiseGate ? {} : { realtimeInputConfig:{ automaticActivityDetection:{   // shor pe na jaage, baat khatam hone ka sahi intezaar
+      startOfSpeechSensitivity:'START_SENSITIVITY_LOW', prefixPaddingMs:300, silenceDurationMs:800 } } })
   }});
 }
 function closeProbes(keep){
@@ -1498,6 +1560,7 @@ function onLiveClose(ws, ev){
   if (!G.want) return;
   const why = ev.reason || '';
   if (KEY_BAD(why)){ liveStop(); showSub('Gemini: API key galat hai', 7000); openSettings('API key galat lag rahi hai.'); return; }
+  if (!G.noVadCfg && /realtime_?input_?config|automatic_?activity|sensitivity/i.test(why)){ G.noVadCfg = true; setTimeout(() => G.want && connect(), 300); return; }
   if (!G.noSearch && /search|grounding|tool/i.test(why)){ G.noSearch = true; setTimeout(() => G.want && connect(), 300); return; }
   if (MODEL_BAD(why)){
     if (cfg.model !== 'auto'){ liveStop(); showSub('Gemini: ' + why, 8000); setMood('udaas', 3000); return; }
@@ -1555,7 +1618,7 @@ function onServer(m){
     if (T && T.active && custom){
       const n = custom.steps.length, next = [...Array(n).keys()].find(i => !T.visited.has(i));
       if (next === undefined) T.active = false;
-      else if (!askedQ && !(T.lastN === next && Date.now() - T.lastAt < 9000) && T.nudges++ < n + 4 && (T.lastN = next, T.lastAt = Date.now())) setTimeout(() => { if (T.active && !T.visited.has(next)) sendText('[Note] Step ' + (next+1) + ' abhi baaki hai: "' + custom.steps[next] + '". go_to_step ' + (next+1) + ' bulao aur ise 1-2 line mein samjhao.'); }, 700);
+      else if (!askedQ && !(T.lastN === next && Date.now() - T.lastAt < 9000) && T.nudges++ < n + 4 && (T.lastN = next, T.lastAt = Date.now())) setTimeout(() => { if (T.active && G.teach === T && !T.visited.has(next)) sendText('[Note] Step ' + (next+1) + ' abhi baaki hai: "' + custom.steps[next] + '". go_to_step ' + (next+1) + ' bulao aur ise 1-2 line mein samjhao.'); }, 700);
     }
   }
 }
@@ -1571,7 +1634,7 @@ async function handleTools(calls){
       else if (c.name === 'look_with_camera'){
         const purpose = ['sawal','dawai','dekho','mood'].includes(a.purpose) ? a.purpose : 'dekho';
         const url = await snapCamera(purpose, !!a.back_camera);
-        if (purpose === 'sawal') CAM.lastImg = url;
+        if (purpose === 'sawal'){ CAM.lastImg = url; CAM.lastImgAt = Date.now(); boardLoading(url); }
         if (G.ws && G.ws.readyState === 1) G.ws.send(JSON.stringify({ realtimeInput:{ video:{ data:url.split(',')[1], mimeType:'image/jpeg' } } }));
         res = { ok:true, note:'Photo abhi bheji gayi hai. Usse dekh ke upar diye niyam ke hisaab se jawab do.' };
         if (purpose === 'mood' && CAM.watching) res.phone_ne_dekha_mood = CAM.emo;
@@ -1579,7 +1642,10 @@ async function handleTools(calls){
       else if (c.name === 'show_steps'){
         const steps = (Array.isArray(a.steps) ? a.steps : []).map(x => String(x)).filter(Boolean).slice(0, 12);
         if (!steps.length) res = { ok:false, error:'steps khaali hain' };
-        else { custom = { title:String(a.title || 'Sawal'), steps, answer:String(a.answer || ''), homework:String(a.homework || '').slice(0, 160), img:CAM.lastImg, at:Date.now(), upto:0, written:-1 }; stepIdx = 0; curSub = '📷 Sawal'; boardPic = null;
+        else { const img = CAM.lastImg && Date.now() - (CAM.lastImgAt || 0) < 4*60e3 ? CAM.lastImg : ''; CAM.lastImg = '';   // photo sirf usi sawal ki
+          if (G.teach) G.teach.active = false;                                          // purane topic ki yaad-dihaani band
+          document.getElementById('quizCard').hidden = true;
+          custom = { title:String(a.title || 'Sawal'), steps, answer:String(a.answer || ''), homework:String(a.homework || '').slice(0, 160), img, at:Date.now(), upto:0, written:-1, fresh:true }; stepIdx = 0; curSub = '📷 Sawal'; boardPic = null; boardCap = '';
           G.teach = { active:true, visited:new Set([0]), nudges:0 }; if (S.mode !== 'tutor') setMode('tutor'); else renderLesson(); res = { ok:true, total_steps:steps.length }; }
       }
       else if (c.name === 'go_to_step'){
@@ -1612,6 +1678,7 @@ async function handleTools(calls){
       else if (c.name === 'play_music') res = { ...(await playMusic(a.query, a.song)), note:'Gaana chal raha hai. Bas ek chhoti line bolo. Gaana chalte waqt tum user ko nahi sun paoge.' };
       else if (c.name === 'stop_music'){ stopMusic(); }
       else if (c.name === 'show_picture'){ showPicture(a.title, a.svg); }
+      else if (c.name === 'show_photo') res = await showPhoto(String(a.query || ''), a.caption ? String(a.caption).slice(0, 60) : '');
       else res = { ok:false, error:'unknown tool or bad argument' };
     } catch(e){ res = { ok:false, error: String(e && e.message || e) }; }
     out.push({ id:c.id, name:c.name, response:res });
@@ -1821,7 +1888,7 @@ function unlockAudio(){ try { music.src = SILENT; const p = music.play(); p && p
 /* =========================================================
    PICTURES (Gemini draws a simple SVG for examples)
    ========================================================= */
-let boardPic = null, boardPicNew = false;
+let boardPic = null, boardPicNew = false, boardCap = '';
 /* SVG ko safe tareeke se board pe "drawing" ki tarah dikhana: sirf zaroori tags/attributes bachte hain */
 const SVG_TAGS = new Set(['svg','g','path','line','polyline','polygon','rect','circle','ellipse','text','tspan','defs','marker','title']);
 const SVG_ATTR = new Set(['viewBox','width','height','d','x','y','x1','y1','x2','y2','cx','cy','r','rx','ry','points','fill','stroke','stroke-width',
@@ -1875,8 +1942,64 @@ function svgToUrl(svg){
   if (!root.getAttribute('xmlns')) root.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(root));   // shown as <img>: no script runs
 }
+/* Gemini ke chitra ko chalkboard pe saaf banana: gehre rang chalk-safed, patli lakeer moti, poore background ka dabba hatao */
+function chalkify(svgEl){
+  const vb = (svgEl.getAttribute('viewBox') || '0 0 400 300').split(/[\s,]+/).map(Number);
+  const lum = c => { const m = /^#?([\da-f]{3}|[\da-f]{6})$/i.exec((c || '').trim()); if (!m) return /black|navy|darkblue|#000/i.test(c || '') ? 0 : 1;
+    let h = m[1]; if (h.length === 3) h = h.split('').map(x => x + x).join(''); const n = parseInt(h, 16);
+    return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
+  svgEl.querySelectorAll('rect').forEach(r => {
+    const w = parseFloat(r.getAttribute('width')) || 0, h = parseFloat(r.getAttribute('height')) || 0;
+    if (w >= vb[2] * 0.9 && h >= vb[3] * 0.9) r.remove();                         // background ka dabba
+  });
+  svgEl.querySelectorAll('*').forEach(el => {
+    const st = el.getAttribute('stroke'), fi = el.getAttribute('fill');
+    if (st && st !== 'none' && lum(st) < 0.35) el.setAttribute('stroke', '#F3F1ED');
+    const isText = el.nodeName.toLowerCase() === 'text' || el.nodeName.toLowerCase() === 'tspan';
+    if (fi && fi !== 'none' && lum(fi) < (isText ? 0.45 : 0.25)) el.setAttribute('fill', isText ? '#7FD3FF' : 'none');
+    if (st && st !== 'none'){
+      if ((parseFloat(el.getAttribute('stroke-width')) || 1) < 3) el.setAttribute('stroke-width', '3');
+      el.setAttribute('stroke-linecap', 'round'); el.setAttribute('stroke-linejoin', 'round');
+    }
+    if (el.nodeName.toLowerCase() === 'text'){
+      if (!fi) el.setAttribute('fill', '#F3F1ED');
+      el.setAttribute('font-family', 'Kalam, cursive');
+      if ((parseFloat(el.getAttribute('font-size')) || 12) < 22) el.setAttribute('font-size', '22');
+      el.setAttribute('font-weight', '700');
+    }
+  });
+  return svgEl;
+}
+async function wikiPhoto(q){                           // Wikipedia ki lead photo (padhai ke layak, free)
+  const tries = [['en', q], ['hi', q]];
+  for (const [lang, query] of tries){
+    const u = 'https://' + lang + '.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=4&gsrsearch=' +
+      encodeURIComponent(query) + '&prop=pageimages|description&piprop=thumbnail&pithumbsize=900';
+    try {
+      const j = await (await fetch(u)).json();
+      const pages = j.query && j.query.pages ? Object.values(j.query.pages).sort((a, b) => a.index - b.index) : [];
+      const p = pages.find(x => x.thumbnail && x.thumbnail.source && !/\.svg\.png$|logo|flag|icon/i.test(x.thumbnail.source)) || pages.find(x => x.thumbnail && x.thumbnail.source);
+      if (p) return { src: p.thumbnail.source, title: p.title, page: 'https://' + lang + '.wikipedia.org/wiki/' + encodeURIComponent(p.title.replace(/ /g, '_')) };
+    } catch(_){}
+  }
+  throw new Error('is cheez ki photo nahi mili');
+}
+async function showPhoto(query, caption){
+  const ph = await wikiPhoto(query);
+  await new Promise((ok, no) => { const im = new Image(); im.onload = ok; im.onerror = () => no(new Error('photo load nahi hui')); im.src = ph.src; });
+  const img = document.createElement('img'); img.src = ph.src; img.alt = caption || ph.title; img.className = 'wphoto';
+  const cap = (caption || ph.title) + ' · Wikipedia';
+  if (S.mode === 'tutor'){ boardPic = img; boardPicNew = false; boardCap = cap; renderLesson(); }
+  else {
+    document.getElementById('picT').textContent = caption || ph.title;
+    const box = document.getElementById('picI'); box.textContent = ''; box.appendChild(img);
+    const c = document.createElement('small'); c.className = 'pcap'; c.textContent = cap; box.appendChild(c);
+    document.getElementById('picCard').hidden = false;
+  }
+  return { ok:true, photo: ph.title };
+}
 function showPicture(title, svg){
-  const el = svgSafe(svg);
+  const el = chalkify(svgSafe(svg)); boardCap = title || '';
   if (S.mode === 'tutor'){ boardPic = el; boardPicNew = true; renderLesson(); }
   else {
     document.getElementById('picT').textContent = title || '';
@@ -2268,6 +2391,7 @@ function openSettingsRaw(msg){
   document.getElementById('gModel').value = cfg.model;
   const okm = LS.get('jini_model_ok', ''); document.getElementById('gModelNow').textContent = G.ready ? 'Abhi chal raha: ' + curModel() : (okm ? 'Pichhli baar chala: ' + okm : '');
   document.getElementById('gHalf').checked = cfg.half;
+  document.getElementById('gNoise').checked = cfg.noiseGate;
   document.getElementById('gAuto').checked = cfg.autoSleep;
   document.getElementById('gKid').checked = cfg.kidSafe;
   document.getElementById('gPin').value = ''; document.getElementById('gPinOff').checked = false;
@@ -2294,6 +2418,7 @@ document.getElementById('gSave').onclick = () => {
   cfg.voice = document.getElementById('gVoice').value;
   cfg.model = document.getElementById('gModel').value || 'auto'; LS.set('jini_model2', cfg.model);
   cfg.half = document.getElementById('gHalf').checked;
+  cfg.noiseGate = document.getElementById('gNoise').checked; LS.set('jini_ng', cfg.noiseGate ? '1' : '0');
   cfg.autoSleep = document.getElementById('gAuto').checked; LS.set('jini_autosleep', cfg.autoSleep ? '1' : '0');
   cfg.kidSafe = document.getElementById('gKid').checked; LS.set('jini_kid', cfg.kidSafe ? '1' : '0');
   cfg.tokenUrl = document.getElementById('gTokUrl').value.trim(); LS.set('jini_tok_url', cfg.tokenUrl);
@@ -2346,7 +2471,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken};
+window.__JINI = {S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe};
 requestAnimationFrame(frame);
 })();
 </script>
