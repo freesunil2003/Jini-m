@@ -123,13 +123,18 @@
   #bPic .wphoto{display:block;width:auto;height:auto;max-width:100%;max-height:min(46dvh,520px);border-radius:6px;border:5px solid #F3F1ED;box-shadow:0 6px 18px rgba(0,0,0,.45)}
   .pcap{font-size:13px;opacity:.75;text-align:center}
   #picI .wphoto{display:block;width:auto;height:auto;max-width:100%;max-height:72dvh;margin:0 auto;border-radius:8px}
-  body.land #board.haspic{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-auto-rows:min-content;column-gap:18px;align-content:start}
-  body.land #board.haspic > *{grid-column:1}
-  body.land #board.haspic .bhead{grid-column:1 / -1}
-  body.land #board.haspic #bPic{grid-column:2;grid-row:2 / span 7;align-self:start;justify-self:stretch;width:100%}
-  body.land #board.haspic #bPic .wphoto{width:100%;max-height:min(68dvh,700px);object-fit:cover}
-  body.land #board.haspic #bPic svg{width:min(100%,520px)}
-  body.land #board.haspic #bImg{grid-column:1;justify-self:start;width:55%;max-height:110px;margin:0 0 8px}
+  #bPic{order:5} #board .ex{order:6} #bHw{order:7}              /* phone: chitra steps ke neeche */
+  body.land #board.haspic{display:block}                              /* tablet: kitaab jaisa, chitra upar-right */
+  body.land #board.haspic > * + *{margin-top:8px}
+  body.land #board.haspic #bPic{float:right;width:46%;margin:2px 0 12px 20px;align-items:stretch}
+  body.land #board.haspic #bPic .wphoto{width:100%;max-height:min(46dvh,460px);object-fit:cover}
+  body.land #board.haspic #bPic svg{width:100%}
+  body.land #board.haspic #bImg{float:left;width:30%;margin:2px 16px 10px 0}
+  body.land #board.haspic h2{font-size:clamp(24px,5vmin,38px)}
+  body.land #board.haspic .steps{display:block}
+  body.land #board.haspic .steps li{margin-bottom:.45em}
+  body.land #board.haspic .ex,body.land #board.haspic #bHw{clear:both}
+  body.land #board.haspic::after{content:"";display:block;clear:both}
   #bPic svg{display:block;width:min(100%,560px);height:auto;max-height:46dvh}
   .reading{display:flex;gap:10px;padding:14px 4px}
   .reading span{width:14px;height:14px;border-radius:50%;background:#FFE07A;animation:dots 1s ease-in-out infinite}
@@ -289,10 +294,10 @@
   <div id="trow"><button id="tExit" aria-label="Class band karo">✕ Band</button><div id="subjects"></div><button id="tNew" aria-label="Naya sawal">📷<span class="lg"> Naya</span> sawal</button></div>
   <article id="board">
     <div class="bhead"><div class="tag" id="bTag"></div><div id="bDate"></div></div>
+    <div id="bPic" role="img" aria-label="Example ka chitra" hidden></div>
     <img id="bImg" alt="Sawal ki photo" hidden>
     <h2 id="bTitle"></h2>
     <div class="body" id="bBody"></div>
-    <div id="bPic" role="img" aria-label="Example ka chitra" hidden></div>
     <div class="ex" id="bEx"></div>
     <div id="bHw" hidden></div>
   </article>
