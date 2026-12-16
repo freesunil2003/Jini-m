@@ -601,11 +601,14 @@ function frame(now){
   let want;
   if (S.hold && now < S.hold) want = S.mood;
   else if (S.mode !== 'night' && hearing) want = 'sun';
-  else if (S.mode !== 'night' && G.awaiting && !isPlaying() && Date.now() - G.awaiting < 8000) want = 'sochna';   // jawab soch raha hai
+  else if (S.mode !== 'night' && G.awaiting && !isPlaying() && Date.now() - G.awaiting > 900 && Date.now() - G.awaiting < 8000) want = 'sochna';   // jawab soch raha hai
   else if (S.mode === 'face' && !S.talking && !isPlaying() && now - S.lastActive > 45000) want = 'calm';   // idle = shaant
   else want = baseMood();
   if (hearing || isPlaying() || S.talking) S.lastActive = now;
-  if (want !== S.mood){ S.prevMood = S.mood; S.mood = want; S.fade = 0; }
+  if (want !== S.mood){
+    if (want === S.prevMood && S.fade < 1){ S.prevMood = S.mood; S.mood = want; S.fade = 1 - S.fade; }   // ulta palat: do chehre ek saath nahi
+    else if (now - (S.moodAt || 0) > 350 || S.fade >= 1){ S.prevMood = S.mood; S.mood = want; S.fade = 0; S.moodAt = now; }
+  }
   if (S.hold && now >= S.hold) S.hold = 0;
 
   // eyes look around
@@ -1388,20 +1391,23 @@ async function startAudio(){
   const hp = G.micCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 100; hp.Q.value = 0.7;
   const lp = G.micCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7500; lp.Q.value = 0.7;
   src.connect(hp); hp.connect(lp); lp.connect(G.node); G.node.connect(sink); sink.connect(G.micCtx.destination);
-  G.nf = 0.01; G.voiceUntil = 0;
+  G.nf = 0.004; G.voiceUntil = 0;
   G.node.port.onmessage = e => {
     const rms = e.data.rms, now = performance.now();
     // badalta noise floor: chup ke waqt dheere-dheere shor ka level seekhta hai
-    if (rms < G.nf * 1.8) G.nf = G.nf * 0.95 + rms * 0.05; else G.nf = Math.min(0.06, G.nf * 1.006);   // lagataar naya shor (pankha/TV) ~2 sec mein seekh leta hai
-    const gate = Math.max(0.009, G.nf * 2.6);
+    if (rms < G.nf * 1.6) G.nf = G.nf * 0.95 + rms * 0.05; else G.nf = Math.min(0.03, G.nf * 1.004);   // lagataar shor dheere-dheere seekhta hai
+    const gate = Math.max(0.005, G.nf * 1.8);         // halka gate: dheemi awaaz bhi nikal jaaye
     const voice = rms > gate;
-    if (voice) G.voiceUntil = now + 550;                // shabdon ke beech ka chhota gap na kate
+    if (voice) G.voiceUntil = now + 800;                // shabdon ke beech ka gap na kate
     const open = now < G.voiceUntil;
     G.micLevel = open ? rms : 0;
     if (!G.ready || !G.ws || G.ws.readyState !== 1) return;
     if (cfg.half && isPlaying(0.35)) return;            // half-duplex: don't hear own voice
     if (MUS.playing || G.muted) return;                 // gaana chal raha hai / mute: mic Gemini ko nahi jaata
-    const pcm = cfg.noiseGate && !open ? new Int16Array(e.data.b.byteLength / 2).buffer : e.data.b;   // sirf shor = khaamoshi bhejo
+    let pcm = e.data.b;
+    if (cfg.noiseGate && !open){                        // sirf shor: awaaz 85% dheemi (kaati nahi, taaki Gemini ki sunne ki samajh na bigde)
+      const a = new Int16Array(e.data.b.slice(0)); for (let i = 0; i < a.length; i++) a[i] = a[i] * 0.15; pcm = a.buffer;
+    }
     G.ws.send(JSON.stringify({ realtimeInput:{ audio:{ data:b64(pcm), mimeType:'audio/pcm;rate=16000' } } }));
   };
 }
@@ -1468,9 +1474,7 @@ function setupMsg(model){
     tools: G.noSearch ? TOOLS : TOOLS.concat([{ googleSearch:{} }]),
     inputAudioTranscription:{}, outputAudioTranscription:{},
     sessionResumption: G.resumeHandle ? { handle: G.resumeHandle } : {},   // connection toote to baat wahin se
-    contextWindowCompression:{ slidingWindow:{} },                        // lambi class mein purani baatein chhoti ho jaati hain
-    ...(G.noVadCfg || !cfg.noiseGate ? {} : { realtimeInputConfig:{ automaticActivityDetection:{   // shor pe na jaage, baat khatam hone ka sahi intezaar
-      startOfSpeechSensitivity:'START_SENSITIVITY_LOW', prefixPaddingMs:300, silenceDurationMs:800 } } })
+    contextWindowCompression:{ slidingWindow:{} }                         // lambi class mein purani baatein chhoti ho jaati hain
   }});
 }
 function closeProbes(keep){
