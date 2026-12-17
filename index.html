@@ -287,7 +287,7 @@
   body.aicam #sub{z-index:28;bottom:auto;top:calc(66px + env(safe-area-inset-top));max-width:min(70vw,620px);background:rgba(10,11,13,.72);padding:6px 14px;border-radius:14px}
   .acTop{position:absolute;left:0;right:0;top:calc(10px + env(safe-area-inset-top));display:flex;gap:10px;padding:0 12px;align-items:center}
   .acTop .sp{flex:1}
-  .acTop button{font:inherit;font-size:15px;font-weight:700;min-height:46px;min-width:46px;padding:0 14px;border-radius:999px;border:0;background:rgba(10,11,13,.6);color:var(--ink);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .acTop button{font:inherit;font-size:15px;font-weight:700;min-height:46px;min-width:46px;padding:0 14px;border-radius:999px;border:0;background:rgba(10,11,13,.7);color:var(--ink)}
   #acLive.on{background:rgba(220,38,38,.85);color:#fff}
   #acLive.on::first-letter{animation:blink 1.2s steps(1) infinite}
   @keyframes blink{50%{opacity:0}}
@@ -301,7 +301,7 @@
   #aicam.scan .acScan{border-color:var(--c);box-shadow:0 0 0 2000px rgba(0,0,0,.25);animation:scan 1.6s ease-in-out}
   @keyframes scan{0%{transform:scale(1.08);opacity:0}30%{transform:scale(1);opacity:1}100%{opacity:.4}}
   .acBar{position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,28px);background:linear-gradient(transparent,rgba(0,0,0,.65))}
-  .acBar button{font:inherit;font-size:14px;font-weight:700;min-height:52px;padding:0 16px;border-radius:999px;border:0;background:rgba(10,11,13,.65);color:var(--ink);display:flex;align-items:center;gap:6px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .acBar button{font:inherit;font-size:14px;font-weight:700;min-height:52px;padding:0 16px;border-radius:999px;border:0;background:rgba(10,11,13,.72);color:var(--ink);display:flex;align-items:center;gap:6px}
   .acBar button span{font-size:20px}
   #acLens{background:var(--c);color:#1a1300}
   #acSmile.on{background:#9BE59B;color:#062306}
@@ -310,7 +310,7 @@
   #acShot:active i{transform:scale(.85)}
   #acLast{width:52px;height:52px;border-radius:14px;object-fit:cover;border:2px solid #fff}
   #lensCard{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));width:min(92vw,560px);max-height:48dvh;overflow:auto;
-    background:rgba(20,21,24,.92);border:2px solid var(--c);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+    background:rgba(20,21,24,.95);border:2px solid var(--c);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
   #lensCard.pop{animation:pop .35s cubic-bezier(.3,1.5,.5,1)}
   @keyframes pop{from{transform:translateX(-50%) scale(.85);opacity:0}}
   .lcHead{display:flex;gap:12px;align-items:center}
@@ -576,7 +576,7 @@
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v25 · 17 Dec 2026';
+const JINI_VERSION = 'v26 · 17 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -585,15 +585,16 @@ const cv = document.getElementById('face');
 const ctx = cv.getContext('2d');
 const oc = document.createElement('canvas');
 const octx = oc.getContext('2d');
-let W = 0, H = 0, DPR = 1;
+let W = 0, H = 0, DPR = 1, DPR_MAX = 2;
+const GLOW = 0.25;
 function resize(){
-  DPR = Math.min(window.devicePixelRatio || 1, 3);
+  DPR = Math.min(window.devicePixelRatio || 1, DPR_MAX);
   W = window.innerWidth; H = window.innerHeight;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   cv.style.width = W + 'px'; cv.style.height = H + 'px';
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  oc.width = cv.width; oc.height = cv.height;
-  octx.setTransform(DPR,0,0,DPR,0,0);
+  oc.width = Math.max(1, Math.round(W * GLOW)); oc.height = Math.max(1, Math.round(H * GLOW));   // chamak (glow) chhote canvas pe: iPad pe bahut tez
+  octx.setTransform(GLOW,0,0,GLOW,0,0);
 }
 addEventListener('resize', resize);
 addEventListener('orientationchange', () => setTimeout(resize, 200));
@@ -736,7 +737,34 @@ function drawMood(c, name, A, alpha){
   c.restore();
 }
 
+/* Smooth chalne ke liye: iPad khud naap ke sabse tez tareeka chunta hai (chamak ka tareeka + screen resolution) */
+const pget = k => { try { return localStorage.getItem(k) || ''; } catch(_){ return ''; } };
+const pset = (k, v) => { try { localStorage.setItem(k, v); } catch(_){} };
+const PERF = { glow: pget('jini_glow'), dpr: +pget('jini_dpr') || 0, t:[], phase:'', start:0 };
+if (PERF.dpr){ DPR_MAX = PERF.dpr; resize(); }
+function perfTick(dt){
+  if (PERF.phase === 'done' || !PERF.on) return;                     // Start dabane ke baad, asli chehre pe hi naapo
+  if (!PERF.phase){ PERF.phase = PERF.glow ? 'check' : 'A'; if (!PERF.glow) PERF.glow = 'low'; PERF.t = []; PERF.skip = 30; return; }
+  if (document.hidden || PERF.skip-- > 0) return;                    // shuru ke frame chhodo
+  PERF.t.push(dt); if (PERF.t.length < 90) return;
+  const med = PERF.t.slice().sort((a, b) => a - b)[45]; PERF.t = []; PERF.skip = 20;
+  if (PERF.phase === 'A'){ PERF.a = med; PERF.glow = 'shadow'; PERF.phase = 'B'; return; }
+  if (PERF.phase === 'B'){ PERF.glow = PERF.a <= med ? 'low' : 'shadow'; PERF.best = Math.min(PERF.a, med); pset('jini_glow', PERF.glow); PERF.phase = 'check'; PERF.t = []; return; }
+  if (PERF.phase === 'check'){
+    if (med > 22 && DPR_MAX > 1){ DPR_MAX = DPR_MAX > 1.5 ? 1.5 : 1; pset('jini_dpr', String(DPR_MAX)); resize(); return; }   // dheema: thodi kam resolution
+    PERF.phase = 'done';
+  }
+}
 function drawFace(){
+  if (PERF.glow === 'shadow'){ drawFaceOn(ctx, 'big'); return; }
+  // 1) chamak: chhote canvas pe halka blur, phir bada karke peeche  2) saaf chehra upar, bina shadow
+  octx.clearRect(0, 0, W, H);
+  drawFaceOn(octx, true);
+  ctx.save(); ctx.globalAlpha = S.mode === 'night' ? 0.5 : 0.95; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'low';
+  ctx.drawImage(oc, 0, 0, W, H); ctx.restore();
+  drawFaceOn(ctx, false);
+}
+function drawFaceOn(ctx, glow){
   const r = S.reg, fx = r.x*W, fy = r.y*H, fw = r.w*W, fh = r.h*H;
   const s = Math.min(fw/108, fh/(S.mode === 'tutor' ? 104 : 118)) * (S.mode === 'night' ? 0.62 : 1);   // features (~84 x 100 units) fill the rectangle
   const acc = cfg.accent;
@@ -746,7 +774,8 @@ function drawFace(){
   ctx.scale(s, s);
   ctx.translate(-100, -104);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.shadowColor = acc; ctx.shadowBlur = 9 * s * (S.mode === 'night' ? 0.4 : 1);
+  if (glow === 'big'){ ctx.shadowColor = acc; ctx.shadowBlur = 9 * s * (S.mode === 'night' ? 0.4 : 1); }
+  else if (glow){ ctx.shadowColor = acc; ctx.shadowBlur = 9 * s * GLOW * (S.mode === 'night' ? 0.5 : 1.1); }
   const A = { acc, blink:S.blink, lx:S.lookX*6, ly:S.lookY*4, talk:S.talkAmp, mic:G.micLevel || 0, t:S.t, dim:S.dim };
   drawMood(ctx, S.prevMood, A, 1 - S.fade);
   drawMood(ctx, S.mood, A, S.fade);
@@ -758,6 +787,7 @@ function drawFace(){
    ========================================================= */
 let last = performance.now();
 function frame(now){
+  perfTick(now - last);
   const dt = Math.min(0.05, (now - last)/1000); last = now; S.t += dt;
   const k  = 1 - Math.pow(0.0008, dt);
   const kf = 1 - Math.pow(0.00001, dt);
@@ -1361,7 +1391,7 @@ function watchStep(){
       if (CAM.faceOn && now - CAM.lastFace > 4000){ CAM.faceOn = false; CAM.emo = CAM.emoCand = 'normal'; }
     }
   }
-  setTimeout(watchStep, isPlaying() ? 450 : 180);   // JINI bolte waqt kam kaam: awaaz smooth rahe
+  setTimeout(watchStep, isPlaying() ? 450 : (typeof AC === 'object' && AC.smile) ? 90 : 180);   // JINI bolte waqt kam kaam: awaaz smooth rahe
 }
 /* chehre ki halki pehchaan: landmarks ke beech ke anupaat (sirf andaza, isliye JINI poochh ke pakka karta hai) */
 const dist2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -1691,7 +1721,11 @@ function playPCM(data){
   const buf = G.outCtx.createBuffer(1, n, 24000); buf.copyToChannel(f, 0);
   const s = G.outCtx.createBufferSource(); s.buffer = buf; s.connect(G.outGain);
   const now = G.outCtx.currentTime;
-  const t = G.nextT > now + 0.02 ? G.nextT : now + 0.16;   // shuru mein / rukaavat pe thoda buffer, taaki awaaz atke nahi
+  if (!G.jb) G.jb = 0.16;
+  // beech mein awaaz ruki (internet dheema) -> agli baar thoda zyada buffer, taaki atak-atak ke na bole
+  if (G.nextT > 0 && G.nextT <= now + 0.02 && now - G.nextT < 0.6){ G.jb = Math.min(0.4, G.jb + 0.06); G.underruns = (G.underruns || 0) + 1; }
+  else if (G.nextT > now + 0.3) G.jb = Math.max(0.16, G.jb - 0.002);   // sab theek: dheere-dheere wapas kam
+  const t = G.nextT > now + 0.02 ? G.nextT : now + G.jb;
   s.start(t); G.nextT = t + buf.duration;
   G.sources.add(s); s.onended = () => G.sources.delete(s);
 }
@@ -3056,10 +3090,11 @@ nightLight(NL.color);
 const AC = { open:false, live:false, liveTimer:0, liveUntil:0, smile:false, smileSince:0, busy:false, mini:0, openedBy:'', back:false };
 const acEl = document.getElementById('aicam'), acv = document.getElementById('acv');
 const acMini = document.getElementById('acMini'), acMiniX = acMini.getContext('2d');
-function acFrame(max = 640, q = 0.6, mirror = false){
+function acFrame(max = 640, q = 0.6, mirror = false, reuse = false){
   const v = acv.readyState >= 2 ? acv : camv;
   const w0 = v.videoWidth || 640, h0 = v.videoHeight || 480, sc = Math.min(1, max / Math.max(w0, h0));
-  const c = document.createElement('canvas'); c.width = Math.round(w0*sc); c.height = Math.round(h0*sc);
+  const c = reuse ? (AC.fc || (AC.fc = document.createElement('canvas'))) : document.createElement('canvas');
+  const cw = Math.round(w0*sc), ch = Math.round(h0*sc); if (c.width !== cw) c.width = cw; if (c.height !== ch) c.height = ch;
   const x = c.getContext('2d'); if (mirror){ x.translate(c.width, 0); x.scale(-1, 1); }
   x.drawImage(v, 0, 0, c.width, c.height); return c;
 }
@@ -3075,8 +3110,14 @@ function acSetLive(on){
   AC.liveTimer = setInterval(() => {
     if (!AC.open || !AC.live) return clearInterval(AC.liveTimer);
     if (Date.now() > AC.liveUntil){ acSetLive(false); showSub('Live 5 minute baad ruk gaya. Phir se dekhna ho to LIVE dabao.', 5000); return; }
-    if (!G.ready || !G.ws || G.ws.readyState !== 1 || acv.readyState < 2) return;
-    try { G.ws.send(JSON.stringify({ realtimeInput:{ video:{ data: acFrame(640, 0.6).toDataURL('image/jpeg', 0.6).split(',')[1], mimeType:'image/jpeg' } } })); } catch(_){}
+    if (!G.ready || !G.ws || G.ws.readyState !== 1 || acv.readyState < 2 || AC.encoding) return;
+    AC.encoding = true;                                              // tasveer peeche-peeche banao: screen na atke
+    acFrame(512, 0.6, false, true).toBlob(b => {
+      if (!b){ AC.encoding = false; return; }
+      const fr = new FileReader(); fr.onload = () => { AC.encoding = false;
+        try { if (G.ws && G.ws.readyState === 1) G.ws.send(JSON.stringify({ realtimeInput:{ video:{ data: String(fr.result).split(',')[1], mimeType:'image/jpeg' } } })); } catch(_){} };
+      fr.onerror = () => { AC.encoding = false; }; fr.readAsDataURL(b);
+    }, 'image/jpeg', 0.6);
   }, 1000);
 }
 async function acOpen({ live = true, back = false, by = 'user' } = {}){
@@ -3102,8 +3143,11 @@ async function acClose(){
 async function acFlip(){ await acOpen({ live: AC.live, back: !AC.back, by: AC.openedBy }); }
 function acMiniLoop(){                               // chhota JINI kone mein: camera dekhte waqt bhi uske expressions dikhen
   const src = document.getElementById('face');
-  const step = () => {
+  let lastM = 0;
+  const step = (t = 0) => {
     if (!AC.open) return;
+    if (t - lastM < 32){ AC.mini = requestAnimationFrame(step); return; }   // 30 fps kaafi hai
+    lastM = t;
     const s = Math.min(src.width, src.height) * (S.mode === 'face' ? 0.8 : 1);
     const r = S.tReg || { x:0, y:0, w:1, h:1 }, cx = (r.x + r.w/2) * src.width, cy = (r.y + r.h/2) * src.height;
     acMiniX.fillStyle = '#0A0B0D'; acMiniX.fillRect(0, 0, acMini.width, acMini.height);
@@ -3311,6 +3355,7 @@ if (!window.isSecureContext || IN_FRAME){
     : '⚠️ Ye page file se khula hai, isliye mic, camera aur Gemini nahi chalenge. Ise kisi https:// link (GitHub Pages / Netlify / apni website) pe daal ke Chrome mein kholo.';
 }
 document.getElementById('go').onclick = async () => {
+  PERF.on = true;
   document.getElementById('start').remove();
   setMode('face');
   goFull(); keepAwake();
