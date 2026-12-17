@@ -1,5 +1,5 @@
 // JINI offline: page aur icon phone mein rakh leta hai. Gemini, mausam, radio ke liye internet chahiye.
-const CACHE = 'jini-v5';
+const CACHE = 'jini-v22';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

@@ -279,6 +279,51 @@
   #qOpts button.wrong{border-color:#FF7A59;background:rgba(255,122,89,.18)}
   #qOpts button.dim{opacity:.45}
   body.mode-tutor #quizCard{bottom:auto;top:calc(31% + env(safe-area-inset-top))}
+  #msgBadge{position:fixed;top:calc(8px + env(safe-area-inset-top));right:34px;z-index:8;font:inherit;font-size:15px;font-weight:700;padding:6px 12px;border-radius:999px;background:#FF8FA3;color:#2a0010;cursor:pointer;animation:wig .8s ease-in-out infinite alternate}
+  #msgBadge[hidden]{display:none}
+  #nightCtl{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:7;display:none;gap:8px}
+  body.mode-night #nightCtl{display:flex}
+  #nightCtl button{font:inherit;font-size:14px;padding:10px 14px;min-height:44px;border-radius:999px;border:1px solid rgba(255,194,74,.25);background:rgba(20,21,24,.7);color:var(--night);opacity:.7}
+  #nightCtl button.on{opacity:1;background:rgba(255,194,74,.2)}
+  #reportPanel,#starPanel,#msgPanel{position:fixed;inset:0;z-index:38;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px}
+  #reportPanel[hidden],#starPanel[hidden],#msgPanel[hidden],#hwCard[hidden]{display:none}
+  #reportPanel .card,#starPanel .card,#msgPanel .card{width:100%;max-width:560px;max-height:calc(100dvh - 36px);overflow:auto;background:#141518;border:1px solid var(--c-dim);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px}
+  #reportPanel h3,#starPanel h3,#msgPanel h3{font-size:20px;color:var(--c)}
+  #rpClose,#stClose,#msgClose{font:inherit;width:44px;height:44px;border-radius:50%;border:0;background:#24272c;color:var(--ink);font-size:18px}
+  .rstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .rstats div{background:#0A0B0D;border-radius:14px;padding:10px 6px;text-align:center;display:flex;flex-direction:column}
+  .rstats b{font-family:Sora,system-ui,sans-serif;font-size:24px;color:var(--c)}.rstats small{font-size:12px;opacity:.65}
+  #rpBars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:160px;align-items:end;padding:6px 0}
+  .rcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;font-size:11px}
+  .rbar{width:70%;background:linear-gradient(var(--c),#c98a1c);border-radius:6px 6px 2px 2px;min-height:4px}
+  .rcol b{font-size:12px;opacity:.8}.rcol small{opacity:.7;min-height:1em}
+  #rpList{display:flex;flex-direction:column;gap:6px;font-size:14px}
+  .rrow{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:#0A0B0D}
+  .rrow small{opacity:.6;white-space:nowrap}
+  .card .wide{font:inherit;font-size:16px;font-weight:700;min-height:48px;border-radius:14px;border:0;background:var(--c);color:#1a1300}
+  #hwCard{position:fixed;left:50%;transform:translateX(-50%);top:calc(10% + env(safe-area-inset-top));z-index:23;width:min(94vw,620px);max-height:80dvh;overflow:auto}
+  #hwCard .qc{background:#141518;border:2px solid var(--c);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  #hwCard .qh{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--c)}
+  #hwScore{margin-left:auto;font-family:Sora,system-ui,sans-serif;font-size:22px;color:var(--ink)}
+  #hwX{font:inherit;width:40px;height:40px;border-radius:50%;border:0;background:#24272c;color:var(--ink)}
+  #hwList{display:flex;flex-direction:column;gap:6px}
+  .hwrow{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:#0A0B0D;font-size:15px}
+  .hwrow b{font-size:20px;width:24px;text-align:center}.hwrow.ok b{color:#9BE59B}.hwrow.bad b{color:#FF7A59}
+  .hwrow div{display:flex;flex-direction:column;gap:2px}.hwrow small{color:#FFB09A;font-size:13px}
+  #stToday{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #stToday button{font:inherit;font-size:16px;min-height:58px;padding:8px 10px;border-radius:16px;border:2px solid #2A2C31;background:#0A0B0D;color:var(--ink);text-align:left}
+  #stToday button.done{border-color:var(--c);background:rgba(255,194,74,.16);font-weight:700}
+  #stWeek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+  .wk{display:flex;flex-direction:column;gap:2px;font-size:11px}.wk span{min-height:2.4em;word-break:break-all;line-height:1.1}.wk b{font-size:12px;opacity:.7}
+  #stTotal{font-weight:700;color:var(--c);text-align:center}
+  #starPanel details{background:#0A0B0D;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+  #starPanel details label{display:flex;flex-direction:column;gap:6px;font-size:14px;margin-top:8px}
+  #starPanel textarea,#starPanel input{font:inherit;font-size:16px;padding:10px;border-radius:12px;border:1px solid var(--c-dim);background:#141518;color:var(--ink)}
+  #starPanel .wide{margin-top:8px;width:100%}
+  #msgList{display:flex;flex-direction:column;gap:8px;font-size:14px}
+  .card .ah{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .arow.dim{opacity:.5}
+  .ver{font-size:12px;opacity:.45;text-align:center}
   #hint{position:fixed;left:50%;bottom:calc(6px + env(safe-area-inset-bottom));transform:translateX(-50%);width:44px;height:5px;
     border-radius:9px;background:rgba(255,255,255,.18);z-index:6}
   body.mode-night #hint{background:rgba(255,194,74,.1)}
@@ -323,6 +368,32 @@
 </section>
 <div id="picCard" hidden><div class="pc"><div class="ph"><b id="picT"></b><button id="picX" aria-label="Band karo">✕</button></div><div id="picI" role="img" aria-label="Chitra"></div></div></div>
 <div id="musicCard" hidden><span class="mi">🎵</span><div class="mt"><b id="mName"></b><a id="mYt" target="_blank" rel="noopener" hidden></a><small>Gaana chalte waqt JINI nahi sunta. ⏹ dabao.</small></div><button id="mNext" aria-label="Agla station">⏭</button><button id="mStop" aria-label="Band karo">⏹</button></div>
+<div id="msgBadge" hidden>💌</div>
+<div id="nightCtl"><button id="nlBtn">💡 Light</button><button data-snd="baarish">🌧️ Baarish</button><button data-snd="lori">🎵 Lori</button></div>
+<div id="reportPanel" hidden><div class="card">
+  <div class="ah"><h3>📊 Padhaai ki report (7 din)</h3><button id="rpClose" aria-label="Band karo">✕</button></div>
+  <div class="rstats"><div><b id="rpTopics">0</b><small>topic padhe</small></div><div><b id="rpQuiz">—</b><small>quiz sahi</small></div><div><b id="rpHw">—</b><small>homework sahi</small></div><div><b id="rpStars">0</b><small>⭐ star</small></div></div>
+  <div id="rpBars"></div>
+  <div id="rpList"></div>
+  <button id="rpSay" class="wide">🔊 JINI se report suno</button>
+</div></div>
+<div id="hwCard" hidden><div class="qc"><div class="qh"><span>✍️ <span id="hwTitle">Homework check</span></span><b id="hwScore"></b><button id="hwX" aria-label="Band karo">✕</button></div><div id="hwList"></div></div></div>
+<div id="starPanel" hidden><div class="card">
+  <div class="ah"><h3>⭐ Aaj ke kaam</h3><button id="stClose" aria-label="Band karo">✕</button></div>
+  <div id="stToday"></div>
+  <div id="stWeek"></div>
+  <p id="stTotal"></p>
+  <details><summary>Kaam aur inaam badlo (bade ke liye)</summary>
+    <label>Kaam (ek line = ek kaam)<textarea id="stTasks" rows="5"></textarea></label>
+    <label>10 star ka inaam<input id="stReward" placeholder="jaise: Sunday ko park"></label>
+    <button id="stSave" class="wide">Save</button>
+  </details>
+</div></div>
+<div id="msgPanel" hidden><div class="card">
+  <div class="ah"><h3>💌 Ghar ke sandesh</h3><button id="msgClose" aria-label="Band karo">✕</button></div>
+  <div id="msgList"></div>
+  <p class="note">JINI ko bolo: "Mummy ko bolna main 6 baje aaunga". Jab Mummy JINI ke saamne aayengi ya poochhengi, JINI suna dega.</p>
+</div></div>
 <div id="emoTag" hidden></div>
 <div id="pinGate" hidden><div class="card"><h3>🔒 Setting ka PIN</h3><input id="pinIn" type="password" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="PIN"><div id="pinMsg"></div>
   <div class="pb"><button id="pinCancel">Rehne do</button><button id="pinOk">Kholo</button></div></div></div>
@@ -354,7 +425,8 @@
   <button id="bWatch"><span>👀</span>Dekho</button>
   <button id="bMood"><span>🎭</span>Mood</button>
   <button id="bMic"><span id="bMicI">🎤</span><b id="bMicT">Bolo</b></button>
-  <button id="bFull"><span>⛶</span>Full</button>
+  <button id="bStar"><span>⭐</span>Star</button>
+  <button id="bReport"><span>📊</span>Report</button>
   <button id="bSet"><span>⚙️</span>Setting</button>
 </nav>
 <div id="ldot" class="off"></div>
@@ -391,6 +463,7 @@
     <label class="row"><input type="checkbox" id="gNoise"> Shor kam karo (pankha, TV, peeche ki awaaz pe JINI na bole)</label>
     <label class="row"><input type="checkbox" id="gHalf"> JINI ke bolte waqt mic band (speaker ki goonj se bachne ke liye)</label>
     <p class="note">Key sirf isi phone ke browser mein save hoti hai. Key aistudio.google.com se banti hai.</p>
+    <p class="ver" id="gVer"></p>
     <h3 class="sh">🔒 Suraksha aur bharosa</h3>
     <label class="row"><input type="checkbox" id="gKid"> Bachchon ka safe mode (saaf bhasha, khatarnak ya niji baaton pe mana, "bade se poochho")</label>
     <label>Setting ka PIN (4-6 ank; khaali chhodo to purana hi rahega)<input id="gPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="••••"></label>
@@ -408,12 +481,15 @@
   <p>Phone ko robot pe lagao aur start dabao. Screen poori face ban jayegi.<br>
   Neeche ki patti ya double-tap se menu khulega.</p>
   <button id="go">Start JINI</button>
+  <p class="ver" id="startVer"></p>
   <p id="secWarn" hidden></p>
 </div>
 
 <script>
 (() => {
 window.__JINI = {};
+const JINI_VERSION = 'v22 · 17 Dec 2026';
+document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
    ========================================================= */
@@ -476,6 +552,7 @@ function setMode(m){
   else if (m === 'tutor'){ S.tDim = 1; S.base = 'khush'; setMood('excited', 1500); renderLesson(); }
   else if (m === 'night'){ S.tDim = 0.5; S.base = 'so'; setMood('calm', 2500); tickClock(); renderNight(); }
   if (m === 'night') sleepStart(); else if (S.asleep) sleepEnd();
+  if (m === 'night' || m === 'face'){ const hw = document.getElementById('hwCard'); if (hw) hw.hidden = true; }   // purana homework card hatao
 }
 
 /* =========================================================
@@ -605,7 +682,8 @@ function frame(now){
   const hearing = G.ready && !isPlaying(0.2) && now < (S.hearUntil || 0);
   S.listen = lerp(S.listen, hearing ? 1 : 0, k);
   let want;
-  if (S.hold && now < S.hold) want = S.mood;
+  if (S.danceUntil && now < S.danceUntil){ want = Math.floor(now / 600) % 2 ? 'hasna' : 'cool'; S.tLookX = Math.sin(now / 250) * 0.9; S.bounce = Math.abs(Math.sin(now / 160)); }   // inaam ka naach
+  else if (S.hold && now < S.hold) want = S.mood;
   else if (S.mode !== 'night' && hearing) want = 'sun';
   else if (S.mode !== 'night' && G.awaiting && !isPlaying() && Date.now() - G.awaiting > 900 && Date.now() - G.awaiting < 8000) want = 'sochna';   // jawab soch raha hai
   else if (S.mode === 'face' && !S.talking && !isPlaying() && now - S.lastActive > 45000) want = 'calm';   // idle = shaant
@@ -647,6 +725,7 @@ function frame(now){
   S.bounce = S.mood === 'so' ? (Math.sin(S.t*1.3)*0.5+0.5)*0.6 : Math.sin(S.t*2.1)*0.15 + Math.max(0, S.bounce - dt*3);
 
   ctx.fillStyle = '#0A0B0D'; ctx.fillRect(0,0,W,H);
+  drawNightLight();
   drawFace();
   requestAnimationFrame(frame);
 }
@@ -974,7 +1053,8 @@ document.getElementById('bMic').onclick = e => {
   if ((cfg.key || cfg.tokenUrl) && window.isSecureContext && !IN_FRAME){ liveStart(); return; }
   listen();
 };
-document.getElementById('bFull').onclick = goFull;
+document.getElementById('bStar').onclick = () => { renderStars(); document.getElementById('starPanel').hidden = false; };
+document.getElementById('bReport').onclick = () => openReport();
 
 /* =========================================================
    FULLSCREEN + KEEP SCREEN ON
@@ -1068,12 +1148,12 @@ function showThumb(url){
   const t = document.getElementById('thumb'); t.src = url; t.classList.add('show');
   clearTimeout(showThumb._t); showThumb._t = setTimeout(() => t.classList.remove('show'), 5000);
 }
-const SHOT_MSG = { sawal:'Sawal camera ke saamne seedha rakho', dawai:'Dawai ka naam / label camera ki taraf rakho',
+const SHOT_MSG = { sawal:'Sawal camera ke saamne seedha rakho', dawai:'Dawai ka naam / label camera ki taraf rakho', homework:'Copy ka page seedha aur paas rakho', kitaab:'Kitaab ka page seedha rakho',
   dekho:'Dekh raha hoon…', mood:'Meri taraf dekho 🙂' };
 async function snapCamera(purpose = 'dekho', back = false){
   if (!navigator.mediaDevices) throw new Error('camera nahi mila');
   const facing = back ? 'environment' : 'user';
-  const wait = (purpose === 'sawal' || purpose === 'dawai') ? 3 : 1;
+  const wait = ['sawal','dawai','homework','kitaab'].includes(purpose) ? 3 : 1;
   const wasWatching = CAM.watching && !back;
   setMood('excited', (wait + 2) * 1000);
   try { await camOpen(facing); } catch(e){ blockedHelp(); throw new Error('camera permission nahi mili'); }
@@ -1217,13 +1297,17 @@ function onGuest(sig){
   const owner = MEM.name || 'user';
   setMood('excited', 2000); S.bounce = 1;
   try { G.ws.send(JSON.stringify({ realtimeInput:{ video:{ data: guestFrame(), mimeType:'image/jpeg' } } })); } catch(_){}
-  if (best && best.d < 0.08 && (!second || best.d < 0.75 * second.d))
-    sendText(`[Camera note] ${owner} ke saath koi aur JINI ko dekh raha hai. Shayad ye ${best.p.name} hain${best.p.rishta ? ' (' + best.p.rishta + ')' : ''}. Pakka nahi hai, isliye pehle pyaar se poochho "Kya aap ${best.p.name} ho?". Haan kahein to naam leke baat karo aur remember_person dobara bulao.`);
+  if (best && best.d < 0.08 && (!second || best.d < 0.75 * second.d)){
+    const waiting = pendingFor(best.p.name).length || (best.p.rishta ? pendingFor(best.p.rishta).length : 0);
+    sendText(`[Camera note] ${owner} ke saath koi aur JINI ko dekh raha hai. Shayad ye ${best.p.name} hain${best.p.rishta ? ' (' + best.p.rishta + ')' : ''}. Pakka nahi hai, isliye pehle pyaar se poochho "Kya aap ${best.p.name} ho?". Haan kahein to naam leke baat karo aur remember_person dobara bulao.${waiting ? ' Inke liye sandesh rakha hai: haan kahein to get_messages (' + best.p.name + ') bulao aur suna do.' : ''}`);
+  }
   else
     sendText(`[Camera note] ${owner} ke saath ek naya vyakti JINI ko dekh raha hai (photo abhi bheji hai). Pyaar se namaste karo, unka naam aur ${owner} se rishta poochho, aur 2-3 baatein karo. Naam pata chale to remember_person se save karo.`);
 }
 function onFaceArrive(){
   setMood('hasna', 1800); S.bounce = 1;
+  if (G.ready && MEM.name){ const m = takeMessages(MEM.name);
+    if (m.length){ sendText(`[Camera note] ${MEM.name} saamne aaye hain aur unke liye ${m.length} sandesh hai: ${m.map(x => '"' + x.sandesh + '"' + (x.kisne ? ' (' + x.kisne + ' ne kaha)' : '')).join('; ')}. Pyaar se suna do.`); CAM.lastGreet = performance.now(); return; } }
   if (G.ready && MEM.name && performance.now() - (CAM.lastGreet || -1e9) > 2*3600e3 && Date.now() - (G.lastTalk || 0) > 5*60000){
     CAM.lastGreet = performance.now();
     sendText(`[Camera note] Koi saamne aaya hai, shayad ${MEM.name}. Naam leke sirf ek line mein pyaar se hello bolo.`);
@@ -1246,6 +1330,7 @@ Apni feeling dikhane ke liye set_mood tool use karo: joke pe hasna, sahi jawab p
 YAADDASHT
 User ka naam: ${MEM.name || 'abhi pata nahi. Pehli baat mein pyaar se naam poochho aur set_user_name se save karo.'}
 Tumhe ye baatein yaad hain: ${MEM.facts.length ? MEM.facts.join('; ') : 'abhi kuch nahi'}.
+Rakhe hue sandesh: ${MSGS.filter(m => !m.done).map(m => m.to).join(', ') || 'koi nahi'} (unke poochhne ya saamne aane pe get_messages).
 Tum in logon ko jaante ho: ${MEM.people.length ? MEM.people.map(p => p.name + (p.rishta ? ' (' + p.rishta + ')' : '') + (p.baat ? ': ' + p.baat : '')).join('; ') : 'abhi kisi ko nahi'}.
 Camera se kisi naye vyakti ka pata chale to unse baat karo aur remember_person se unka naam, rishta aur ek-do baatein save karo. Kisi ko pehchaanne ka sirf andaza hota hai, isliye pehle poochh ke pakka karo.
 User koi kaam ki baat bataye (class, school, pasand, birthday, ghar wale) to remember_fact se save karo.
@@ -1280,6 +1365,19 @@ COMMANDS
 - "tumhe kya dikhai de raha hai" / "dekho": look_with_camera purpose dekho, phir 2-3 line mein describe karo.
 - "mera mood kaisa hai" / "main kaisa lag raha hoon": look_with_camera purpose mood, aur pyaar se batao.
 - "mujhe dekhte raho" / "camera dost on": face_watch on. "camera band karo": face_watch off.
+- PADHAAI KE AUR KAAM:
+  "homework check karo" -> look_with_camera purpose homework, har sawal dhyan se jaancho, check_homework se ✓/✗ card dikhao,
+     shabaashi do, phir galat sawal ek-ek karke show_steps se samjhao. Ankon ya likhawat pe pakka na ho to poochh lo.
+  "ye page padh ke sunao" / "kitaab padho" -> look_with_camera purpose kitaab, dheere aur saaf padho, mushkil shabdon ka matlab batao,
+     phir 1-2 sawaal poochho aur log_study type read.
+  "English practice" -> aasaan English mein baat karo, chhote sawaal poochho; galti ho to pyaar se sahi sentence bolke dohrane ko kaho;
+     beech-beech mein Hindi mein madad. End mein log_study type english.
+  "meri report" / "is hafte kya padha" -> get_report, 3-4 line mein: kya achha hua, kahan mehnat chahiye, shabaashi.
+- INAAM: bachcha bataye ki usne brush, homework, padhaai, bag, paani ya time pe sona kiya -> give_star, phir khushi se taareef.
+  Har 10 star pe inaam (result mein aata hai) ki badhai do. Jhooth lage to bhi daanto mat, pyaar se poochho.
+- SANDESH: "Papa ko bolna ..." -> leave_message. Koi poochhe "mere liye koi sandesh?" -> get_messages unke naam se, aur sandesh suna do.
+  "[Camera note]" mein sandesh aaye to use pyaar se suna do.
+- RAAT: "baarish ki awaaz", "lori sunao", "night light jalao/neela karo" -> night_sound. Lori ke baad chup raho.
 - MAZA: "kahani sunao" -> 1-2 minute ki chhoti, achhi seekh wali kahani, awaaz mein utaar-chadhaav, beech mein set_mood se chehra badlo
   (darr pe confused, khushi pe hasna); raat ko kahani ke baad poochho "ab so jaayein?".
   "paheli poochho" -> ek paheli, jawab ka intezaar, sahi ho to celebrate, 2 galat ke baad hint, phir jawab.
@@ -1311,7 +1409,7 @@ const TOOLS = [{ functionDeclarations: [
     parameters:{ type:'OBJECT', properties:{ mood:{ type:'STRING', enum:['khush','hasna','udaas','gussa','excited','calm','mazak','sochna','confused','sharmana','pyaar','thaka','cool'] } }, required:['mood'] } },
   { name:'look_with_camera', description:'Camera se ek photo leke tumhe bhejta hai (sawal ya dawai ke liye 3 second ka countdown). Sirf tab use karo jab user khud dekhne/photo lene ko kahe.',
     parameters:{ type:'OBJECT', properties:{
-      purpose:{ type:'STRING', enum:['sawal','dawai','dekho','mood'], description:'sawal = padhai ka sawal, dawai = dawai ka label, dekho = jo saamne hai, mood = user ka chehra' },
+      purpose:{ type:'STRING', enum:['sawal','dawai','dekho','mood','homework','kitaab'], description:'sawal = padhai ka sawal, dawai = dawai ka label, dekho = jo saamne hai, mood = user ka chehra, homework = copy check, kitaab = page padhna' },
       back_camera:{ type:'BOOLEAN', description:'true sirf tab jab user peeche wala camera bole' } }, required:['purpose'] } },
   { name:'show_steps', description:'Padhai ka KOI BHI topic ya sawal (jaise "Types of angles", "Photosynthesis", "2x + 6 = 14") board pe 3 se 8 steps mein likho aur class kholo. Topic ho to har step ek point (jaise "Acute angle: 90° se chhota"), sawal ho to hal ka ek kadam.',
     parameters:{ type:'OBJECT', properties:{
@@ -1354,6 +1452,20 @@ const TOOLS = [{ functionDeclarations: [
   { name:'celebrate', description:'Confetti aur khushi: sahi jawab, paheli boojhne, birthday, ya koi achhi khabar pe.', parameters:{ type:'OBJECT', properties:{} } },
   { name:'show_photo', description:'Example ke liye PEHLI PASAND: kisi cheez ki asli rangeen photo (Wikipedia se) — jaanwar, paudha, phal, insaan ke ang, jagah, imaarat, machine, roz ki cheezein. Sirf naap/graph/hisaab wale diagram ke liye show_picture.',
     parameters:{ type:'OBJECT', properties:{ query:{ type:'STRING', description:'English mein cheez ka naam, jaise "Sunflower", "Human heart", "Taj Mahal"' }, caption:{ type:'STRING', description:'Hindi/Hinglish mein chhota naam' } }, required:['query'] } },
+  { name:'check_homework', description:'Copy/homework ki photo dekh ke har sawal ka nateeja card pe dikhao (✓/✗). Pehle look_with_camera purpose homework.',
+    parameters:{ type:'OBJECT', properties:{ title:{ type:'STRING' }, items:{ type:'ARRAY', items:{ type:'OBJECT', properties:{
+      sawal:{ type:'STRING' }, likha:{ type:'STRING', description:'Bachche ne kya likha' }, sahi:{ type:'STRING', description:'Sahi jawab' }, correct:{ type:'BOOLEAN' } }, required:['sawal','correct'] } } }, required:['items'] } },
+  { name:'get_report', description:'Pichhle 7 din ki padhaai ka record: topic, quiz, homework, star.', parameters:{ type:'OBJECT', properties:{} } },
+  { name:'log_study', description:'Padhaai ka record rakho: kitaab padhi (read) ya English practice (english).',
+    parameters:{ type:'OBJECT', properties:{ type:{ type:'STRING', enum:['read','english','topic'] }, title:{ type:'STRING' } }, required:['type','title'] } },
+  { name:'give_star', description:'Bachche ne roz ka koi achha kaam kiya (brush, homework, padhaai, bag, paani, time pe sona) to star do.',
+    parameters:{ type:'OBJECT', properties:{ task:{ type:'STRING' } }, required:['task'] } },
+  { name:'leave_message', description:'Ghar ke kisi vyakti ke liye sandesh yaad rakho ("Papa ko bolna ...").',
+    parameters:{ type:'OBJECT', properties:{ to:{ type:'STRING', description:'Kiske liye (jaise Papa, Mummy, Dadi, naam)' }, text:{ type:'STRING' }, from:{ type:'STRING' } }, required:['to','text'] } },
+  { name:'get_messages', description:'Kisi vyakti ke liye rakhe sandesh nikalo aur suna do ("mere liye koi sandesh hai?").',
+    parameters:{ type:'OBJECT', properties:{ for_name:{ type:'STRING' } }, required:['for_name'] } },
+  { name:'night_sound', description:'Raat ke liye baarish ki awaaz ya lori chalao/band karo, aur night light ka rang badlo.',
+    parameters:{ type:'OBJECT', properties:{ sound:{ type:'STRING', enum:['baarish','lori','band'] }, light:{ type:'STRING', enum:['off','amber','neela','gulabi','hara'] }, minutes:{ type:'INTEGER' } } } },
   { name:'face_watch', description:'Camera dost on/off: JINI user ka chehra dekh ke aankhein milata hai aur mood pehchaanta hai.',
     parameters:{ type:'OBJECT', properties:{ on:{ type:'BOOLEAN' } }, required:['on'] } }
 ]}];
@@ -1643,7 +1755,7 @@ async function handleTools(calls){
       else if (c.name === 'set_mood' && MOOD_LIST.includes(a.mood)) setMood(a.mood, 4000);
       else if (c.name === 'show_lesson'){ setMode('tutor'); res = { ok:true, note:'Sample lesson band hai. Topic ko show_steps se board pe likho.' }; }
       else if (c.name === 'look_with_camera'){
-        const purpose = ['sawal','dawai','dekho','mood'].includes(a.purpose) ? a.purpose : 'dekho';
+        const purpose = ['sawal','dawai','dekho','mood','homework','kitaab'].includes(a.purpose) ? a.purpose : 'dekho';
         const url = await snapCamera(purpose, !!a.back_camera);
         if (purpose === 'sawal'){ CAM.lastImg = url; CAM.lastImgAt = Date.now(); boardLoading(url); }
         if (G.ws && G.ws.readyState === 1) G.ws.send(JSON.stringify({ realtimeInput:{ video:{ data:url.split(',')[1], mimeType:'image/jpeg' } } }));
@@ -1655,9 +1767,9 @@ async function handleTools(calls){
         if (!steps.length) res = { ok:false, error:'steps khaali hain' };
         else { const img = CAM.lastImg && Date.now() - (CAM.lastImgAt || 0) < 4*60e3 ? CAM.lastImg : ''; CAM.lastImg = '';   // photo sirf usi sawal ki
           if (G.teach) G.teach.active = false;                                          // purane topic ki yaad-dihaani band
-          document.getElementById('quizCard').hidden = true;
+          document.getElementById('quizCard').hidden = true; document.getElementById('hwCard').hidden = true;
           custom = { title:String(a.title || 'Sawal'), steps, answer:String(a.answer || ''), homework:String(a.homework || '').slice(0, 160), img, at:Date.now(), upto:0, written:-1, fresh:true }; stepIdx = 0; curSub = '📷 Sawal'; boardPic = null; boardCap = '';
-          G.teach = { active:true, visited:new Set([0]), nudges:0 }; if (S.mode !== 'tutor') setMode('tutor'); else renderLesson(); res = { ok:true, total_steps:steps.length }; }
+          G.teach = { active:true, visited:new Set([0]), nudges:0 }; logStudy('topic', custom.title); if (S.mode !== 'tutor') setMode('tutor'); else renderLesson(); res = { ok:true, total_steps:steps.length }; }
       }
       else if (c.name === 'go_to_step'){
         if (!custom) res = { ok:false, error:'pehle show_steps' };
@@ -1679,6 +1791,17 @@ async function handleTools(calls){
         if (!MEM.facts.includes(f)){ MEM.facts.push(f); if (MEM.facts.length > 40) MEM.facts.shift(); saveMem(); }
       }
       else if (c.name === 'face_watch') res = await faceWatch(!!a.on);
+      else if (c.name === 'check_homework') res = showHomework(a);
+      else if (c.name === 'get_report') res = { ok:true, ...weekSummary() };
+      else if (c.name === 'log_study'){ logStudy(['read','english','topic'].includes(a.type) ? a.type : 'topic', a.title); }
+      else if (c.name === 'give_star') res = giveStar(a.task);
+      else if (c.name === 'leave_message') res = leaveMessage(a);
+      else if (c.name === 'get_messages'){ const m = takeMessages(a.for_name); res = m.length ? { ok:true, sandesh:m } : { ok:true, sandesh:[], note:'koi sandesh nahi' }; }
+      else if (c.name === 'night_sound'){
+        if (a.light) nightLight(a.light);
+        if (a.sound === 'band') soundStop(); else if (a.sound) res = soundPlay(a.sound, Math.max(5, Math.min(120, parseInt(a.minutes, 10) || 30)));
+        if (a.sound && a.sound !== 'band' && S.mode !== 'night') res.note = 'Night mode mein bhi chalegi.';
+      }
       else if (c.name === 'show_quiz') res = showQuiz(a);
       else if (c.name === 'quiz_answer') res = quizPick(parseInt(a.chosen, 10) || 0, false) || { ok:false, error:'koi quiz khula nahi hai' };
       else if (c.name === 'celebrate') confetti();
@@ -2331,6 +2454,7 @@ function quizPick(i, byTouch){
   if (!QZ.q || QZ.locked) return null;
   QZ.locked = true; QZ.total++;
   const ok = i === QZ.q.answer; if (ok) QZ.score++;
+  logStudy('quiz', QZ.q.question, { score: ok ? 1 : 0, total: 1 });
   const btns = [...document.querySelectorAll('#qOpts button')];
   btns.forEach((b, k) => b.classList.add(k === QZ.q.answer ? 'right' : k === i ? 'wrong' : 'dim'));
   document.getElementById('qScore').textContent = '⭐ ' + QZ.score + '/' + QZ.total;
@@ -2410,11 +2534,258 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_FRAME)
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 
+/* =========================================================
+   PADHAAI KA RECORD + REPORT, HOMEWORK CHECK
+   ========================================================= */
+const dayKey = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const STUDY = (() => { try { return JSON.parse(LS.get('jini_study', '[]')) || []; } catch(_){ return []; } })();
+function logStudy(type, title, extra = {}){
+  title = String(title || '').slice(0, 90);
+  const last = STUDY[STUDY.length - 1];
+  if (type === 'topic' && last && last.type === 'topic' && last.title === title && Date.now() - last.at < 10*60e3) return;
+  STUDY.push({ d: dayKey(), at: Date.now(), type, title, ...extra });
+  while (STUDY.length > 600) STUDY.shift();
+  LS.set('jini_study', JSON.stringify(STUDY));
+}
+function weekSummary(){
+  const from = Date.now() - 7*864e5, w = STUDY.filter(x => x.at >= from);
+  const sum = (t, k) => w.filter(x => x.type === t).reduce((a, x) => a + (x[k] || 0), 0);
+  const qs = sum('quiz', 'score'), qt = sum('quiz', 'total'), hs = sum('homework', 'score'), ht = sum('homework', 'total');
+  return {
+    topics: [...new Set(w.filter(x => x.type === 'topic').map(x => x.title))],
+    quiz: { sahi: qs, kul: qt, pratishat: qt ? Math.round(qs * 100 / qt) : null },
+    homework: { sahi: hs, kul: ht },
+    padhna: w.filter(x => x.type === 'read').map(x => x.title),
+    english: w.filter(x => x.type === 'english').length,
+    stars_hafte: Object.entries(STARS.days).filter(([d]) => d >= dayKey(from)).reduce((a, [, v]) => a + Object.keys(v).length, 0),
+    stars_kul: starTotal()
+  };
+}
+function renderReport(){
+  const days = [...Array(7).keys()].map(i => dayKey(Date.now() - (6 - i) * 864e5));
+  const per = days.map(d => {
+    const L = STUDY.filter(x => x.d === d);
+    const qs = L.filter(x => x.type === 'quiz').reduce((a, x) => a + (x.score || 0), 0), qt = L.filter(x => x.type === 'quiz').reduce((a, x) => a + (x.total || 0), 0);
+    return { d, n: L.filter(x => x.type !== 'quiz').length + (qt ? 1 : 0), q: qt ? Math.round(qs * 100 / qt) : null, st: Object.keys(STARS.days[d] || {}).length };
+  });
+  const mx = Math.max(1, ...per.map(p => p.n));
+  const bars = document.getElementById('rpBars'); bars.textContent = '';
+  per.forEach(p => {
+    const col = document.createElement('div'); col.className = 'rcol';
+    const v = document.createElement('small'); v.textContent = p.q != null ? p.q + '%' : '';
+    const bar = document.createElement('div'); bar.className = 'rbar'; bar.style.height = Math.max(4, p.n / mx * 100) + '%';
+    if (p.n) bar.title = p.n + ' kaam';
+    const st = document.createElement('small'); st.textContent = p.st ? '⭐' + p.st : '';
+    const lb = document.createElement('b'); lb.textContent = p.d === dayKey() ? 'Aaj' : DIN[new Date(p.d + 'T12:00').getDay()];
+    col.append(v, bar, st, lb); bars.appendChild(col);
+  });
+  const w = weekSummary();
+  const set = (id, t) => document.getElementById(id).textContent = t;
+  set('rpTopics', w.topics.length); set('rpQuiz', w.quiz.kul ? w.quiz.sahi + '/' + w.quiz.kul : '—');
+  set('rpHw', w.homework.kul ? w.homework.sahi + '/' + w.homework.kul : '—'); set('rpStars', w.stars_hafte);
+  const list = document.getElementById('rpList'); list.textContent = '';
+  const recent = STUDY.slice(-12).reverse();
+  if (!recent.length) list.textContent = 'Abhi koi record nahi. Class lo, quiz khelo, ya homework check karwao.';
+  recent.forEach(x => {
+    const r = document.createElement('div'); r.className = 'rrow';
+    const ic = { topic:'📘', quiz:'🧩', homework:'✍️', read:'📖', english:'🗣️' }[x.type] || '•';
+    const a = document.createElement('span'); a.textContent = ic + ' ' + x.title;
+    const b = document.createElement('small'); b.textContent = (x.total ? x.score + '/' + x.total + ' · ' : '') + fmtWhen(x.at);
+    r.append(a, b); list.appendChild(r);
+  });
+}
+function openReport(){ renderReport(); document.getElementById('reportPanel').hidden = false; }
+document.getElementById('rpClose').onclick = () => { document.getElementById('reportPanel').hidden = true; };
+document.getElementById('rpSay').onclick = () => {
+  if (G.ready) sendText('[Note] User apni padhaai ki report sunna chahta hai. get_report bulao aur 3-4 line mein pyaar se batao: kya achha hua, kahan aur mehnat chahiye, aur ek shabaashi.');
+  else showSub('Report sunane ke liye ✨ Gemini jodo', 3000);
+};
+function showHomework(a){
+  const items = (Array.isArray(a.items) ? a.items : []).slice(0, 15);
+  if (!items.length) throw new Error('items khaali hain');
+  const ok = items.filter(x => x.correct).length;
+  document.getElementById('hwTitle').textContent = a.title ? String(a.title).slice(0, 60) : 'Homework check';
+  document.getElementById('hwScore').textContent = ok + '/' + items.length;
+  const box = document.getElementById('hwList'); box.textContent = '';
+  items.forEach((x, i) => {
+    const r = document.createElement('div'); r.className = 'hwrow ' + (x.correct ? 'ok' : 'bad');
+    const m = document.createElement('b'); m.textContent = x.correct ? '✓' : '✗';
+    const t = document.createElement('div');
+    const q = document.createElement('span'); q.textContent = (i + 1) + '. ' + String(x.sawal || x.q || '').slice(0, 120);
+    t.appendChild(q);
+    if (!x.correct){ const s = document.createElement('small'); s.textContent = 'Likha: ' + String(x.likha || '—').slice(0, 60) + '  →  Sahi: ' + String(x.sahi || '').slice(0, 60); t.appendChild(s); }
+    r.append(m, t); box.appendChild(r);
+  });
+  document.getElementById('hwCard').hidden = false;
+  clearTimeout(showHomework._t); showHomework._t = setTimeout(() => { document.getElementById('hwCard').hidden = true; }, 90e3);
+  logStudy('homework', a.title || 'Homework', { score: ok, total: items.length });
+  if (ok === items.length) confetti(); else setMood(ok >= items.length / 2 ? 'khush' : 'udaas', 2500);
+  return { ok:true, sahi: ok, kul: items.length, note:'Card dikh raha hai. Shabaashi do, phir galat sawalon ko ek-ek karke show_steps se samjhao.' };
+}
+document.getElementById('hwX').onclick = () => { document.getElementById('hwCard').hidden = true; };
+
+/* =========================================================
+   STAR CHART (roz ke kaam pe inaam)
+   ========================================================= */
+const STARS = (() => { try { const v = JSON.parse(LS.get('jini_stars', '{}')); return { tasks: v.tasks || ['🪥 Brush kiya','📚 Homework kiya','📖 Padhaai ki','🎒 Bag lagaya','💧 Paani piya','🛏️ Time pe soye'], days: v.days || {}, reward: v.reward || '' }; } catch(_){ return { tasks:['🪥 Brush kiya','📚 Homework kiya','📖 Padhaai ki','🎒 Bag lagaya','💧 Paani piya','🛏️ Time pe soye'], days:{}, reward:'' }; } })();
+const saveStars = () => LS.set('jini_stars', JSON.stringify(STARS));
+const starTotal = () => Object.values(STARS.days).reduce((a, v) => a + Object.keys(v).length, 0);
+function dance(ms = 4000){ S.danceUntil = performance.now() + ms; }
+function giveStar(task){
+  const today = STARS.days[dayKey()] || (STARS.days[dayKey()] = {});
+  const q = String(task || '').toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').trim();
+  let name = STARS.tasks.find(t => t.toLowerCase().includes(q) || q.includes(t.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').trim().split(' ')[0]));
+  if (!name) name = '⭐ ' + String(task || 'Achha kaam').slice(0, 30);
+  if (today[name]) return { ok:true, pehle_se: true, task: name, aaj: Object.keys(today).length, kul: starTotal() };
+  today[name] = Date.now(); saveStars();
+  const kul = starTotal();
+  confetti(); S.bounce = 1;
+  if (kul % 10 === 0){ dance(5000); showSub('🏆 ' + kul + ' star poore! ' + (STARS.reward ? 'Inaam: ' + STARS.reward : 'Shabaash!'), 6000); }
+  renderStars();
+  return { ok:true, task: name, aaj: Object.keys(today).length, kul, inaam: kul % 10 === 0 ? (STARS.reward || 'shabaashi') : null, agla_inaam: 10 - kul % 10 };
+}
+function renderStars(){
+  const el = document.getElementById('stToday'); if (!el) return;
+  const today = STARS.days[dayKey()] || {};
+  el.textContent = '';
+  STARS.tasks.forEach(t => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = today[t] ? 'done' : '';
+    b.textContent = (today[t] ? '⭐ ' : '') + t;
+    b.onclick = () => { if (!today[t]){ const r = giveStar(t); if (G.ready) sendText(`[Note] User ne "${t}" ka star liya (aaj ${r.aaj}, kul ${r.kul}). Ek line mein khushi se taareef karo${r.inaam ? ' aur inaam ki badhai do' : ''}.`); } };
+    el.appendChild(b);
+  });
+  const week = document.getElementById('stWeek'); week.textContent = '';
+  for (let i = 6; i >= 0; i--){
+    const d = dayKey(Date.now() - i * 864e5), n = Object.keys(STARS.days[d] || {}).length;
+    const c = document.createElement('div'); c.className = 'wk';
+    const s = document.createElement('span'); s.textContent = n ? '⭐'.repeat(Math.min(n, 6)) : '·';
+    const l = document.createElement('b'); l.textContent = i === 0 ? 'Aaj' : DIN[new Date(d + 'T12:00').getDay()];
+    c.append(s, l); week.appendChild(c);
+  }
+  const kul = starTotal();
+  document.getElementById('stTotal').textContent = '⭐ ' + kul + ' star · agla inaam ' + (10 - kul % 10) + ' star baad' + (STARS.reward ? ' (' + STARS.reward + ')' : '');
+  document.getElementById('stTasks').value = STARS.tasks.join('\n');
+  document.getElementById('stReward').value = STARS.reward;
+}
+document.getElementById('stClose').onclick = () => { document.getElementById('starPanel').hidden = true; };
+document.getElementById('stSave').onclick = () => withPin(() => {     // kaam aur inaam sirf bade badlein
+  const t = document.getElementById('stTasks').value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 10);
+  if (t.length) STARS.tasks = t;
+  STARS.reward = document.getElementById('stReward').value.trim().slice(0, 60);
+  saveStars(); renderStars(); document.getElementById('starPanel').hidden = false; showSub('✓ Star chart save', 2000);
+});
+
+/* =========================================================
+   GHAR KE LOGON KE LIYE SANDESH
+   ========================================================= */
+const MSGS = (() => { try { return JSON.parse(LS.get('jini_msgs', '[]')) || []; } catch(_){ return []; } })();
+const saveMsgs = () => { LS.set('jini_msgs', JSON.stringify(MSGS.slice(-50))); msgBadge(); };
+const pendingFor = name => { const n = String(name || '').toLowerCase().trim(); return MSGS.filter(m => !m.done && n && (m.to.toLowerCase().includes(n) || n.includes(m.to.toLowerCase()))); };
+function msgBadge(){
+  const p = MSGS.filter(m => !m.done).length, b = document.getElementById('msgBadge');
+  b.hidden = !p; b.textContent = '💌 ' + p;
+}
+function leaveMessage(a){
+  const to = String(a.to || '').trim().slice(0, 30), text = String(a.text || '').trim().slice(0, 300);
+  if (!to || !text) throw new Error('kiske liye aur kya sandesh, dono chahiye');
+  MSGS.push({ id: Date.now().toString(36), to, text, from: String(a.from || MEM.name || '').slice(0, 30), at: Date.now(), done: false });
+  saveMsgs(); setMood('hasna', 1500);
+  return { ok:true, note: to + ' ke liye sandesh save. Jab woh JINI ke saamne aayenge ya poochhenge, tab sunaoge.' };
+}
+function takeMessages(name){
+  const list = pendingFor(name);
+  list.forEach(m => { m.done = true; m.doneAt = Date.now(); });
+  if (list.length) saveMsgs();
+  return list.map(m => ({ kisne: m.from || 'koi', sandesh: m.text, kab: fmtWhen(m.at) }));
+}
+function renderMsgs(){
+  const box = document.getElementById('msgList'); box.textContent = '';
+  const list = MSGS.slice().reverse();
+  if (!list.length) box.textContent = 'Koi sandesh nahi. JINI ko bolo: "Papa ko bolna khana ready hai".';
+  list.forEach(m => {
+    const r = document.createElement('div'); r.className = 'arow' + (m.done ? ' dim' : '');
+    const t = document.createElement('div'); t.className = 'at';
+    const b = document.createElement('b'); b.textContent = (m.done ? '✓ ' : '💌 ') + m.to + ' ke liye';
+    const s = document.createElement('small'); s.textContent = '"' + m.text + '"' + (m.from ? ' — ' + m.from : '') + ' · ' + fmtWhen(m.at);
+    t.append(b, s);
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Sandesh hatao');
+    x.onclick = () => { MSGS.splice(MSGS.indexOf(m), 1); saveMsgs(); renderMsgs(); };
+    r.append(t, x); box.appendChild(r);
+  });
+}
+document.getElementById('msgBadge').onclick = () => { renderMsgs(); document.getElementById('msgPanel').hidden = false; };
+document.getElementById('msgClose').onclick = () => { document.getElementById('msgPanel').hidden = true; };
+msgBadge();
+
+/* =========================================================
+   NIGHT LIGHT + BAARISH / LORI KI AWAAZ
+   ========================================================= */
+const NL_COLORS = { off:null, amber:[255,170,70], neela:[90,140,255], gulabi:[255,110,170], hara:[90,220,140] };
+const NL = { color: LS.get('jini_nl', 'off'), ctx:null, nodes:[], timer:0, kind:'' };
+function drawNightLight(){
+  const c = NL_COLORS[NL.color]; if (!c || S.mode !== 'night') return;
+  const pulse = 0.75 + 0.25 * Math.sin(S.t * 0.6);
+  const g = ctx.createRadialGradient(W/2, H*0.62, 0, W/2, H*0.62, Math.max(W, H) * 0.7);
+  g.addColorStop(0, `rgba(${c[0]},${c[1]},${c[2]},${0.32 * pulse})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+function nightLight(next){
+  const keys = Object.keys(NL_COLORS);
+  NL.color = next && NL_COLORS.hasOwnProperty(next) ? next : keys[(keys.indexOf(NL.color) + 1) % keys.length];
+  LS.set('jini_nl', NL.color);
+  document.getElementById('nlBtn').textContent = '💡 ' + (NL.color === 'off' ? 'Light band' : NL.color);
+  return NL.color;
+}
+function soundStop(){
+  clearTimeout(NL.timer); NL.nodes.forEach(n => { try { n.stop ? n.stop() : n.disconnect(); } catch(_){} }); NL.nodes = []; NL.kind = '';
+  document.querySelectorAll('#nightCtl [data-snd]').forEach(b => b.classList.remove('on'));
+}
+function soundPlay(kind, mins = 30){
+  soundStop();
+  const ac = NL.ctx || (NL.ctx = new (window.AudioContext || window.webkitAudioContext)()); ac.resume();
+  const out = ac.createGain(); out.gain.value = 0; out.connect(ac.destination);
+  out.gain.linearRampToValueAtTime(kind === 'lori' ? 0.12 : 0.22, ac.currentTime + 3);       // dheere se shuru
+  NL.nodes.push(out);
+  if (kind === 'baarish'){
+    const len = ac.sampleRate * 3, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < len; i++){ const w = Math.random()*2 - 1; b0 = 0.99765*b0 + w*0.0990460; b1 = 0.96300*b1 + w*0.2965164; b2 = 0.57000*b2 + w*1.0526913; d[i] = (b0 + b1 + b2 + w*0.1848) * 0.12; }
+    const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800;
+    src.connect(lp); lp.connect(out); src.start(); NL.nodes.push(src);
+  } else if (kind === 'lori'){
+    // purani lok-dhun (Twinkle Twinkle): dheemi, naram ghanti jaisi awaaz
+    const N = { C:262, D:294, E:330, F:349, G:392, A:440 };
+    const tune = 'C C G G A A G- F F E E D D C- G G F F E E D- G G F F E E D- C C G G A A G- F F E E D D C-'.split(' ');
+    const beat = 0.62; let t = ac.currentTime + 0.5;
+    const total = tune.reduce((a, n) => a + (n.endsWith('-') ? 2 : 1), 0) * beat;
+    const loops = Math.ceil(mins * 60 / (total + 2));
+    for (let l = 0; l < Math.min(loops, 40); l++){
+      tune.forEach(n => {
+        const dur = (n.endsWith('-') ? 2 : 1) * beat, f = N[n[0]];
+        const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.95);
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + dur); NL.nodes.push(o); t += dur;
+      });
+      t += 2;
+    }
+  } else return { ok:false, error:'baarish ya lori' };
+  NL.kind = kind;
+  document.querySelectorAll('#nightCtl [data-snd]').forEach(b => b.classList.toggle('on', b.dataset.snd === kind));
+  NL.timer = setTimeout(() => { out.gain.linearRampToValueAtTime(0, ac.currentTime + 8); setTimeout(soundStop, 8500); }, mins * 60e3);   // timer pe apne aap band
+  return { ok:true, chal_raha: kind, band_hoga: mins + ' minute baad' };
+}
+document.getElementById('nightCtl').addEventListener('pointerdown', e => e.stopPropagation());
+document.getElementById('nlBtn').onclick = e => { e.stopPropagation(); nightLight(); };
+document.querySelectorAll('#nightCtl [data-snd]').forEach(b => b.onclick = e => { e.stopPropagation(); if (NL.kind === b.dataset.snd) soundStop(); else soundPlay(b.dataset.snd); });
+nightLight(NL.color);
+
 /* settings panel */
 const gset = document.getElementById('gset');
 function openSettings(msg){ withPin(() => openSettingsRaw(msg)); }
 function openSettingsRaw(msg){
   document.getElementById('gsetMsg').textContent = msg || '';
+  document.getElementById('gVer').textContent = 'JINI ' + JINI_VERSION;
   document.getElementById('gKey').value = cfg.key;
   document.getElementById('gVoice').value = cfg.voice;
   document.getElementById('gModel').value = cfg.model;
@@ -2500,7 +2871,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe};
+window.__JINI = {S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages};
 requestAnimationFrame(frame);
 })();
 </script>
