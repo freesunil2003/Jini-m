@@ -279,6 +279,60 @@
   #qOpts button.wrong{border-color:#FF7A59;background:rgba(255,122,89,.18)}
   #qOpts button.dim{opacity:.45}
   body.mode-tutor #quizCard{bottom:auto;top:calc(31% + env(safe-area-inset-top))}
+  #aicam{position:fixed;inset:0;z-index:26;background:#000;overflow:hidden}
+  #aicam[hidden],#galPanel[hidden],#galView[hidden],#lensCard[hidden]{display:none}
+  #acv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #aicam.mirror #acv{transform:scaleX(-1)}
+  body.aicam #shot.peek,body.aicam #emoTag,body.aicam #dock{opacity:.01;pointer-events:none}
+  body.aicam #sub{z-index:28;bottom:auto;top:calc(66px + env(safe-area-inset-top));max-width:min(70vw,620px);background:rgba(10,11,13,.72);padding:6px 14px;border-radius:14px}
+  .acTop{position:absolute;left:0;right:0;top:calc(10px + env(safe-area-inset-top));display:flex;gap:10px;padding:0 12px;align-items:center}
+  .acTop .sp{flex:1}
+  .acTop button{font:inherit;font-size:15px;font-weight:700;min-height:46px;min-width:46px;padding:0 14px;border-radius:999px;border:0;background:rgba(10,11,13,.6);color:var(--ink);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  #acLive.on{background:rgba(220,38,38,.85);color:#fff}
+  #acLive.on::first-letter{animation:blink 1.2s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  #acMini{position:absolute;right:14px;top:calc(68px + env(safe-area-inset-top));width:min(22vmin,150px);height:min(22vmin,150px);border-radius:26px;border:2px solid var(--c-dim);box-shadow:0 6px 24px rgba(0,0,0,.5)}
+  #acCount{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-family:Sora,system-ui,sans-serif;font-size:min(40vmin,260px);font-weight:800;color:#fff;text-shadow:0 6px 40px rgba(0,0,0,.6)}
+  #acCount.tick{animation:tick 1s ease-out}
+  @keyframes tick{0%{transform:scale(1.6);opacity:0}25%{transform:scale(1);opacity:1}100%{opacity:.2}}
+  #aicam.flash::after{content:'';position:absolute;inset:0;background:#fff;animation:fl .26s ease-out forwards}
+  @keyframes fl{to{opacity:0}}
+  .acScan{position:absolute;inset:18% 14%;border-radius:26px;border:3px solid transparent;pointer-events:none}
+  #aicam.scan .acScan{border-color:var(--c);box-shadow:0 0 0 2000px rgba(0,0,0,.25);animation:scan 1.6s ease-in-out}
+  @keyframes scan{0%{transform:scale(1.08);opacity:0}30%{transform:scale(1);opacity:1}100%{opacity:.4}}
+  .acBar{position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,28px);background:linear-gradient(transparent,rgba(0,0,0,.65))}
+  .acBar button{font:inherit;font-size:14px;font-weight:700;min-height:52px;padding:0 16px;border-radius:999px;border:0;background:rgba(10,11,13,.65);color:var(--ink);display:flex;align-items:center;gap:6px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .acBar button span{font-size:20px}
+  #acLens{background:var(--c);color:#1a1300}
+  #acSmile.on{background:#9BE59B;color:#062306}
+  #acShot{width:78px;height:78px;min-height:78px;padding:0;border-radius:50%;background:transparent;border:5px solid #fff;justify-content:center}
+  #acShot i{display:block;width:60px;height:60px;border-radius:50%;background:#fff;transition:transform .1s}
+  #acShot:active i{transform:scale(.85)}
+  #acLast{width:52px;height:52px;border-radius:14px;object-fit:cover;border:2px solid #fff}
+  #lensCard{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));width:min(92vw,560px);max-height:48dvh;overflow:auto;
+    background:rgba(20,21,24,.92);border:2px solid var(--c);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #lensCard.pop{animation:pop .35s cubic-bezier(.3,1.5,.5,1)}
+  @keyframes pop{from{transform:translateX(-50%) scale(.85);opacity:0}}
+  .lcHead{display:flex;gap:12px;align-items:center}
+  #lcIcon{font-size:40px;line-height:1}
+  .lcHead div{display:flex;flex-direction:column;flex:1;min-width:0}
+  #lcName{font-family:Sora,system-ui,sans-serif;font-size:22px;color:var(--c)}
+  #lcSub{opacity:.65;font-size:13px}
+  #lcConf{font-style:normal;font-size:12px;padding:3px 10px;border-radius:999px;background:#24272c}
+  #lcPts{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.4}
+  #lcWarn{margin:0;padding:8px 10px;border-radius:12px;background:rgba(255,122,89,.15);color:#FFB09A;font-size:14px}
+  #galPanel{position:fixed;inset:0;z-index:39;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:18px}
+  #galPanel .card{width:100%;max-width:820px;max-height:calc(100dvh - 36px);overflow:auto;background:#141518;border:1px solid var(--c-dim);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px}
+  #galPanel h3{font-size:20px;color:var(--c)}#galPanel h3 small{font-size:13px;opacity:.6;font-weight:400}
+  #galClose,#gvClose{font:inherit;width:44px;height:44px;border-radius:50%;border:0;background:#24272c;color:var(--ink);font-size:18px}
+  #galGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+  #galGrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;cursor:pointer}
+  #galView{position:fixed;inset:0;z-index:42;background:#000;display:flex;flex-direction:column}
+  #gvImg{flex:1;min-height:0;width:100%;object-fit:contain}
+  .gvBar{display:flex;gap:10px;align-items:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+  .gvBar small{flex:1;opacity:.7}
+  .gvBar button{font:inherit;font-size:15px;font-weight:700;min-height:46px;padding:0 16px;border-radius:999px;border:0;background:#24272c;color:var(--ink)}
+  #gvShare{background:var(--c)!important;color:#1a1300!important}
   #msgBadge{position:fixed;top:calc(8px + env(safe-area-inset-top));right:34px;z-index:8;font:inherit;font-size:15px;font-weight:700;padding:6px 12px;border-radius:999px;background:#FF8FA3;color:#2a0010;cursor:pointer;animation:wig .8s ease-in-out infinite alternate}
   #msgBadge[hidden]{display:none}
   #nightCtl{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:7;display:none;gap:8px}
@@ -368,6 +422,39 @@
 </section>
 <div id="picCard" hidden><div class="pc"><div class="ph"><b id="picT"></b><button id="picX" aria-label="Band karo">✕</button></div><div id="picI" role="img" aria-label="Chitra"></div></div></div>
 <div id="musicCard" hidden><span class="mi">🎵</span><div class="mt"><b id="mName"></b><a id="mYt" target="_blank" rel="noopener" hidden></a><small>Gaana chalte waqt JINI nahi sunta. ⏹ dabao.</small></div><button id="mNext" aria-label="Agla station">⏭</button><button id="mStop" aria-label="Band karo">⏹</button></div>
+<div id="aicam" hidden>
+  <video id="acv" playsinline muted></video>
+  <div class="acScan"></div>
+  <div class="acTop">
+    <button id="acLive">● LIVE</button>
+    <span class="sp"></span>
+    <button id="acFlip" aria-label="Camera palto">🔄</button>
+    <button id="acClose" aria-label="Camera band karo">✕</button>
+  </div>
+  <canvas id="acMini" width="180" height="180" aria-hidden="true"></canvas>
+  <div id="acCount"></div>
+  <div id="lensCard" hidden>
+    <div class="lcHead"><span id="lcIcon">🔍</span><div><b id="lcName"></b><small id="lcSub"></small></div><em id="lcConf" hidden>Andaza</em></div>
+    <ul id="lcPts"></ul>
+    <p id="lcWarn" hidden></p>
+  </div>
+  <div class="acBar">
+    <img id="acLast" alt="Aakhri photo" hidden>
+    <button id="acLens"><span>🔍</span>Ye kya hai?</button>
+    <button id="acShot" aria-label="Photo lo"><i></i></button>
+    <button id="acSmile">😊 Smile-click</button>
+    <button id="acGal"><span>🖼️</span>Gallery</button>
+  </div>
+</div>
+<div id="galPanel" hidden><div class="card">
+  <div class="ah"><h3>🖼️ JINI ki photos <small id="galCount"></small></h3><button id="galClose" aria-label="Band karo">✕</button></div>
+  <div id="galGrid"></div>
+  <p class="note">Photos sirf isi iPad pe rehti hain, kahin upload nahi hotin.</p>
+</div></div>
+<div id="galView" hidden>
+  <img id="gvImg" alt="Photo">
+  <div class="gvBar"><small id="gvWhen"></small><button id="gvShare">📤 Share / Save</button><button id="gvDel">🗑️</button><button id="gvClose">✕</button></div>
+</div>
 <div id="msgBadge" hidden>💌</div>
 <div id="nightCtl"><button id="nlBtn">💡 Light</button><button data-snd="baarish">🌧️ Baarish</button><button data-snd="lori">🎵 Lori</button></div>
 <div id="reportPanel" hidden><div class="card">
@@ -423,6 +510,7 @@
   <button id="bAlarm"><span>⏰</span>Alarm</button>
   <button id="bLive"><span>✨</span>Gemini</button>
   <button id="bWatch"><span>👀</span>Dekho</button>
+  <button id="bCam"><span>📷</span>Camera</button>
   <button id="bMood"><span>🎭</span>Mood</button>
   <button id="bMic"><span id="bMicI">🎤</span><b id="bMicT">Bolo</b></button>
   <button id="bStar"><span>⭐</span>Star</button>
@@ -488,7 +576,7 @@
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v23 · 17 Dec 2026';
+const JINI_VERSION = 'v25 · 17 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -544,6 +632,7 @@ function baseMood(){ return S.mode === 'night' ? 'so' : (S.base || 'khush'); }
    MODES
    ========================================================= */
 function setMode(m){
+  if (S.mode === 'night' && m !== 'night' && typeof soundStop === 'function' && NL.kind) soundStop();   // raat khatam: lori/baarish band
   S.mode = m;
   document.body.className = 'mode-' + m + (W > H * 1.05 ? ' land' : '');
   document.querySelectorAll('#dock [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
@@ -551,7 +640,7 @@ function setMode(m){
   if (m === 'face'){ S.tDim = 1; S.base = 'khush'; setMood('hasna', 1500); }
   else if (m === 'tutor'){ S.tDim = 1; S.base = 'khush'; setMood('excited', 1500); renderLesson(); }
   else if (m === 'night'){ S.tDim = 0.5; S.base = 'so'; setMood('calm', 2500); tickClock(); renderNight(); }
-  if (m === 'night') sleepStart(); else if (S.asleep) sleepEnd();
+  if (m === 'night'){ try { if (AC.open) acClose(); } catch(_){} sleepStart(); } else if (S.asleep) sleepEnd();
   if (m === 'night' || m === 'face'){ const hw = document.getElementById('hwCard'); if (hw) hw.hidden = true; }   // purana homework card hatao
 }
 
@@ -1131,12 +1220,14 @@ const CAM = { stream:null, facing:'', watching:false, lm:null, loading:false, la
 function camBadge(){ document.getElementById('camb').hidden = !CAM.stream || CAM.watching; }
 async function camOpen(facing){
   if (CAM.stream && CAM.facing === facing) return camv;
-  camStop();
+  camStop(true);
   CAM.stream = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode:facing, width:{ ideal:1280 }, height:{ ideal:960 } } });
   CAM.facing = facing; camv.srcObject = CAM.stream; await camv.play(); camBadge();
+  if (document.body.classList.contains('aicam')){ const v = document.getElementById('acv'); v.srcObject = CAM.stream; v.play().catch(() => {}); }
   return camv;
 }
-function camStop(){
+function camStop(force){
+  if (!force && document.body.classList.contains('aicam')){ shot.classList.remove('peek'); return; }   // AI camera khula hai: uski video mat todo
   try { CAM.stream && CAM.stream.getTracks().forEach(t => t.stop()); } catch(_){}
   CAM.stream = null; CAM.facing = ''; camv.srcObject = null; camBadge();
   shot.classList.remove('peek'); document.getElementById('emoTag').hidden = true;
@@ -1236,10 +1327,15 @@ function watchStep(){
       S.tLookX = Math.max(-1, Math.min(1, -(main.lm[1].x*2 - 1) * 1.4));    // look at the person (front camera is not mirrored)
       S.tLookY = Math.max(-1, Math.min(1, (main.lm[1].y*2 - 1) * 1.1));
       S.nextSaccade = 1.5;
-      if (!CAM.faceOn && now - CAM.lastFace > 60000) onFaceArrive();
+      if (!CAM.faceOn && now - CAM.lastFace > 60000){ onFaceArrive(); CAM.idAt = now; CAM.idAcc = null; CAM.idDone = false; }
       CAM.faceOn = true; CAM.lastFace = now;
+      if (faces.length === 1 && main.looking){
+        CAM.curSig = CAM.curSig ? CAM.curSig.map((v, i) => v * 0.9 + main.sig[i] * 0.1) : main.sig.slice(); CAM.curSigAt = now;
+        if (!CAM.idDone){ CAM.idAcc = addSig(CAM.idAcc, main.sig); if (now - CAM.idAt > 1500 && CAM.idAcc.n >= 6){ CAM.idDone = true; identifyFace(avgSig(CAM.idAcc)); } }
+      }
       const bs = r.faceBlendshapes && r.faceBlendshapes[main.i];
       const e = bs ? readEmotion(bs.categories) : 'normal';
+      if (bs) smileTick(bs.categories, main.looking);
       document.getElementById('emoTag').textContent = EMO_TXT[e] + (faces.length > 1 ? ' · ' + faces.length + ' log' : '');
       if (e !== CAM.emoCand){ CAM.emoCand = e; CAM.emoSince = now; }
       else if (e !== CAM.emo && now - CAM.emoSince > 1500){ CAM.emo = e; onEmotion(e); }
@@ -1304,12 +1400,43 @@ function onGuest(sig){
   else
     sendText(`[Camera note] ${owner} ke saath ek naya vyakti JINI ko dekh raha hai (photo abhi bheji hai). Pyaar se namaste karo, unka naam aur ${owner} se rishta poochho, aur 2-3 baatein karo. Naam pata chale to remember_person se save karo.`);
 }
-function onFaceArrive(){
-  setMood('hasna', 1800); S.bounce = 1;
-  if (G.ready && MEM.name){ const m = takeMessages(MEM.name);
-    if (m.length){ sendText(`[Camera note] ${MEM.name} saamne aaye hain aur unke liye ${m.length} sandesh hai: ${m.map(x => '"' + x.sandesh + '"' + (x.kisne ? ' (' + x.kisne + ' ne kaha)' : '')).join('; ')}. Pyaar se suna do.`); CAM.lastGreet = performance.now(); return; } }
-  if (G.ready && MEM.name && performance.now() - (CAM.lastGreet || -1e9) > 2*3600e3 && Date.now() - (G.lastTalk || 0) > 5*60000){
-    CAM.lastGreet = performance.now();
+function onFaceArrive(){ setMood('hasna', 1800); S.bounce = 1; }
+/* Kaun aaya? Chehre ka andaza (owner + yaad rakhe log) -> sandesh ho to pehle poochh ke pakka karo, phir sunao */
+function whoIs(sig){
+  const c = [];
+  if (MEM.name && MEM.ownerSig) c.push({ name: MEM.name, owner: true, d: sigDist(sig, MEM.ownerSig) });
+  MEM.people.filter(p => p.sig).forEach(p => c.push({ name: p.name, rishta: p.rishta, d: sigDist(sig, p.sig) }));
+  c.sort((a, b) => a.d - b.d);
+  const b = c[0], s2 = c[1];
+  return b && b.d < 0.08 && (!s2 || b.d < 0.8 * s2.d) ? b : null;
+}
+function identifyFace(sig){
+  if (!G.ready || S.asleep || MUS.playing) return;
+  const now = performance.now(), who = whoIs(sig), label = p => p.name + (p.rishta ? ' (' + p.rishta + ')' : '');
+  CAM.seen = who ? who.name : '';
+  const waitingAll = [...new Set(MSGS.filter(m => !m.done).map(m => m.to))];
+  if (who){
+    const mine = pendingFor(who.name);
+    if (mine.length){
+      CAM.lastGreet = now;
+      return sendText(who.owner && MEM.ownerSig
+        ? `[Camera note] ${who.name} saamne aaye hain (chehra mil raha hai). Unke liye ${mine.length} sandesh hai. Naam leke hello bolo aur get_messages (${who.name}) bulao, phir suna do.`
+        : `[Camera note] Saamne shayad ${label(who)} hain (chehre se andaza, pakka nahi). Unke liye ${mine.length} sandesh rakha hai. Pehle pyaar se poochho "Kya aap ${who.name} ho?". Haan kahein tabhi get_messages (${who.name}) bulao aur suna do. Na kahein to naam poochho.`);
+    }
+    if (now - (CAM.lastGreet || -1e9) > 2*3600e3 && Date.now() - (G.lastTalk || 0) > 5*60000){
+      CAM.lastGreet = now;
+      sendText(who.owner ? `[Camera note] ${who.name} saamne aaye hain. Naam leke sirf ek line mein pyaar se hello bolo.`
+                         : `[Camera note] Saamne shayad ${label(who)} hain (pakka nahi). Ek line mein poochho "Aap ${who.name} ho na?" aur hello bolo.`);
+    }
+    return;
+  }
+  // chehra nahi pehchana, par kisi ke liye sandesh rakha hai: poochh lo
+  if (waitingAll.length && now - (CAM.lastAsk || -1e9) > 10*60000){
+    CAM.lastAsk = now; CAM.lastGreet = now;
+    return sendText(`[Camera note] Koi saamne aaya hai par chehra pehchana nahi. ${waitingAll.join(', ')} ke liye sandesh rakhe hain. Pyaar se poochho "Aap kaun ho?". Naam ya rishta inme se ho to get_messages bulao aur suna do, aur remember_person se unka chehra yaad kar lo.`);
+  }
+  if (MEM.name && !MEM.ownerSig && now - (CAM.lastGreet || -1e9) > 2*3600e3 && Date.now() - (G.lastTalk || 0) > 5*60000){
+    CAM.lastGreet = now;
     sendText(`[Camera note] Koi saamne aaya hai, shayad ${MEM.name}. Naam leke sirf ek line mein pyaar se hello bolo.`);
   }
 }
@@ -1375,8 +1502,16 @@ COMMANDS
   "meri report" / "is hafte kya padha" -> get_report, 3-4 line mein: kya achha hua, kahan mehnat chahiye, shabaashi.
 - INAAM: bachcha bataye ki usne brush, homework, padhaai, bag, paani ya time pe sona kiya -> give_star, phir khushi se taareef.
   Har 10 star pe inaam (result mein aata hai) ki badhai do. Jhooth lage to bhi daanto mat, pyaar se poochho.
-- SANDESH: "Papa ko bolna ..." -> leave_message. Koi poochhe "mere liye koi sandesh?" -> get_messages unke naam se, aur sandesh suna do.
+- SANDESH: "Papa ko bolna ..." -> leave_message (to mein rishta ya naam, jaise bola gaya). Pehchaan: kisi ko yaad karana ho to woh camera ke saamne seedha dekhein aur bolein "JINI, ye Papa hain" -> remember_person (naam + rishta). Chehre ki pehchaan sirf andaza hai, isliye sandesh sunane se pehle hamesha poochh ke pakka karo. Koi poochhe "mere liye koi sandesh?" -> get_messages unke naam se, aur sandesh suna do.
   "[Camera note]" mein sandesh aaye to use pyaar se suna do.
+- AI CAMERA: "camera kholo", "dekho main kya dikha raha hoon", "live dekho" -> ai_camera on (live). Live mein har second tasveer aati hai:
+  user kuch dikhaye ya poochhe to usi ke baare mein chhota, mazedaar bolo; har tasveer pe bolna zaroori nahi.
+  "ye kya hai" / "isko pehchaano" / 🔍 -> show_lens_card (naam, english_naam, emoji, type, 3-4 points), phir 1-2 line bolo.
+  Pakka na ho to pakka:false aur "lagta hai" bolo. Paudha/mushroom/phal/dawai/bijli ki cheez ho to savdhani zaroor do; dawai ka dose kabhi nahi.
+  Insaan dikhe to chehre se kisi ka naam ya pehchaan mat batao (sirf yaad rakhe ghar ke log, aur woh bhi poochh ke).
+  Text ho to padh ke matlab batao; padhai ka sawal ho to show_steps ki peshkash.
+  "photo kheecho" / "selfie lo" -> take_photo; "smile pe photo lo" -> take_photo smile true; "photos dikhao" -> open_gallery.
+  "camera band karo" -> ai_camera on false. AI camera khula ho to look_with_camera mat bulao, live tasveer hi kaafi hai.
 - RAAT: "baarish ki awaaz" (garaj ke saath maange to garaj), "lori sunao", "night light jalao/neela karo" -> night_sound. Lori ke baad chup raho.
 - MAZA: "kahani sunao" -> 1-2 minute ki chhoti, achhi seekh wali kahani, awaaz mein utaar-chadhaav, beech mein set_mood se chehra badlo
   (darr pe confused, khushi pe hasna); raat ko kahani ke baad poochho "ab so jaayein?".
@@ -1432,7 +1567,7 @@ const TOOLS = [{ functionDeclarations: [
     parameters:{ type:'OBJECT', properties:{
       title:{ type:'STRING' },
       svg:{ type:'STRING', description:'Poora <svg> code, viewBox="0 0 400 300", HARE chalkboard pe chalk ke rang: safed #F3F1ED, peela #FFE07A, neela #7FD3FF, gulabi #FF8FA3, hara #9BE59B; background mat bharo; stroke-width 3-4, fill="none" zyada; text labels font-size 22+, kam aur bade labels. Sirf basic shapes (line, path, circle, rect, polygon, text), koi image ya script nahi.' } }, required:['svg'] } },
-  { name:'remember_person', description:'User ke saath aaye kisi vyakti ko yaad rakho (naam, rishta, unki koi baat). Camera dost on ho to unka chehra bhi yaad ho jaata hai.',
+  { name:'remember_person', description:'Kisi vyakti ko yaad rakho (naam, rishta jaise Papa/Mummy/Dadi, unki koi baat). Camera dost on ho to jo saamne hai uska chehra bhi yaad ho jaata hai: user ke saath aaye mehmaan ka, ya agar woh akele saamne baithe hon ("JINI ye Papa hain, inhe yaad rakho").',
     parameters:{ type:'OBJECT', properties:{ name:{ type:'STRING' }, rishta:{ type:'STRING', description:'User se rishta, jaise dost, bhai, maa' }, baat:{ type:'STRING', description:'Unke baare mein koi baat' } }, required:['name'] } },
   { name:'set_alarm', description:'Alarm, reminder ya dawai ka time lagao. Samay 24-ghante HH:MM mein do (jaise subah 6 = "06:00", raat 9 = "21:00"), ya "X minute baad" ke liye in_minutes.',
     parameters:{ type:'OBJECT', properties:{
@@ -1466,6 +1601,18 @@ const TOOLS = [{ functionDeclarations: [
     parameters:{ type:'OBJECT', properties:{ for_name:{ type:'STRING' } }, required:['for_name'] } },
   { name:'night_sound', description:'Raat ke liye baarish ki awaaz ya lori chalao/band karo, aur night light ka rang badlo.',
     parameters:{ type:'OBJECT', properties:{ sound:{ type:'STRING', enum:['baarish','garaj','lori','band'], description:'baarish = sirf baarish, garaj = baarish + door ki naram garaj' }, light:{ type:'STRING', enum:['off','amber','neela','gulabi','hara'] }, minutes:{ type:'INTEGER' } } } },
+  { name:'ai_camera', description:'AI camera kholo/band karo. Khulne par camera full screen dikhta hai aur live=true ho to tumhe har second tasveer milti hai ("camera kholo", "live dekho", "dekho main kya dikha raha hoon").',
+    parameters:{ type:'OBJECT', properties:{ on:{ type:'BOOLEAN' }, live:{ type:'BOOLEAN' }, back:{ type:'BOOLEAN', description:'peeche wala camera' } }, required:['on'] } },
+  { name:'show_lens_card', description:'Camera mein dikhi cheez ki jaankari card pe dikhao (Google Lens jaisa).',
+    parameters:{ type:'OBJECT', properties:{
+      naam:{ type:'STRING', description:'Hindi/aam naam' }, english_naam:{ type:'STRING' }, emoji:{ type:'STRING' },
+      type:{ type:'STRING', enum:['cheez','paudha','janwar','khana','text','sawal','jagah','insaan','gaadi','khilona','dawai','other'] },
+      points:{ type:'ARRAY', items:{ type:'STRING' }, description:'3-4 chhoti mazedaar baatein / kaam' },
+      savdhani:{ type:'STRING', description:'Zaroorat ho to ek savdhani (jaise: anjaan paudha/mushroom mat khao, bijli ka saamaan mat kholo)' },
+      pakka:{ type:'BOOLEAN', description:'false agar sirf andaza hai' } }, required:['naam','points'] } },
+  { name:'take_photo', description:'Photo/selfie lo ("photo kheecho", "selfie lo"). smile=true ho to user ke muskuraate hi apne aap click.',
+    parameters:{ type:'OBJECT', properties:{ seconds:{ type:'INTEGER', description:'countdown, default 3' }, smile:{ type:'BOOLEAN' } } } },
+  { name:'open_gallery', description:'JINI ki khinchi photos dikhao.', parameters:{ type:'OBJECT', properties:{} } },
   { name:'face_watch', description:'Camera dost on/off: JINI user ka chehra dekh ke aankhein milata hai aur mood pehchaanta hai.',
     parameters:{ type:'OBJECT', properties:{ on:{ type:'BOOLEAN' } }, required:['on'] } }
 ]}];
@@ -1782,7 +1929,10 @@ async function handleTools(calls){
         if (!p){ p = { name:nm }; MEM.people.push(p); if (MEM.people.length > 30) MEM.people.shift(); }
         if (a.rishta) p.rishta = String(a.rishta).slice(0, 40);
         if (a.baat) p.baat = String(a.baat).slice(0, 160);
-        if (CAM.guestSig) p.sig = p.sig ? p.sig.map((v, i) => +((v + CAM.guestSig[i]) / 2).toFixed(4)) : CAM.guestSig;
+        const nowP = performance.now();
+        const fsig = (CAM.guestSig && nowP - (CAM.lastGuest || -1e9) < 60000) ? CAM.guestSig
+                   : (CAM.curSig && nowP - (CAM.curSigAt || -1e9) < 5000 && !(MEM.ownerSig && sigDist(CAM.curSig, MEM.ownerSig) < 0.05)) ? CAM.curSig : null;   // owner ka chehra kisi aur ke naam na ho
+        if (fsig) p.sig = p.sig ? p.sig.map((v, i) => +((v + fsig[i]) / 2).toFixed(4)) : fsig.map(v => +v.toFixed(4));
         saveMem(); setMood('hasna', 1800);
         res = { ok:true, chehra_yaad: !!p.sig };
       }
@@ -1791,6 +1941,13 @@ async function handleTools(calls){
         if (!MEM.facts.includes(f)){ MEM.facts.push(f); if (MEM.facts.length > 40) MEM.facts.shift(); saveMem(); }
       }
       else if (c.name === 'face_watch') res = await faceWatch(!!a.on);
+      else if (c.name === 'ai_camera') res = a.on ? await acOpen({ live: a.live !== false, back: !!a.back, by:'voice' }) : await acClose();
+      else if (c.name === 'show_lens_card') res = showLensCard(a);
+      else if (c.name === 'take_photo'){
+        if (a.smile){ if (!AC.open) await acOpen({ live:false, by:'voice' }); res = await smileMode(true); }
+        else res = await takePhoto({ seconds: a.seconds == null ? 3 : parseInt(a.seconds, 10) || 0, by: AC.open ? 'button' : 'voice' });
+      }
+      else if (c.name === 'open_gallery') res = await openGallery();
       else if (c.name === 'check_homework') res = showHomework(a);
       else if (c.name === 'get_report') res = { ok:true, ...weekSummary() };
       else if (c.name === 'log_study'){ logStudy(['read','english','topic'].includes(a.type) ? a.type : 'topic', a.title); }
@@ -2213,6 +2370,7 @@ function startWake(){
 function stopWake(){ WAKE.on = false; try { WAKE.rec && WAKE.rec.abort(); } catch(_){} WAKE.rec = null; }
 function sleepEnd(){
   S.asleep = false; stopWake();
+  if (NL.kind) soundStop();
   document.getElementById('wakeHint').hidden = true;
 }
 function buzz(){                                   // 2 second: phone vibrate + chehra hile + chhoti si dhun
@@ -2680,7 +2838,16 @@ document.getElementById('stSave').onclick = () => withPin(() => {     // kaam au
    ========================================================= */
 const MSGS = (() => { try { return JSON.parse(LS.get('jini_msgs', '[]')) || []; } catch(_){ return []; } })();
 const saveMsgs = () => { LS.set('jini_msgs', JSON.stringify(MSGS.slice(-50))); msgBadge(); };
-const pendingFor = name => { const n = String(name || '').toLowerCase().trim(); return MSGS.filter(m => !m.done && n && (m.to.toLowerCase().includes(n) || n.includes(m.to.toLowerCase()))); };
+const aliasesOf = name => {                  // "Ramesh" aur "Papa" ek hi insaan ho sakte hain
+  const n = String(name || '').toLowerCase().trim(); if (!n) return [];
+  const set = new Set([n]);
+  if (MEM.name && MEM.name.toLowerCase() === n) set.add(n);
+  MEM.people.forEach(p => { const a = (p.name || '').toLowerCase(), r = (p.rishta || '').toLowerCase();
+    if (a === n || (r && r === n)){ if (a) set.add(a); if (r) set.add(r); } });
+  return [...set];
+};
+const pendingFor = name => { const ks = aliasesOf(name); return MSGS.filter(m => { if (m.done) return false; const t = m.to.toLowerCase().trim();
+  return ks.some(k => t === k || t.split(/[\s,]+/).includes(k) || k.split(/[\s,]+/).includes(t)); }); };
 function msgBadge(){
   const p = MSGS.filter(m => !m.done).length, b = document.getElementById('msgBadge');
   b.hidden = !p; b.textContent = '💌 ' + p;
@@ -2883,6 +3050,186 @@ document.getElementById('nlBtn').onclick = e => { e.stopPropagation(); nightLigh
 document.querySelectorAll('#nightCtl [data-snd]').forEach(b => b.onclick = e => { e.stopPropagation(); if (NL.kind === b.dataset.snd || (b.dataset.snd === 'baarish' && NL.kind === 'garaj')) soundStop(); else soundPlay(b.dataset.snd); });
 nightLight(NL.color);
 
+/* =========================================================
+   AI CAMERA: live dekh ke baat + cheez pehchaano (lens) + photo/selfie + gallery
+   ========================================================= */
+const AC = { open:false, live:false, liveTimer:0, liveUntil:0, smile:false, smileSince:0, busy:false, mini:0, openedBy:'', back:false };
+const acEl = document.getElementById('aicam'), acv = document.getElementById('acv');
+const acMini = document.getElementById('acMini'), acMiniX = acMini.getContext('2d');
+function acFrame(max = 640, q = 0.6, mirror = false){
+  const v = acv.readyState >= 2 ? acv : camv;
+  const w0 = v.videoWidth || 640, h0 = v.videoHeight || 480, sc = Math.min(1, max / Math.max(w0, h0));
+  const c = document.createElement('canvas'); c.width = Math.round(w0*sc); c.height = Math.round(h0*sc);
+  const x = c.getContext('2d'); if (mirror){ x.translate(c.width, 0); x.scale(-1, 1); }
+  x.drawImage(v, 0, 0, c.width, c.height); return c;
+}
+function acLiveUI(){
+  const b = document.getElementById('acLive');
+  b.classList.toggle('on', AC.live); b.textContent = AC.live ? '● LIVE · JINI dekh raha hai' : '○ Live band (tap karo)';
+}
+function acSetLive(on){
+  AC.live = !!on && AC.open; clearInterval(AC.liveTimer); acLiveUI();
+  if (!AC.live) return;
+  if (!G.ready){ showSub('Pehle Gemini se judo (✨), tab JINI live dekh payega', 4000); }
+  AC.liveUntil = Date.now() + 5*60000;                               // data/battery bachao: 5 minute baad apne aap ruke
+  AC.liveTimer = setInterval(() => {
+    if (!AC.open || !AC.live) return clearInterval(AC.liveTimer);
+    if (Date.now() > AC.liveUntil){ acSetLive(false); showSub('Live 5 minute baad ruk gaya. Phir se dekhna ho to LIVE dabao.', 5000); return; }
+    if (!G.ready || !G.ws || G.ws.readyState !== 1 || acv.readyState < 2) return;
+    try { G.ws.send(JSON.stringify({ realtimeInput:{ video:{ data: acFrame(640, 0.6).toDataURL('image/jpeg', 0.6).split(',')[1], mimeType:'image/jpeg' } } })); } catch(_){}
+  }, 1000);
+}
+async function acOpen({ live = true, back = false, by = 'user' } = {}){
+  if (IN_FRAME || !window.isSecureContext || !navigator.mediaDevices){ blockedHelp(); throw new Error('camera ke liye GitHub wala https link chahiye'); }
+  AC.back = !!back;
+  try { await camOpen(back ? 'environment' : 'user'); } catch(e){ blockedHelp(); throw new Error('camera permission nahi mili'); }
+  acv.srcObject = CAM.stream; try { await acv.play(); } catch(_){}
+  acEl.classList.toggle('mirror', !back);
+  if (!AC.open){ AC.open = true; AC.openedBy = by; acEl.hidden = false; document.body.classList.add('aicam'); acMiniLoop(); }
+  document.getElementById('lensCard').hidden = true;
+  acSetLive(live);
+  if (live && G.ready) sendText('[Camera note] AI camera khul gaya hai: ab tumhe har second camera ki tasveer mil rahi hai. User jo dikhaye uske baare mein chhota aur mazedaar bolo. "Ye kya hai" poochhe to show_lens_card bulao. Kisi insaan ka naam chehre se mat batao.');
+  return { ok:true, live:AC.live, camera: back ? 'peeche wala' : 'saamne wala' };
+}
+async function acClose(){
+  if (!AC.open) return { ok:true };
+  AC.open = false; acSetLive(false); AC.smile = false; smileUI(); cancelAnimationFrame(AC.mini);
+  acEl.hidden = true; document.body.classList.remove('aicam'); acv.srcObject = null;
+  document.getElementById('lensCard').hidden = true;
+  if (CAM.watching){ if (CAM.facing !== 'user'){ camStop(); try { await camOpen('user'); } catch(_){} } peek(); } else camStop();
+  return { ok:true };
+}
+async function acFlip(){ await acOpen({ live: AC.live, back: !AC.back, by: AC.openedBy }); }
+function acMiniLoop(){                               // chhota JINI kone mein: camera dekhte waqt bhi uske expressions dikhen
+  const src = document.getElementById('face');
+  const step = () => {
+    if (!AC.open) return;
+    const s = Math.min(src.width, src.height) * (S.mode === 'face' ? 0.8 : 1);
+    const r = S.tReg || { x:0, y:0, w:1, h:1 }, cx = (r.x + r.w/2) * src.width, cy = (r.y + r.h/2) * src.height;
+    acMiniX.fillStyle = '#0A0B0D'; acMiniX.fillRect(0, 0, acMini.width, acMini.height);
+    try { acMiniX.drawImage(src, cx - s/2, cy - s/2, s, s, 0, 0, acMini.width, acMini.height); } catch(_){}
+    AC.mini = requestAnimationFrame(step);
+  };
+  step();
+}
+
+/* --- Lens: "ye kya hai?" --- */
+function acLens(){
+  if (!AC.open) return;
+  if (!G.ready){ showSub('Pehchaanne ke liye Gemini chalu karo (✨)', 4000); return; }
+  setMood('sochna', 2500);
+  const c = acFrame(1024, 0.82);
+  acEl.classList.add('scan'); setTimeout(() => acEl.classList.remove('scan'), 1600);
+  try { G.ws.send(JSON.stringify({ realtimeInput:{ video:{ data: c.toDataURL('image/jpeg', 0.82).split(',')[1], mimeType:'image/jpeg' } } })); } catch(_){}
+  sendText('[User ne 🔍 dabaya] Abhi bheji tasveer ke beech mein jo cheez hai use pehchaano. show_lens_card bulao, phir 1-2 line mein mazedaar tareeke se batao. Text ho to padh ke matlab batao; sawal ho to hal karne ki peshkash karo.');
+}
+const LENS_ICON = { cheez:'📦', paudha:'🌿', janwar:'🐾', khana:'🍎', text:'📝', sawal:'🧮', jagah:'📍', insaan:'🙂', gaadi:'🚗', khilona:'🧸', dawai:'💊', other:'🔍' };
+function showLensCard(a){
+  const card = document.getElementById('lensCard');
+  document.getElementById('lcIcon').textContent = (a.emoji || LENS_ICON[a.type] || '🔍').slice(0, 4);
+  document.getElementById('lcName').textContent = String(a.naam || 'Pata nahi chala').slice(0, 60);
+  document.getElementById('lcSub').textContent = [a.english_naam, a.type && a.type !== 'other' ? a.type : ''].filter(Boolean).join(' · ');
+  const ul = document.getElementById('lcPts'); ul.textContent = '';
+  (Array.isArray(a.points) ? a.points : []).slice(0, 5).forEach(p => { const li = document.createElement('li'); li.textContent = String(p).slice(0, 140); ul.appendChild(li); });
+  const w = document.getElementById('lcWarn'); w.hidden = !a.savdhani; w.textContent = a.savdhani ? '⚠️ ' + String(a.savdhani).slice(0, 160) : '';
+  const conf = document.getElementById('lcConf'); conf.textContent = a.pakka === false ? 'Andaza' : ''; conf.hidden = a.pakka !== false;
+  card.hidden = false; card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+  clearTimeout(showLensCard._t); showLensCard._t = setTimeout(() => { card.hidden = true; }, 45000);
+  setMood('excited', 1500);
+  return { ok:true, note: AC.open ? 'Card camera pe dikh raha hai.' : 'Card dikh raha hai.' };
+}
+
+/* --- Photo / selfie + gallery (photo sirf isi iPad pe rehti hai) --- */
+const PDB = { db:null };
+function pdb(){
+  if (PDB.db) return Promise.resolve(PDB.db);
+  return new Promise((res, rej) => { const r = indexedDB.open('jini_photos', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('p', { keyPath:'id' });
+    r.onsuccess = () => res(PDB.db = r.result); r.onerror = () => rej(r.error); });
+}
+const pTx = (mode, fn) => pdb().then(db => new Promise((res, rej) => { const t = db.transaction('p', mode), st = t.objectStore('p'); const out = fn(st); t.oncomplete = () => res(out && out.result !== undefined ? out.result : out); t.onerror = () => rej(t.error); }));
+const photoAll = () => pdb().then(db => new Promise(res => { const r = db.transaction('p').objectStore('p').getAll(); r.onsuccess = () => res(r.result.sort((a, b) => b.id - a.id)); r.onerror = () => res([]); }));
+async function photoSave(blob){
+  const id = Date.now(); await pTx('readwrite', st => st.put({ id, blob }));
+  const all = await photoAll(); if (all.length > 120) await pTx('readwrite', st => all.slice(120).forEach(p => st.delete(p.id)));
+  return id;
+}
+function shutter(){
+  try { const ac = sndCtx(), t = ac.currentTime, len = Math.floor(ac.sampleRate * .09), b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 4) * (i < len*0.3 || i > len*0.5 ? 1 : .2);
+    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = .5; s.connect(g); g.connect(ac.destination); s.start(t); } catch(_){}
+}
+async function takePhoto({ seconds = 3, by = 'user' } = {}){
+  if (AC.busy) return { ok:false, error:'photo pehle se ban rahi hai' };
+  const opened = !AC.open; if (opened) await acOpen({ live:false, back:false, by:'photo' });
+  AC.busy = true; const cd = document.getElementById('acCount'); setMood('excited', (seconds + 2) * 1000);
+  try {
+    for (let n = Math.max(0, Math.min(10, seconds)); n > 0; n--){ cd.textContent = n; cd.classList.remove('tick'); void cd.offsetWidth; cd.classList.add('tick'); await sleep(1000); }
+    cd.textContent = '';
+    const c = acFrame(1600, 0.9, !AC.back);                          // jaisa preview mein dikha, waisi photo
+    const x = c.getContext('2d'), fs = Math.round(c.width * 0.025); x.setTransform(1, 0, 0, 1, 0, 0);   // likhawat ulti na ho
+    x.font = `700 ${fs}px Sora, system-ui, sans-serif`; x.textAlign = 'right'; x.fillStyle = 'rgba(255,194,74,.85)';
+    x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 6; x.fillText('📸 JINI · ' + new Date().toLocaleDateString('hi-IN'), c.width - fs, c.height - fs);
+    shutter(); acEl.classList.add('flash'); setTimeout(() => acEl.classList.remove('flash'), 260);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+    await photoSave(blob);
+    const url = URL.createObjectURL(blob), th = document.getElementById('acLast'); th.src = url; th.hidden = false;
+    setMood('hasna', 2000); S.bounce = 1;
+    return { ok:true, saved:true, note:'Photo gallery mein save. Tareef karo!' };
+  } finally {
+    AC.busy = false;
+    if (opened && by !== 'button') setTimeout(() => { if (AC.openedBy === 'photo') acClose(); }, 3500);
+  }
+}
+function smileUI(){ const b = document.getElementById('acSmile'); b.classList.toggle('on', AC.smile); b.textContent = AC.smile ? '😊 Smile karo…' : '😊 Smile-click'; }
+async function smileMode(on){
+  AC.smile = !!on; AC.smileSince = 0; smileUI();
+  if (on && !CAM.lm){ try { await faceWatch(true); if (AC.open) { acv.srcObject = CAM.stream; acv.play().catch(() => {}); } } catch(_){ AC.smile = false; smileUI(); return { ok:false, error:'face model load nahi hua' }; } }
+  if (on) showSub('Muskuraao, main apne aap photo le lunga 😊', 3000);
+  return { ok:true, smile_click: AC.smile };
+}
+function smileTick(cats, looking){                    // watchStep se: muskaan 0.6 sec tak rahe to click
+  if (!AC.smile || AC.busy || !AC.open || AC.back) return;
+  let sm = 0; for (const c of cats) if (c.categoryName === 'mouthSmileLeft' || c.categoryName === 'mouthSmileRight') sm += c.score / 2;
+  const now = performance.now();
+  if (sm > 0.5 && looking){ if (!AC.smileSince) AC.smileSince = now; else if (now - AC.smileSince > 600){ AC.smileSince = 0; AC.smile = false; smileUI(); takePhoto({ seconds:0, by:'button' }); } }
+  else AC.smileSince = 0;
+}
+async function openGallery(){
+  const grid = document.getElementById('galGrid'); grid.textContent = '';
+  const all = await photoAll().catch(() => []);
+  document.getElementById('galCount').textContent = all.length ? all.length + ' photo' : '';
+  if (!all.length){ const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Abhi koi photo nahi. 📸 dabao ya bolo "JINI, photo kheecho".'; grid.appendChild(p); }
+  (openGallery.urls || []).forEach(u => URL.revokeObjectURL(u)); openGallery.urls = [];
+  all.forEach(p => { const u = URL.createObjectURL(p.blob); openGallery.urls.push(u);
+    const im = document.createElement('img'); im.src = u; im.alt = 'Photo'; im.loading = 'lazy'; im.onclick = () => viewPhoto(p, u); grid.appendChild(im); });
+  document.getElementById('galPanel').hidden = false;
+  return { ok:true, photos: all.length };
+}
+function viewPhoto(p, u){
+  const v = document.getElementById('galView'); v.hidden = false; document.getElementById('gvImg').src = u;
+  document.getElementById('gvWhen').textContent = fmtWhen(p.id);
+  document.getElementById('gvShare').onclick = async () => {
+    const f = new File([p.blob], 'JINI-' + p.id + '.jpg', { type:'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files:[f] })) { try { await navigator.share({ files:[f], title:'JINI photo' }); } catch(_){} }
+    else { const a = document.createElement('a'); a.href = u; a.download = f.name; a.click(); }
+  };
+  document.getElementById('gvDel').onclick = () => withPin(async () => { await pTx('readwrite', st => st.delete(p.id)); v.hidden = true; openGallery(); });
+}
+document.getElementById('acClose').onclick = () => acClose();
+document.getElementById('acFlip').onclick = () => acFlip().catch(() => {});
+document.getElementById('acLive').onclick = () => { acSetLive(!AC.live); if (AC.live && G.ready) sendText('[Camera note] Live dekhna phir chalu. Jo dikhe us par chhota sa bolo.'); };
+document.getElementById('acLens').onclick = () => acLens();
+document.getElementById('acShot').onclick = () => takePhoto({ seconds:3, by:'button' });
+document.getElementById('acSmile').onclick = () => smileMode(!AC.smile);
+document.getElementById('acGal').onclick = () => openGallery();
+document.getElementById('acLast').onclick = () => openGallery();
+document.getElementById('lensCard').onclick = () => { document.getElementById('lensCard').hidden = true; };
+document.getElementById('galClose').onclick = () => { document.getElementById('galPanel').hidden = true; };
+document.getElementById('gvClose').onclick = () => { document.getElementById('galView').hidden = true; };
+acEl.addEventListener('pointerdown', e => e.stopPropagation());
+document.getElementById('bCam').onclick = () => acOpen({ live:true }).catch(e => showSub(e.message, 4000));
+
 /* settings panel */
 const gset = document.getElementById('gset');
 function openSettings(msg){ withPin(() => openSettingsRaw(msg)); }
@@ -2974,7 +3321,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL};
+window.__JINI = {S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
 requestAnimationFrame(frame);
 })();
 </script>
