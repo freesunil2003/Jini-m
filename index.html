@@ -488,7 +488,7 @@
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v22 · 17 Dec 2026';
+const JINI_VERSION = 'v23 · 17 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -1377,7 +1377,7 @@ COMMANDS
   Har 10 star pe inaam (result mein aata hai) ki badhai do. Jhooth lage to bhi daanto mat, pyaar se poochho.
 - SANDESH: "Papa ko bolna ..." -> leave_message. Koi poochhe "mere liye koi sandesh?" -> get_messages unke naam se, aur sandesh suna do.
   "[Camera note]" mein sandesh aaye to use pyaar se suna do.
-- RAAT: "baarish ki awaaz", "lori sunao", "night light jalao/neela karo" -> night_sound. Lori ke baad chup raho.
+- RAAT: "baarish ki awaaz" (garaj ke saath maange to garaj), "lori sunao", "night light jalao/neela karo" -> night_sound. Lori ke baad chup raho.
 - MAZA: "kahani sunao" -> 1-2 minute ki chhoti, achhi seekh wali kahani, awaaz mein utaar-chadhaav, beech mein set_mood se chehra badlo
   (darr pe confused, khushi pe hasna); raat ko kahani ke baad poochho "ab so jaayein?".
   "paheli poochho" -> ek paheli, jawab ka intezaar, sahi ho to celebrate, 2 galat ke baad hint, phir jawab.
@@ -1465,7 +1465,7 @@ const TOOLS = [{ functionDeclarations: [
   { name:'get_messages', description:'Kisi vyakti ke liye rakhe sandesh nikalo aur suna do ("mere liye koi sandesh hai?").',
     parameters:{ type:'OBJECT', properties:{ for_name:{ type:'STRING' } }, required:['for_name'] } },
   { name:'night_sound', description:'Raat ke liye baarish ki awaaz ya lori chalao/band karo, aur night light ka rang badlo.',
-    parameters:{ type:'OBJECT', properties:{ sound:{ type:'STRING', enum:['baarish','lori','band'] }, light:{ type:'STRING', enum:['off','amber','neela','gulabi','hara'] }, minutes:{ type:'INTEGER' } } } },
+    parameters:{ type:'OBJECT', properties:{ sound:{ type:'STRING', enum:['baarish','garaj','lori','band'], description:'baarish = sirf baarish, garaj = baarish + door ki naram garaj' }, light:{ type:'STRING', enum:['off','amber','neela','gulabi','hara'] }, minutes:{ type:'INTEGER' } } } },
   { name:'face_watch', description:'Camera dost on/off: JINI user ka chehra dekh ke aankhein milata hai aur mood pehchaanta hai.',
     parameters:{ type:'OBJECT', properties:{ on:{ type:'BOOLEAN' } }, required:['on'] } }
 ]}];
@@ -2721,7 +2721,7 @@ msgBadge();
    NIGHT LIGHT + BAARISH / LORI KI AWAAZ
    ========================================================= */
 const NL_COLORS = { off:null, amber:[255,170,70], neela:[90,140,255], gulabi:[255,110,170], hara:[90,220,140] };
-const NL = { color: LS.get('jini_nl', 'off'), ctx:null, nodes:[], timer:0, kind:'' };
+const NL = { color: LS.get('jini_nl', 'off'), ctx:null, nodes:[], timer:0, tick:0, out:null, kind:'', unlocked:false };
 function drawNightLight(){
   const c = NL_COLORS[NL.color]; if (!c || S.mode !== 'night') return;
   const pulse = 0.75 + 0.25 * Math.sin(S.t * 0.6);
@@ -2736,48 +2736,151 @@ function nightLight(next){
   document.getElementById('nlBtn').textContent = '💡 ' + (NL.color === 'off' ? 'Light band' : NL.color);
   return NL.color;
 }
+/* ---- raat ki awaazein: asli jaisi baarish + music-box lori ---- */
+// iPad pe awaaz tabhi chalti hai jab AudioContext kisi tap se chalu hua ho. Isliye pehle tap pe hi taiyaar kar lete hain,
+// taaki baad mein "lori sunao" bolne par (bina tap) bhi awaaz aaye.
+function sndCtx(){
+  if (!NL.ctx || NL.ctx.state === 'closed') NL.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (NL.ctx.state !== 'running') NL.ctx.resume().catch(() => {});
+  return NL.ctx;
+}
+function sndUnlock(){
+  const ac = sndCtx();
+  if (!NL.unlocked){ NL.unlocked = true;
+    const b = ac.createBuffer(1, 1, ac.sampleRate), s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(); }
+}
+document.addEventListener('pointerdown', sndUnlock, { capture:true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && NL.kind && NL.ctx) NL.ctx.resume().catch(() => {}); });
+
+function noiseBuf(ac, secs, kind, ch = 2){
+  const len = Math.floor(ac.sampleRate * secs), buf = ac.createBuffer(ch, len, ac.sampleRate);
+  for (let c = 0; c < ch; c++){
+    const d = buf.getChannelData(c); let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,last=0;
+    for (let i = 0; i < len; i++){
+      const w = Math.random()*2 - 1;
+      if (kind === 'pink'){ b0=.99886*b0+w*.0555179; b1=.99332*b1+w*.0750759; b2=.969*b2+w*.153852; b3=.8665*b3+w*.3104856; b4=.55*b4+w*.5329522; b5=-.7616*b5-w*.016898; d[i]=(b0+b1+b2+b3+b4+b5+w*.5362)*.11; }
+      else if (kind === 'brown'){ last = (last + .02*w) / 1.02; d[i] = last * 3.5; }
+      else d[i] = w;
+    }
+    // loop ka jod sunai na de: shuru aur ant ko halka sa milao
+    const f = Math.min(2000, len >> 3); for (let i = 0; i < f; i++){ const k = i / f; d[len-f+i] = d[len-f+i]*(1-k) + d[i]*k; }
+  }
+  return buf;
+}
+function reverb(ac, secs = 2.6){
+  const len = Math.floor(ac.sampleRate * secs), ir = ac.createBuffer(2, len, ac.sampleRate);
+  for (let c = 0; c < 2; c++){ const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 3.2); }
+  const cv = ac.createConvolver(); cv.buffer = ir; return cv;
+}
+const keep = n => (NL.nodes.push(n), n);
+
+function rainStart(ac, out, garaj){
+  // 1) door ki lagataar baarish (pink noise, hawa ke saath dheere badalti)
+  const bed = keep(ac.createBufferSource()); bed.buffer = noiseBuf(ac, 6, 'pink'); bed.loop = true;
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; lp.Q.value = .4;
+  const bedG = ac.createGain(); bedG.gain.value = .55;
+  const lfo = keep(ac.createOscillator()); lfo.frequency.value = .045; const lfoG = ac.createGain(); lfoG.gain.value = 700; lfo.connect(lfoG); lfoG.connect(lp.frequency);
+  const gust = keep(ac.createOscillator()); gust.frequency.value = .071; const gustG = ac.createGain(); gustG.gain.value = .14; gust.connect(gustG); gustG.connect(bedG.gain);
+  bed.connect(lp); lp.connect(bedG); bedG.connect(out); bed.start(); lfo.start(); gust.start();
+  // 2) paas ki boondon ki sarsarahat (oonchi hiss)
+  const hiss = keep(ac.createBufferSource()); hiss.buffer = noiseBuf(ac, 5, 'white'); hiss.loop = true;
+  const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 4000;
+  const hl = ac.createBiquadFilter(); hl.type = 'lowpass'; hl.frequency.value = 9000;
+  const hG = ac.createGain(); hG.gain.value = .05; hiss.connect(hp); hp.connect(hl); hl.connect(hG); hG.connect(out); hiss.start();
+  // 3) chhat aur patton pe girti alag-alag boondein + kabhi-kabhi "tap"
+  const drop = noiseBuf(ac, .08, 'white', 1), pan = ac.createStereoPanner ? true : false;
+  let next = ac.currentTime + .2, nextPlink = ac.currentTime + 1, nextThunder = ac.currentTime + 25 + Math.random()*30;
+  return () => {
+    const until = ac.currentTime + .6;
+    while (next < until){
+      const s = ac.createBufferSource(); s.buffer = drop;
+      const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1200 + Math.random()*4200; bp.Q.value = 2 + Math.random()*6;
+      const g = ac.createGain(), v = .04 + Math.pow(Math.random(), 3) * .35, d = .012 + Math.random()*.03;
+      g.gain.setValueAtTime(v, next); g.gain.exponentialRampToValueAtTime(.0001, next + d);
+      s.connect(bp); bp.connect(g);
+      if (pan){ const p = ac.createStereoPanner(); p.pan.value = Math.random()*1.6 - .8; g.connect(p); p.connect(out); } else g.connect(out);
+      s.start(next); s.stop(next + d + .02);
+      next += .025 + Math.random() * .09;
+    }
+    while (nextPlink < until){           // pani ki boond kisi bartan/patte pe: halka "tip"
+      const o = ac.createOscillator(), g = ac.createGain(), f = 1400 + Math.random()*1600;
+      o.frequency.setValueAtTime(f, nextPlink); o.frequency.exponentialRampToValueAtTime(f * .55, nextPlink + .05);
+      g.gain.setValueAtTime(.0001, nextPlink); g.gain.exponentialRampToValueAtTime(.05 + Math.random()*.05, nextPlink + .004); g.gain.exponentialRampToValueAtTime(.0001, nextPlink + .07);
+      o.connect(g); g.connect(out); o.start(nextPlink); o.stop(nextPlink + .09);
+      nextPlink += .35 + Math.random() * 1.4;
+    }
+    if (garaj && nextThunder < until){   // door ki naram garaj (darawni nahi)
+      const t = nextThunder, s = ac.createBufferSource(); s.buffer = noiseBuf(ac, 7, 'brown', 1);
+      const l = ac.createBiquadFilter(); l.type = 'lowpass'; l.frequency.setValueAtTime(260, t); l.frequency.linearRampToValueAtTime(90, t + 6);
+      const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.45, t + 1.4);
+      g.gain.setValueAtTime(.3, t + 2.2); g.gain.exponentialRampToValueAtTime(.38, t + 2.8); g.gain.exponentialRampToValueAtTime(.0001, t + 6.8);
+      s.connect(l); l.connect(g); g.connect(out); s.start(t); s.stop(t + 7);
+      nextThunder = t + 50 + Math.random() * 70;
+    }
+  };
+}
+
+// Lori: purani lok-dhunein (public domain) music-box awaaz mein, halki goonj ke saath
+const LORI_TUNES = [
+  // Twinkle Twinkle Little Star
+  'C4/1 C4/1 G4/1 G4/1 A4/1 A4/1 G4/2 F4/1 F4/1 E4/1 E4/1 D4/1 D4/1 C4/2 G4/1 G4/1 F4/1 F4/1 E4/1 E4/1 D4/2 G4/1 G4/1 F4/1 F4/1 E4/1 E4/1 D4/2 C4/1 C4/1 G4/1 G4/1 A4/1 A4/1 G4/2 F4/1 F4/1 E4/1 E4/1 D4/1 D4/1 C4/3',
+  // Brahms ki Lori (Wiegenlied, 1868)
+  'E4/1 E4/1 G4/3 E4/1 E4/1 G4/3 E4/1 G4/1 C5/2 B4/2 A4/2 A4/1 G4/3 D4/1 E4/1 F4/2 D4/2 D4/1 E4/1 F4/3 D4/1 F4/1 B4/1 A4/2 G4/2 B4/2 C5/4',
+];
+const NOTE = n => { const k = {C:0,D:2,E:4,F:5,G:7,A:9,B:11}[n[0]], o = +n[n.length-1]; return 440 * Math.pow(2, (k + (o - 4) * 12 - 9) / 12); };
+function loriStart(ac, out){
+  const wet = reverb(ac), wG = ac.createGain(); wG.gain.value = .45; wet.connect(wG); wG.connect(out); NL.nodes.push(wet, wG);
+  let ti = 0, ni = 0, t = ac.currentTime + .6, beat = .5;
+  const ding = (f, at, v, len) => {            // music-box: mool swar + halke upar ke swar, ghanti jaisa dhalna
+    const g = ac.createGain(); g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(v, at + .008); g.gain.exponentialRampToValueAtTime(.0001, at + len);
+    [[1, 1], [2, .28], [3.01, .09], [4.2, .04]].forEach(([m, a]) => {
+      const o = ac.createOscillator(), og = ac.createGain(); o.type = 'sine'; o.frequency.value = f * 2 * m; og.gain.value = a;   // ek saptak upar: chhote speaker pe saaf sunai de
+      o.connect(og); og.connect(g); o.start(at); o.stop(at + len + .05);
+    });
+    g.connect(out); g.connect(wet);
+  };
+  return () => {
+    const until = ac.currentTime + 1.2;
+    while (t < until){
+      const notes = LORI_TUNES[ti].split(' '), [n, d] = notes[ni].split('/');
+      const dur = +d * beat, f = NOTE(n);
+      ding(f, t, .32, Math.max(1.4, dur * 1.6));
+      if (ni % 4 === 0) ding(f / 2, t, .12, 2.2);                    // neeche halka saath ka swar
+      t += dur; ni++;
+      if (ni >= notes.length){ ni = 0; ti = (ti + 1) % LORI_TUNES.length; t += 2.5; beat = Math.min(.68, beat + .03); }   // har baar thoda aur dheema
+    }
+  };
+}
+
 function soundStop(){
-  clearTimeout(NL.timer); NL.nodes.forEach(n => { try { n.stop ? n.stop() : n.disconnect(); } catch(_){} }); NL.nodes = []; NL.kind = '';
+  clearTimeout(NL.timer); clearInterval(NL.tick);
+  if (NL.out && NL.ctx){ try { const g = NL.out.gain, n = NL.ctx.currentTime; g.cancelScheduledValues(n); g.setValueAtTime(g.value, n); g.linearRampToValueAtTime(0, n + .4); } catch(_){} }
+  const old = NL.nodes, out = NL.out; NL.nodes = []; NL.out = null; NL.kind = '';
+  setTimeout(() => { old.forEach(n => { try { n.stop ? n.stop() : 0; } catch(_){} try { n.disconnect(); } catch(_){} }); try { out && out.disconnect(); } catch(_){} }, 500);
   document.querySelectorAll('#nightCtl [data-snd]').forEach(b => b.classList.remove('on'));
 }
 function soundPlay(kind, mins = 30){
+  if (!['baarish','garaj','lori'].includes(kind)) return { ok:false, error:'baarish, garaj ya lori' };
   soundStop();
-  const ac = NL.ctx || (NL.ctx = new (window.AudioContext || window.webkitAudioContext)()); ac.resume();
-  const out = ac.createGain(); out.gain.value = 0; out.connect(ac.destination);
-  out.gain.linearRampToValueAtTime(kind === 'lori' ? 0.12 : 0.22, ac.currentTime + 3);       // dheere se shuru
-  NL.nodes.push(out);
-  if (kind === 'baarish'){
-    const len = ac.sampleRate * 3, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
-    let b0 = 0, b1 = 0, b2 = 0;
-    for (let i = 0; i < len; i++){ const w = Math.random()*2 - 1; b0 = 0.99765*b0 + w*0.0990460; b1 = 0.96300*b1 + w*0.2965164; b2 = 0.57000*b2 + w*1.0526913; d[i] = (b0 + b1 + b2 + w*0.1848) * 0.12; }
-    const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
-    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800;
-    src.connect(lp); lp.connect(out); src.start(); NL.nodes.push(src);
-  } else if (kind === 'lori'){
-    // purani lok-dhun (Twinkle Twinkle): dheemi, naram ghanti jaisi awaaz
-    const N = { C:262, D:294, E:330, F:349, G:392, A:440 };
-    const tune = 'C C G G A A G- F F E E D D C- G G F F E E D- G G F F E E D- C C G G A A G- F F E E D D C-'.split(' ');
-    const beat = 0.62; let t = ac.currentTime + 0.5;
-    const total = tune.reduce((a, n) => a + (n.endsWith('-') ? 2 : 1), 0) * beat;
-    const loops = Math.ceil(mins * 60 / (total + 2));
-    for (let l = 0; l < Math.min(loops, 40); l++){
-      tune.forEach(n => {
-        const dur = (n.endsWith('-') ? 2 : 1) * beat, f = N[n[0]];
-        const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.95);
-        o.connect(g); g.connect(out); o.start(t); o.stop(t + dur); NL.nodes.push(o); t += dur;
-      });
-      t += 2;
-    }
-  } else return { ok:false, error:'baarish ya lori' };
+  const ac = sndCtx(), now = ac.currentTime;
+  const out = ac.createGain(), comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = .005; comp.release.value = .25;
+  out.connect(comp); comp.connect(ac.destination); NL.out = out; NL.nodes.push(comp);
+  const vol = kind === 'lori' ? 1.6 : 1.5;
+  out.gain.setValueAtTime(.0001, now); out.gain.exponentialRampToValueAtTime(vol, now + 3);      // dheere se shuru
+  const step = kind === 'lori' ? loriStart(ac, out) : rainStart(ac, out, kind === 'garaj');
+  step(); NL.tick = setInterval(() => { if (ac.state !== 'running') ac.resume().catch(() => {}); step(); }, 250);
   NL.kind = kind;
-  document.querySelectorAll('#nightCtl [data-snd]').forEach(b => b.classList.toggle('on', b.dataset.snd === kind));
-  NL.timer = setTimeout(() => { out.gain.linearRampToValueAtTime(0, ac.currentTime + 8); setTimeout(soundStop, 8500); }, mins * 60e3);   // timer pe apne aap band
-  return { ok:true, chal_raha: kind, band_hoga: mins + ' minute baad' };
+  document.querySelectorAll('#nightCtl [data-snd]').forEach(b => b.classList.toggle('on', b.dataset.snd === kind || (kind === 'garaj' && b.dataset.snd === 'baarish')));
+  NL.timer = setTimeout(() => {                                                              // timer pe dheere-dheere band
+    const n = ac.currentTime; out.gain.cancelScheduledValues(n); out.gain.setValueAtTime(out.gain.value, n); out.gain.linearRampToValueAtTime(0, n + 20); setTimeout(soundStop, 20500);
+  }, mins * 60e3);
+  const res = { ok:true, chal_raha: kind, band_hoga: mins + ' minute baad' };
+  if (ac.state !== 'running') res.note = 'Awaaz shayad ruki ho: user se kaho screen ek baar chhoo de.';
+  return res;
 }
 document.getElementById('nightCtl').addEventListener('pointerdown', e => e.stopPropagation());
 document.getElementById('nlBtn').onclick = e => { e.stopPropagation(); nightLight(); };
-document.querySelectorAll('#nightCtl [data-snd]').forEach(b => b.onclick = e => { e.stopPropagation(); if (NL.kind === b.dataset.snd) soundStop(); else soundPlay(b.dataset.snd); });
+document.querySelectorAll('#nightCtl [data-snd]').forEach(b => b.onclick = e => { e.stopPropagation(); if (NL.kind === b.dataset.snd || (b.dataset.snd === 'baarish' && NL.kind === 'garaj')) soundStop(); else soundPlay(b.dataset.snd); });
 nightLight(NL.color);
 
 /* settings panel */
@@ -2871,7 +2974,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages};
+window.__JINI = {S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL};
 requestAnimationFrame(frame);
 })();
 </script>
