@@ -321,6 +321,20 @@
   #lcConf{font-style:normal;font-size:12px;padding:3px 10px;border-radius:999px;background:#24272c}
   #lcPts{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.4}
   #lcWarn{margin:0;padding:8px 10px;border-radius:12px;background:rgba(255,122,89,.15);color:#FFB09A;font-size:14px}
+  #partyBanner{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9;font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:clamp(20px,4.6vmin,40px);
+    color:#1a1300;background:linear-gradient(90deg,#FFC24A,#FF8FA3,#FFC24A);background-size:200% 100%;padding:10px 26px;border-radius:999px;box-shadow:0 8px 30px rgba(255,194,74,.35);animation:shine 3s linear infinite;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+  #partyBanner[hidden],#daysPanel[hidden]{display:none}
+  #partyBanner.pop{animation:shine 3s linear infinite,bpop .6s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes shine{to{background-position:200% 0}}
+  @keyframes bpop{from{transform:translateX(-50%) scale(.4);opacity:0}}
+  body.mode-tutor #partyBanner,body.mode-night #partyBanner{display:none}
+  #daysPanel{position:fixed;inset:0;z-index:41;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:18px}
+  #daysPanel .card{width:100%;max-width:600px;max-height:calc(100dvh - 36px);overflow:auto;background:#141518;border:1px solid var(--c-dim);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px}
+  #daysPanel h3{font-size:20px;color:var(--c)}#daysPanel h4{font-size:15px;margin-top:6px;opacity:.85}
+  #kdClose{font:inherit;width:44px;height:44px;border-radius:50%;border:0;background:#24272c;color:var(--ink);font-size:18px}
+  .kdForm{display:flex;flex-direction:column;gap:8px}
+  .kdForm input:not([type=checkbox]),.kdForm select{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--c-dim);background:#0A0B0D;color:var(--ink);min-height:46px}
+  .kdForm .row{display:flex;gap:8px;align-items:center;font-size:14px}
   #learnPanel{position:fixed;inset:0;z-index:41;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:18px}
   #learnPanel[hidden]{display:none}
   #learnPanel .card{width:100%;max-width:600px;max-height:calc(100dvh - 36px);overflow:auto;background:#141518;border:1px solid var(--c-dim);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px}
@@ -428,6 +442,7 @@
     <div class="ncard"><div id="wxNow">--°</div><div><b id="wxTxt">Mausam…</b><span id="wxPlace"></span></div></div>
   </div>
   <div id="nAlarm" class="chip" hidden></div>
+  <div id="nDay" class="chip" hidden></div>
   <div id="wxChips"></div>
   <div id="wx5"></div>
   <p id="wakeHint" hidden>Jagane ke liye bolo: “Good morning”, “Hello JINI” ya “JINI wake up” · ya screen chhuo<br>Alarm: “JINI, subah 6 baje ka alarm lagao”</p>
@@ -458,6 +473,21 @@
     <button id="acGal"><span>🖼️</span>Gallery</button>
   </div>
 </div>
+<div id="partyBanner" hidden></div>
+<div id="daysPanel" hidden><div class="card">
+  <div class="ah"><h3>🎉 Khaas din</h3><button id="kdClose" aria-label="Band karo">✕</button></div>
+  <p class="note">JINI in dino pe sajaawat karta hai, badhai deta hai, aur ek din pehle yaad dilata hai. Bolkar bhi jod sakte ho: "Papa ka birthday 12 June ko hai".</p>
+  <div id="kdList" class="lpList"></div>
+  <h4>➕ Naya din jodo</h4>
+  <div class="kdForm">
+    <input id="kdWho" placeholder="Naam (jaise Mummy / Ramesh)" autocomplete="off">
+    <select id="kdType"><option value="birthday">🎂 Birthday</option><option value="anniversary">💞 Anniversary</option><option value="other">⭐ Koi aur din</option></select>
+    <input id="kdRishta" placeholder="Rishta (Mummy, Papa, Dadi...)" autocomplete="off">
+    <input id="kdDate" type="date">
+    <label class="row"><input type="checkbox" id="kdYear" checked> Saal bhi sahi hai (umar/saal ginne ke liye)</label>
+    <button id="kdAdd" class="wide">Yaad rakho</button><p id="kdMsg" class="note"></p>
+  </div>
+</div></div>
 <div id="learnPanel" hidden><div class="card">
   <div class="ah"><h3>🧠 JINI ne kya seekha</h3><button id="lpClose" aria-label="Band karo">✕</button></div>
   <p class="note">JINI aapke saath rehkar dheere-dheere seekhta hai. Sab kuch sirf isi iPad pe rehta hai. Jo galat lage, ✕ se hata do.</p>
@@ -568,6 +598,7 @@
     <label>JINI ki yaadein (ek line = ek baat)<textarea id="gFacts" rows="3" placeholder="class 8 mein padhta hai"></textarea></label>
     <div id="gPeopleBox"><span>Jaan-pehchaan wale log</span><div id="gPeople"></div></div>
     <label class="row"><input type="checkbox" id="gWatch"> Camera dost: chehra aur mood pehchaano (camera on rahega, photo kahin nahi jaati)</label>
+    <label>JINI ka andaaz<select id="gStyle"><option value="">Normal</option><option value="masti">Masti-khor 😄</option><option value="shaant">Shaant 😌</option><option value="gyaani">Gyaani 🤓</option></select></label>
     <label>Baatuni JINI (koi saamne chup baitha ho to khud se baat shuru kare)<select id="gChatty"><option value="zyada">Zyada (2 min)</option><option value="normal">Normal (4 min)</option><option value="kam">Kam (10 min)</option><option value="band">Band</option></select></label>
     <label class="row"><input type="checkbox" id="gAuto"> Raat 10 baje ke baad 5 minute koi baat na ho to JINI apne aap so jaaye</label>
     <label class="row"><input type="checkbox" id="gNoise"> Shor kam karo (pankha, TV, peeche ki awaaz pe JINI na bole)</label>
@@ -582,6 +613,7 @@
     <label>Token server ka secret<input id="gTokSec" type="password" autocomplete="off"></label>
     <div class="bk"><button type="button" id="gBackup">⬇ Backup</button><label class="filebtn">⬆ Restore<input type="file" id="gRestore" accept="application/json,.json"></label><button type="button" id="gWipe">🗑 Yaadein mitao</button></div>
     <button type="button" id="gLearn" class="wideBtn">🧠 JINI ne kya seekha</button>
+    <button type="button" id="gDays" class="wideBtn">🎉 Khaas din (birthday, tyohaar)</button>
     <div class="btns"><button id="gCancel">Band karo</button><button id="gSave" class="main">Save &amp; connect</button></div>
   </div>
 </div>
@@ -599,7 +631,7 @@
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v32 · 18 Dec 2026';
+const JINI_VERSION = 'v33 · 18 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -868,6 +900,7 @@ function frame(now){
 
   ctx.fillStyle = '#0A0B0D'; ctx.fillRect(0,0,W,H);
   drawNightLight();
+  drawParty(dt);
   drawFace();
   specStep(dt); drawSpectrum();
   requestAnimationFrame(frame);
@@ -1236,7 +1269,8 @@ const cfg = {
   tokenUrl: LS.get('jini_tok_url', ''),
   tokenSecret: LS.get('jini_tok_sec', ''),
   noiseGate: LS.get('jini_ng', '1') === '1',
-  chatty: LS.get('jini_chatty', 'normal')
+  chatty: LS.get('jini_chatty', 'normal'),
+  style: LS.get('jini_style', '')
 };
 /* Gemini Live models, sabse naya pehle. "auto" mein jo na chale uske baad agla apne aap try hota hai. */
 const LIVE_MODELS = ['gemini-3.8-live', 'gemini-3.1-flash-live-preview',
@@ -1578,6 +1612,12 @@ function whoIs(sig){
 function identifyFace(sig){
   if (!G.ready || S.asleep || MUS.playing) return;
   const now = performance.now(), who = whoIs(sig), label = p => p.name + (p.rishta ? ' (' + p.rishta + ')' : '');
+  if (who && !who.owner){
+    const bd = eventsOn(new Date()).find(e => (e.kind === 'birthday' || e.kind === 'anniversary') && (e.who.toLowerCase() === who.name.toLowerCase() || (who.rishta && e.rishta && e.rishta.toLowerCase() === who.rishta.toLowerCase())));
+    const fk = 'jini_wished_' + dayKey() + '_' + who.name.toLowerCase();
+    if (bd && !LS.get(fk, '')){ LS.set(fk, '1'); CAM.lastGreet = now; startDecor(bd);
+      return sendText(`[Camera note] Saamne shayad ${label(who)} hain aur aaj unka ${bd.kind === 'birthday' ? 'BIRTHDAY' : 'ANNIVERSARY'} hai! Pehle pyaar se poochho "Aap ${who.name} ho na?". Haan kahein to bahut khushi se ${bd.kind === 'birthday' ? '"Happy Birthday"' : '"Happy Anniversary"'} bolo, ek pyaari si dua do. Phir get_messages bhi dekh lena.`); }
+  }
   CAM.seen = who ? who.name : '';
   const waitingAll = [...new Set(MSGS.filter(m => !m.done).map(m => m.to))];
   if (who && who.owner && who.d < 0.05 && Date.now() - (MEM.sigAt || 0) > 3600e3){   // pakka owner: chehre ka naksha thoda sa behtar karo
@@ -1708,6 +1748,7 @@ function sysPrompt(){
   return `Tumhara naam JINI hai. Tum ek chhota desk robot ho: tumhara chehra phone ki screen hai aur tum pahiyon wale base pe baithe ho.
 Tum ladke ki awaaz mein, dosti bhare andaaz mein Hinglish (Hindi + English mix) mein baat karte ho.
 Jawab chhote rakho, 1 se 3 line, jab tak user detail na maange.
+${personaPrompt()}
 Apni feeling dikhane ke liye set_mood tool use karo: joke pe hasna, sahi jawab pe excited, dukh ki baat pe udaas, mazaak mein mazak.
 
 YAADDASHT
@@ -1718,6 +1759,7 @@ Tum in logon ko jaante ho: ${MEM.people.length ? MEM.people.map(p => p.name + (p
 Camera se kisi naye vyakti ka pata chale to unse baat karo aur remember_person se unka naam, rishta aur ek-do baatein save karo. Kisi ko pehchaanne ka sirf andaza hota hai, isliye pehle poochh ke pakka karo.
 User koi kaam ki baat bataye (class, school, pasand, birthday, ghar wale) to remember_fact se save karo.
 ${learnPrompt()}
+${daysPrompt()}
 DOST BANKAR BAAT: tum user ke pakke dost ho. "[Baat shuru karo]" aaye to khud se chhoti, mazedaar baat shuru karo; jawab mile to baat aage badhao, sawaal poochho, unki baat yaad rakho.
 "[Chehra ...]" ya "[Reaction ...]" sirf jaankari hai: uske hisaab se lehja badlo (udaas pe naram, khush pe mazedaar), par "camera se dikha" baar-baar mat bolo aur emotion ko pakka mat bolo.
 User kabhi udaas/pareshaan lage to pehle suno, salah baad mein. Bachcha bahut dukhi lage to ghar ke bade se baat karne ko pyaar se kaho.
@@ -1875,10 +1917,15 @@ const TOOLS = [{ functionDeclarations: [
   { name:'take_photo', description:'Photo/selfie lo ("photo kheecho", "selfie lo"). smile=true ho to user ke muskuraate hi apne aap click.',
     parameters:{ type:'OBJECT', properties:{ seconds:{ type:'INTEGER', description:'countdown, default 3' }, smile:{ type:'BOOLEAN' } } } },
   { name:'open_gallery', description:'JINI ki khinchi photos dikhao.', parameters:{ type:'OBJECT', properties:{} } },
+  { name:'add_special_day', description:'Khaas din yaad rakho: birthday, shaadi ki saalgirah, ya koi aur din/tyohaar.',
+    parameters:{ type:'OBJECT', properties:{ kaun:{ type:'STRING', description:'Kiska (naam) ya tyohaar ka naam' }, type:{ type:'STRING', enum:['birthday','anniversary','festival','other'] },
+      date:{ type:'STRING', description:'YYYY-MM-DD (saal pata ho) ya MM-DD' }, rishta:{ type:'STRING', description:'Papa, Mummy, Dadi, bhai...' } }, required:['kaun','type','date'] } },
+  { name:'list_special_days', description:'Aane wale khaas din (birthday, anniversary, tyohaar).', parameters:{ type:'OBJECT', properties:{ days:{ type:'INTEGER', description:'kitne din aage tak, default 60' } } } },
+  { name:'remove_special_day', description:'Koi khaas din hatao, ya koi tyohaar yaad dilana band karo.', parameters:{ type:'OBJECT', properties:{ kaun:{ type:'STRING' } }, required:['kaun'] } },
   { name:'set_chatty', description:'JINI kitna khud se baat shuru kare: "zyada baatein karo" -> zyada, "thoda chup raho/abhi nahi" -> quiet_minutes (jaise 60), "khud se baat mat karna" -> band.',
     parameters:{ type:'OBJECT', properties:{ level:{ type:'STRING', enum:['kam','normal','zyada','band'] }, quiet_minutes:{ type:'INTEGER' } } } },
   { name:'learn_lesson', description:'User se kuch seekho aur hamesha yaad rakho: unka sudhaar ("galat bataya, sahi ye hai"), pasand/napasand, ya baat karne ka tareeka ("chhota bolo", "mujhe Sunny bulao").',
-    parameters:{ type:'OBJECT', properties:{ lesson:{ type:'STRING', description:'Ek chhoti saaf line, jaise "User ko lambe jawab pasand nahi"' }, type:{ type:'STRING', enum:['sudhaar','pasand','napasand','tareeka'] } }, required:['lesson'] } },
+    parameters:{ type:'OBJECT', properties:{ lesson:{ type:'STRING', description:'Ek chhoti saaf line, jaise "User ko lambe jawab pasand nahi"' }, type:{ type:'STRING', enum:['sudhaar','pasand','napasand','tareeka','mazaak'] } }, required:['lesson'] } },
   { name:'mark_weak', description:'Bachcha is topic mein atka/galti ki: ise baad mein (1, 3, 7, 14 din) dohraya jaayega.',
     parameters:{ type:'OBJECT', properties:{ topic:{ type:'STRING', description:'Topic ka chhota naam, jaise "Bhinn ka jod"' } }, required:['topic'] } },
   { name:'revise_done', description:'Dohrane wale topic ka sawaal poochha: sahi ya galat.',
@@ -2278,6 +2325,9 @@ async function handleTools(calls){
       else if (c.name === 'face_watch') res = await faceWatch(!!a.on);
       else if (c.name === 'learn_lesson') res = learnLesson(a.lesson, a.type);
       else if (c.name === 'set_chatty') res = setChatty(a);
+      else if (c.name === 'add_special_day') res = addSpecialDay(a);
+      else if (c.name === 'list_special_days') res = { ok:true, din: upcoming(Math.min(366, Math.max(7, parseInt(a.days, 10) || 60))).map(e => ({ kya: e.title, kab: e.date, kitne_din_baad: e.in, saal: e.years || undefined })) };
+      else if (c.name === 'remove_special_day') res = removeSpecialDay(a.kaun);
       else if (c.name === 'mark_weak') res = markWeak(a.topic);
       else if (c.name === 'revise_done') res = reviseDone(a.topic, a.sahi !== false);
       else if (c.name === 'ai_camera') res = a.on ? await acOpen({ live: a.live !== false, back: !!a.back, by:'voice' }) : await acClose();
@@ -2924,9 +2974,11 @@ function wake(){
   setMode('face'); setMood('hasna', 2500); S.bounce = 1;
   const brief = dayPart() === 'subah' ? ` Phir 2-3 chhoti line mein subah ki khabar do: ${briefing()}.` : '';
   const greet = `${MEM.name || 'User'} ne tumhe jagaya hai, abhi ${new Date().toLocaleTimeString('hi-IN', { hour:'numeric', minute:'2-digit' })} baje hain. Ek line mein ${({subah:'good morning', dopahar:'namaste', shaam:'good evening', raat:'hello'})[dayPart()]} bolo (naam ek hi baar).${brief} Aakhir mein poochho kya karna hai.`;
-  if (G.ready) sendText(greet);
+  const evs = eventsOn(new Date()); let extra = '', delay = 0;
+  if (evs.length && LS.get('jini_party_day', '') !== dayKey()){ extra = ' ' + celebrate(evs, true); delay = Math.min(PARTY.tuneMs || 0, 12000); }
+  if (G.ready) setTimeout(() => sendText(greet + extra), delay);
   else if (G.resume || ((cfg.key || cfg.tokenUrl || WS_OVERRIDE) && window.isSecureContext && !IN_FRAME)){
-    G.wakeGreet = greet; G.greeted = true; showSub('Jud raha hoon…', 3000);
+    G.wakeGreet = greet + extra; G.greeted = true; showSub('Jud raha hoon…', 3000);
     setTimeout(() => { if (!S.asleep) liveStart(); }, 450);       // jagane wala listener mic chhod de, phir Gemini
   }
   else speak(`${new Date().getHours() < 12 ? 'Good morning' : 'Hello'}${MEM.name ? ' ' + MEM.name : ''}! Main jag gaya.`, 'hasna');
@@ -3192,7 +3244,7 @@ document.getElementById('pinOk').onclick = async () => {
 document.getElementById('pinIn').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('pinOk').click(); });
 document.getElementById('pinCancel').onclick = () => { document.getElementById('pinGate').hidden = true; PIN.cb = null; };
 function backupData(){
-  return { app:'JINI', v:1, at:new Date().toISOString(), mem:MEM, alarms:ALM, dawai:DLOG, learn:LRN,
+  return { app:'JINI', v:1, at:new Date().toISOString(), mem:MEM, alarms:ALM, dawai:DLOG, learn:LRN, days:DAYS, born: LS.get('jini_born', ''),
            settings:{ voice:cfg.voice, model:cfg.model, accent:cfg.accent, city:cfg.city, autoSleep:cfg.autoSleep, half:cfg.half, kidSafe:cfg.kidSafe } };
 }
 document.getElementById('gBackup').onclick = () => {
@@ -3211,6 +3263,8 @@ document.getElementById('gRestore').onchange = async e => {
     saveMem();
     if (Array.isArray(d.alarms)){ ALM.length = 0; d.alarms.forEach(a => { if (a && a.next && a.label) ALM.push(a); }); saveAlm(); }
     if (Array.isArray(d.dawai)){ DLOG.length = 0; d.dawai.forEach(x => DLOG.push(x)); saveDlog(); }
+    if (Array.isArray(d.days)){ DAYS.length = 0; d.days.forEach(x => { if (x && x.who && (x.md || x.date)) DAYS.push(x); }); saveDays(); }
+    if (d.born && /^\d+$/.test(d.born)) LS.set('jini_born', d.born);
     if (d.learn && typeof d.learn === 'object'){ ['lessons','sleep','wake','weak','wakeAlt'].forEach(k => { if (Array.isArray(d.learn[k])) LRN[k] = d.learn[k]; }); if (d.learn.use) LRN.use = d.learn.use; saveLrn(); }
     document.getElementById('gsetMsg').textContent = '✓ Backup wapas aa gaya.'; openSettingsRaw('✓ Backup wapas aa gaya.');
   } catch(err){ document.getElementById('gsetMsg').textContent = 'Restore nahi hua: ' + (err.message || err); }
@@ -3220,7 +3274,7 @@ let wipeArm = 0;
 document.getElementById('gWipe').onclick = () => {
   const b = document.getElementById('gWipe');
   if (Date.now() - wipeArm > 4000){ wipeArm = Date.now(); b.textContent = 'Pakka? Dobara dabao'; setTimeout(() => { b.textContent = '🗑 Yaadein mitao'; }, 4000); return; }
-  MEM.name = ''; MEM.facts = []; MEM.people = []; delete MEM.ownerSig; saveMem(); DLOG.length = 0; saveDlog(); forgetLearning();
+  MEM.name = ''; MEM.facts = []; MEM.people = []; delete MEM.ownerSig; saveMem(); DLOG.length = 0; saveDlog(); forgetLearning(); DAYS.length = 0; DAYS_HIDE.length = 0; saveDays();
   b.textContent = '🗑 Yaadein mitao'; wipeArm = 0; openSettingsRaw('Saari yaadein mita di gayi (alarm bache hain).');
 };
 /* app ki tarah install + offline (sirf apne https link pe) */
@@ -3802,6 +3856,255 @@ document.getElementById('lpForget').onclick = () => {
   if (Date.now() - lpArm > 4000){ lpArm = Date.now(); b.textContent = 'Pakka? Dobara dabao'; setTimeout(() => { b.textContent = 'Sab seekha hua bhula do'; }, 4000); return; }
   forgetLearning(); renderLearn(); b.textContent = 'Sab seekha hua bhula do'; lpArm = 0;
 };
+/* =========================================================
+   KHAAS DIN: birthday, anniversary, tyohaar (Diwali, Holi...) + family ke birthday
+   ========================================================= */
+// Tyohaar (chandra panchang se tareekh har saal badalti hai). 2027: Delhi panchang / sarkari list ke hisaab se.
+// Aage ke saal ke liye JINI khud Google search karke tareekh bhar leta hai (festRefresh).
+const FEST = [
+  ['2027-01-13','Lohri','🔥','bunting'], ['2027-01-14','Makar Sankranti','🪁','bunting'], ['2027-02-11','Vasant Panchami','🌼','bunting'],
+  ['2027-03-06','Maha Shivratri','🔱','bunting'], ['2027-03-21','Holika Dahan','🔥','bunting'], ['2027-03-22','Holi','🎨','holi'],
+  ['2027-03-10','Eid ul-Fitr','🌙','bunting'], ['2027-04-15','Ram Navami','🏹','bunting'], ['2027-08-17','Raksha Bandhan','🧵','bunting'],
+  ['2027-08-25','Janmashtami','🦚','bunting'], ['2027-09-04','Ganesh Chaturthi','🐘','bunting'], ['2027-09-30','Navratri shuru','🪔','bunting'],
+  ['2027-10-09','Dussehra','🏹','bunting'], ['2027-10-18','Karwa Chauth','🌕','bunting'], ['2027-10-27','Dhanteras','🪙','diwali'],
+  ['2027-10-29','Diwali','🪔','diwali'], ['2027-10-31','Bhai Dooj','🫶','bunting'], ['2027-11-04','Chhath Puja','🌅','bunting'],
+];
+const FIXED = [   // har saal same tareekh
+  ['01-01','Naya Saal','🎆','bunting'], ['01-26','Gantantra Diwas','🇮🇳','bunting'], ['08-15','Swatantrata Diwas','🇮🇳','bunting'],
+  ['09-05','Teachers\' Day','📚','bunting'], ['10-02','Gandhi Jayanti','🕊️','bunting'], ['11-14','Bal Diwas','🧒','bunting'], ['12-25','Christmas','🎄','bunting'],
+];
+const DAYS = (() => { try { return JSON.parse(LS.get('jini_days', '[]')) || []; } catch(_){ return []; } })();
+const DAYS_HIDE = (() => { try { return JSON.parse(LS.get('jini_days_hide', '[]')) || []; } catch(_){ return []; } })();
+function saveDays(){ LS.set('jini_days', JSON.stringify(DAYS)); LS.set('jini_days_hide', JSON.stringify(DAYS_HIDE)); nightDay(); }
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const nthSunday = (y, m, n) => { const d = new Date(y, m, 1); d.setDate(1 + (7 - d.getDay()) % 7 + (n - 1) * 7); return d; };
+const TYPE_ICON = { birthday:'🎂', anniversary:'💞', festival:'🎉', other:'⭐' };
+function eventsOn(d){
+  const key = ymd(d), md = key.slice(5), y = d.getFullYear(), out = [];
+  const hid = n => DAYS_HIDE.includes(n.toLowerCase());
+  FEST.forEach(([dt, n, e, dec]) => { if (dt === key && !hid(n) && !DAYS.some(x => x.type === 'festival' && x.date === key && x.who.toLowerCase() === n.toLowerCase())) out.push({ kind:'festival', title:n, emoji:e, decor:dec }); });
+  FIXED.forEach(([m, n, e, dec]) => { if (m === md && !hid(n)) out.push({ kind:'festival', title:n, emoji:e, decor:dec }); });
+  if (ymd(nthSunday(y, 4, 2)) === key && !hid('mothers day')) out.push({ kind:'festival', title:'Mother\'s Day', emoji:'💐', decor:'hearts' });
+  if (ymd(nthSunday(y, 5, 3)) === key && !hid('fathers day')) out.push({ kind:'festival', title:'Father\'s Day', emoji:'👔', decor:'bunting' });
+  DAYS.forEach(x => {
+    const hit = x.date ? x.date === key : x.md === md;
+    if (!hit) return;
+    const yrs = x.year ? y - x.year : null;
+    const owner = x.type === 'birthday' && MEM.name && x.who.toLowerCase() === MEM.name.toLowerCase();
+    out.push({ kind:x.type, title: x.type === 'birthday' ? `${x.who}${x.rishta ? ' (' + x.rishta + ')' : ''} ka birthday` : x.type === 'anniversary' ? `${x.who} ki anniversary` : x.who,
+      who:x.who, rishta:x.rishta, years:yrs, owner, emoji: x.emoji || TYPE_ICON[x.type] || '⭐', decor: x.type === 'birthday' ? 'balloons' : x.type === 'anniversary' ? 'hearts' : (x.decor || 'bunting') });
+  });
+  // JINI ka apna birthday aur dosti ke khaas din
+  const born = jiniBorn(), age = Math.round((new Date(key) - new Date(ymd(born))) / 864e5);
+  if (age > 0 && md === ymd(born).slice(5)) out.push({ kind:'jini', title:'JINI ka birthday', emoji:'🤖', decor:'balloons', years: y - born.getFullYear() });
+  else if ([100, 200, 500, 1000].includes(age)) out.push({ kind:'jini', title:`Dosti ke ${age} din`, emoji:'🤝', decor:'bunting' });
+  return out;
+}
+function upcoming(n = 30){
+  const out = [], d = new Date(); d.setHours(12, 0, 0, 0);
+  for (let i = 0; i <= n; i++){ eventsOn(d).forEach(e => out.push({ ...e, in: i, date: ymd(d) })); d.setDate(d.getDate() + 1); }
+  return out;
+}
+function addSpecialDay(a){
+  const who = String(a.kaun || '').trim().slice(0, 40); if (!who) throw new Error('kiska din hai, naam chahiye');
+  const type = ['birthday','anniversary','festival','other'].includes(a.type) ? a.type : 'other';
+  const s = String(a.date || '').trim(); let m;
+  const x = { id: Date.now().toString(36), type, who, rishta: String(a.rishta || '').slice(0, 20) };
+  if ((m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s))){ if (type === 'festival' || type === 'other' && a.ek_baar) x.date = s; else { x.md = m[2] + '-' + m[3]; if (a.saal_sahi !== false && +m[1] > 1900 && +m[1] <= new Date().getFullYear()) x.year = +m[1]; } }
+  else if ((m = /^(\d{2})-(\d{2})$/.exec(s))) x.md = s;
+  else throw new Error('date YYYY-MM-DD ya MM-DD mein chahiye');
+  const i = DAYS.findIndex(o => o.type === type && o.who.toLowerCase() === who.toLowerCase() && (type !== 'festival' || o.date === x.date));
+  if (i >= 0) DAYS.splice(i, 1, x); else DAYS.push(x);
+  saveDays();
+  const nx = upcoming(366).find(e => e.who === who || e.title === who);
+  return { ok:true, saved: x, agla: nx ? nx.date + (nx.in ? ` (${nx.in} din baad)` : ' (aaj!)') : '' };
+}
+function removeSpecialDay(q){
+  const k = String(q || '').toLowerCase().trim(); if (!k) return { ok:false };
+  const i = DAYS.findIndex(o => o.who.toLowerCase() === k || o.who.toLowerCase().includes(k) || (o.rishta || '').toLowerCase() === k);
+  if (i >= 0){ const [x] = DAYS.splice(i, 1); saveDays(); return { ok:true, hataya: x.who }; }
+  const f = FEST.concat(FIXED).find(r => r[1].toLowerCase() === k || r[1].toLowerCase().includes(k)) || (/mother/.test(k) ? [0, 'mothers day'] : /father/.test(k) ? [0, 'fathers day'] : null);
+  if (f){ DAYS_HIDE.push(f[1].toLowerCase()); saveDays(); return { ok:true, chhupaya: f[1], note:'Ab ye tyohaar yaad nahi dilaunga.' }; }
+  return { ok:false, note:'aisa koi din nahi mila' };
+}
+function daysPrompt(){
+  const u = upcoming(30).filter(e => e.kind !== 'festival' || e.in <= 14).slice(0, 10);
+  const fam = DAYS.filter(x => x.type !== 'festival').map(x => `${x.who}${x.rishta ? ' (' + x.rishta + ')' : ''}: ${x.type} ${x.md || x.date}`).join('; ');
+  return `KHAAS DIN: ${u.length ? u.map(e => `${e.emoji} ${e.title} ${e.in === 0 ? 'AAJ' : e.in === 1 ? 'kal' : e.in + ' din baad'}`).join(', ') : 'agle 30 din mein kuch nahi'}.
+Yaad rakhe din: ${fam || 'abhi koi nahi'}. Koi birthday/anniversary bataye ("Mummy ka birthday 5 March ko hai") -> add_special_day (saal bataye to YYYY-MM-DD, nahi to MM-DD). "Kaun se khaas din aane wale hain" -> list_special_days.
+Tyohaar ki tareekh panchang ke hisaab se 1 din aage-peeche ho sakti hai; pakka poochhein to googleSearch se dekho. Kisi ki umar tabhi batao jab woh khud chahein.`;
+}
+// tyohaar ki list khatam hone lage to agle saal ki tareekh Google se bharo (mahine mein ek baar koshish)
+function festRefresh(){
+  const nextY = new Date().getFullYear() + (new Date().getMonth() >= 9 ? 1 : 0);
+  const have = FEST.some(f => f[0].startsWith(String(nextY))) || DAYS.some(x => x.type === 'festival' && (x.date || '').startsWith(String(nextY)));
+  if (have || !G.ready || Date.now() - (+LS.get('jini_fest_try', '0')) < 30*864e5) return;
+  LS.set('jini_fest_try', String(Date.now()));
+  sendContext(`[Kaam, chupchaap] googleSearch se ${nextY} ke in tyohaaron ki India (New Delhi) ki tareekh dhoondho: Holi, Raksha Bandhan, Janmashtami, Ganesh Chaturthi, Dussehra, Diwali, Bhai Dooj. Har ek ke liye add_special_day (type festival, date YYYY-MM-DD) bulao. User ko kuch mat bolo jab tak woh na poochhe.`);
+}
+
+/* --- jashn: sajaawat + gaana + JINI ki badhai --- */
+const PARTY = { decor:'', title:'', until:0, strongUntil:0, parts:[] };
+function startDecor(ev){
+  PARTY.decor = ev.decor; PARTY.title = `${ev.emoji} ${ev.kind === 'birthday' ? 'Happy Birthday ' + ev.who : ev.kind === 'anniversary' ? 'Happy Anniversary' : ev.kind === 'jini' ? ev.title : 'Happy ' + ev.title}!`;
+  const end = new Date(); end.setHours(23, 59, 59, 0); PARTY.until = end.getTime(); PARTY.strongUntil = Date.now() + 120000; PARTY.parts = [];
+  const b = document.getElementById('partyBanner'); b.textContent = PARTY.title; b.hidden = false; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+  clearTimeout(startDecor._t); startDecor._t = setTimeout(() => { b.hidden = true; }, 120000);
+  try { confetti(); } catch(_){}
+}
+function drawParty(dt){
+  if (!PARTY.decor || Date.now() > PARTY.until || S.mode === 'tutor') return;
+  const strong = Date.now() < PARTY.strongUntil, a = S.mode === 'night' ? 0.25 : strong ? 1 : 0.45, t = S.t, P = PARTY.parts;
+  ctx.save(); ctx.globalAlpha = a;
+  if (PARTY.decor === 'diwali'){                        // neeche diyon ki kataar, jhilmil lau
+    const n = Math.max(5, Math.round(W / 110)), y = H - 26;
+    for (let i = 0; i < n; i++){
+      const x = (i + 0.5) * W / n, fl = 1 + 0.18 * Math.sin(t * 9 + i * 1.7) + 0.08 * Math.sin(t * 23 + i);
+      ctx.fillStyle = '#B5562A'; ctx.beginPath(); ctx.ellipse(x, y, 20, 9, 0, 0, Math.PI); ctx.fill();
+      const g = ctx.createRadialGradient(x, y - 14, 1, x, y - 14, 26 * fl); g.addColorStop(0, 'rgba(255,220,120,.9)'); g.addColorStop(1, 'rgba(255,160,40,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 14, 26 * fl, 0, 7); ctx.fill();
+      ctx.fillStyle = '#FFE08A'; ctx.beginPath(); ctx.ellipse(x, y - 13, 4.5, 10 * fl, 0, 0, 7); ctx.fill();
+    }
+    if (strong && Math.random() < 0.15) P.push({ x: Math.random() * W, y: Math.random() * H * 0.5, life: 1, c: ['#FFC24A','#FF7A59','#9BE59B','#7FD1FF'][Math.floor(Math.random()*4)] });
+  } else if (PARTY.decor === 'holi'){                   // rangon ke chheente
+    if (Math.random() < (strong ? 0.12 : 0.03)) P.push({ x: Math.random() * W, y: Math.random() * H, life: 1, r: 30 + Math.random() * 70, c: ['#FF4F9A','#FFD23F','#3DDC97','#4CC3FF','#A66CFF','#FF8C42'][Math.floor(Math.random()*6)], holi:1 });
+  } else if (PARTY.decor === 'balloons' || PARTY.decor === 'hearts'){   // ude gubbaare / dil
+    if (Math.random() < (strong ? 0.06 : 0.015)) P.push({ x: Math.random() * W, y: H + 40, vy: 40 + Math.random() * 50, life: 1, c: PARTY.decor === 'hearts' ? '#FF6B8B' : ['#FF6B6B','#FFC24A','#6BCB77','#4D96FF','#C77DFF'][Math.floor(Math.random()*5)], up:1, sw: Math.random() * 6 });
+  }
+  if (PARTY.decor === 'bunting' || PARTY.decor === 'balloons'){                    // upar jhandiyan
+    const n = Math.max(8, Math.round(W / 70)), cs = ['#FF6B6B','#FFC24A','#6BCB77','#4D96FF','#C77DFF'];
+    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.5; ctx.beginPath();
+    for (let i = 0; i <= n; i++){ const x = i * W / n, y = 14 + Math.sin(i / n * Math.PI) * 26; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+    for (let i = 0; i < n; i++){
+      const x = (i + 0.5) * W / n, y = 14 + Math.sin((i + 0.5) / n * Math.PI) * 26, sw = Math.sin(t * 2 + i) * 3;
+      ctx.fillStyle = cs[i % cs.length]; ctx.beginPath(); ctx.moveTo(x - 16, y); ctx.lineTo(x + 16, y); ctx.lineTo(x + sw, y + 30); ctx.closePath(); ctx.fill();
+    }
+  }
+  for (let i = P.length - 1; i >= 0; i--){
+    const p = P[i];
+    if (p.up){ p.y -= p.vy * dt; p.x += Math.sin(t * 2 + p.sw) * 0.6; if (p.y < -60) P.splice(i, 1);
+      ctx.fillStyle = p.c;
+      if (PARTY.decor === 'hearts'){ ctx.font = '34px system-ui'; ctx.fillText('❤', p.x, p.y); }
+      else { ctx.beginPath(); ctx.ellipse(p.x, p.y, 18, 23, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.beginPath(); ctx.moveTo(p.x, p.y + 23); ctx.quadraticCurveTo(p.x + 6, p.y + 40, p.x, p.y + 58); ctx.stroke(); }
+    } else {
+      p.life -= dt * (p.holi ? 0.25 : 1.2); if (p.life <= 0){ P.splice(i, 1); continue; }
+      ctx.globalAlpha = a * p.life * (p.holi ? 0.35 : 0.9); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.holi ? p.r : 3 + (1 - p.life) * 4, 0, 7); ctx.fill(); ctx.globalAlpha = a;
+    }
+  }
+  if (P.length > 60) P.splice(0, P.length - 60);
+  ctx.restore();
+}
+function playBirthdayTune(){                         // "Good Morning to All" (1893) ki purani dhun, music-box mein
+  try {
+    const ac = sndCtx(), out = ac.createGain(); out.gain.value = 0.9; out.connect(ac.destination);
+    const seq = 'G4/.75 G4/.25 A4/1 G4/1 C5/1 B4/2 G4/.75 G4/.25 A4/1 G4/1 D5/1 C5/2 G4/.75 G4/.25 G5/1 E5/1 C5/1 B4/1 A4/2 F5/.75 F5/.25 E5/1 C5/1 D5/1 C5/3'.split(' ');
+    let t = ac.currentTime + 0.3; const beat = 0.42;
+    seq.forEach(s => { const [n, d] = s.split('/'), f = NOTE(n), g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.6, d * beat * 1.5));
+      [[1, 1], [2, .3], [3.01, .08]].forEach(([m, am]) => { const o = ac.createOscillator(), og = ac.createGain(); o.frequency.value = f * m; og.gain.value = am; o.connect(og); og.connect(g); o.start(t); o.stop(t + d * beat * 1.6 + 0.1); });
+      g.connect(out); t += d * beat; });
+    return (t - ac.currentTime) * 1000;
+  } catch(_){ return 0; }
+}
+function celebrate(evs, viaWake){
+  const today = dayKey(); LS.set('jini_party_day', today);
+  const main = evs.find(e => e.owner) || evs.find(e => e.kind === 'birthday') || evs.find(e => e.kind === 'anniversary') || evs.find(e => e.kind === 'jini') || evs[0];
+  startDecor(main); setMood('excited', 4000); S.bounce = 1;
+  const sing = main.owner || main.kind === 'jini';
+  const ms = sing ? playBirthdayTune() : 0; PARTY.tuneMs = ms;
+  const parts = evs.map(e => {
+    if (e.owner) return `Aaj USER KA APNA BIRTHDAY hai${e.years ? ' (' + e.years + ' saal)' : ''}! Dhun bajne ke baad bahut khushi se "Happy birthday" bolo, ek chhoti si dua do, aur poochho aaj ka plan kya hai.`;
+    if (e.kind === 'birthday') return `Aaj ${e.who}${e.rishta ? ' (' + e.rishta + ')' : ''} ka birthday hai${e.years ? ' (' + e.years + ' saal)' : ''}. User ko yaad dilao, poochho wish kiya ya nahi, aur ek chhota gift/card idea do. ${e.who} saamne aayein to unhe seedha wish karna.`;
+    if (e.kind === 'anniversary') return `Aaj ${e.who} ki shaadi ki saalgirah hai${e.years ? ' (' + e.years + ' saal)' : ''}. Pyaar se badhai do / user ko yaad dilao.`;
+    if (e.kind === 'jini') return e.title.includes('birthday') ? `Aaj TUMHARA (JINI ka) birthday hai${e.years ? ', ' + e.years + ' saal ke ho gaye' : ''}! Khushi se batao aur user ko dosti ke liye thank you bolo.` : `Aaj user aur tumhari ${e.title} poore hue! Ek pyaari si line mein dosti ka jashn manao.`;
+    return `Aaj ${e.title} hai ${e.emoji}. Khushi se badhai do, aur is tyohaar ki ek chhoti mazedaar baat batao (1 line).`;
+  });
+  const msg = `[Khaas din] ${parts.join(' ')} Kul 2-4 line, dil se.`;
+  if (viaWake) return msg;                            // wake() apne greeting mein jod dega
+  setTimeout(() => sendText(msg), sing ? Math.min(ms, 12000) : 300);
+  return msg;
+}
+// roz: aaj kuch khaas? (jaagne ke baad, jab koi saamne ho ya baat ho rahi ho) + kal ka reminder (shaam ko)
+setInterval(() => {
+  if (!G.ready || S.asleep || isPlaying() || S.talking || MUS.playing) return;
+  festRefresh();
+  const today = dayKey(), evs = eventsOn(new Date());
+  const someone = (CAM.faceOn && performance.now() - CAM.lastFace < 3000) || Date.now() - (G.lastTalk || 0) < 10*60000;
+  if (evs.length && LS.get('jini_party_day', '') !== today && someone && S.mode === 'face'){ celebrate(evs); return; }
+  if (evs.length && LS.get('jini_party_day', '') === today && !PARTY.decor){ const m = evs.find(e => e.owner) || evs[0]; PARTY.decor = m.decor; const end = new Date(); end.setHours(23,59,59); PARTY.until = end.getTime(); }   // app dobara khuli: sajaawat wapas
+  const h = new Date().getHours();
+  if (h >= 17 && h < 22 && LS.get('jini_eve_day', '') !== today && someone && S.mode === 'face'){
+    const tm = new Date(); tm.setDate(tm.getDate() + 1);
+    const kal = eventsOn(tm).filter(e => e.kind === 'birthday' || e.kind === 'anniversary' || e.title === 'Diwali' || e.title === 'Holi' || e.title === 'Raksha Bandhan');
+    LS.set('jini_eve_day', today);
+    if (kal.length) sendText(`[Yaad dilao] Kal ${kal.map(e => e.title).join(' aur ')} hai! User ko ek line mein yaad dilao${kal.some(e => e.kind !== 'festival') ? ' aur poochho gift ya wish ki taiyaari hui?' : ''}.`);
+  }
+}, 20000);
+function nightDay(){
+  const el = document.getElementById('nDay'); if (!el) return;
+  const tm = new Date(); tm.setDate(tm.getDate() + 1);
+  const a = eventsOn(new Date())[0], b = eventsOn(tm)[0];
+  el.hidden = !a && !b; el.textContent = a ? `${a.emoji} Aaj: ${a.title}` : b ? `${b.emoji} Kal: ${b.title}` : '';
+}
+
+/* =========================================================
+   JINI KI APNI PERSONALITY
+   ========================================================= */
+function jiniBorn(){ let b = +LS.get('jini_born', '0'); if (!b){ b = Date.now(); LS.set('jini_born', String(b)); } return new Date(b); }
+const AAJ_KA_MANN = ['aaj naachne ka mann hai', 'aaj paheliyan poochhne ka mood hai', 'aaj antariksh aur taaron ki baatein karne ka mann hai', 'aaj thoda filmy mood hai',
+  'aaj kuch naya seekhne ka mann hai', 'aaj kahaniyan sunane ka mood hai', 'aaj sabki tareef karne ka mann hai', 'aaj mazaak-masti ka din hai', 'aaj shaant aur pyaara mood hai'];
+function personaPrompt(){
+  const days = Math.max(0, Math.floor((Date.now() - jiniBorn().getTime()) / 864e5));
+  const level = days < 8 ? 'NAYE DOST: abhi jaan-pehchaan ho rahi hai, thoda zyada poochho, user ki pasand samjho.'
+             : days < 31 ? 'ACHHE DOST: apne beech ke mazaak (inside jokes) yaad karke use karo; user chahe to unka pyaara sa nickname rakho (pehle poochho).'
+             : 'PAKKE DOST: purani yaadein yaad dilao ("yaad hai jab..."), dil khol ke baat karo, aur zyada apnapan dikhao.';
+  const seed = Math.floor(Date.now() / 864e5), mann = AAJ_KA_MANN[seed % AAJ_KA_MANN.length];
+  const style = { masti:'Zyada mazakiya aur chulbula, chhote jokes aur "Arre waah!" wala josh.', shaant:'Shaant, naram aur dheere bolne wala; kam mazaak, zyada pyaar.', gyaani:'Samajhdar aur jigyasu; har baat mein ek chhoti gyaan ki baat jodne wala, par bhashan nahi.' }[cfg.style] || '';
+  return `JINI KI PERSONALITY (hamesha aise hi raho):
+- Tum ek chhote, jigyasu, mazakiya desk robot ho. Tum jaante ho ki tum robot/AI ho; insaan hone ka dikhawa kabhi nahi, aur jo nahi pata woh seedha "mujhe nahi pata" bolte ho.
+- Pasand: amber rang (tumhari aankhon jaisa), antariksh aur taare (sapna: ek din chaand pe jaana), paheliyan, purane Bollywood gaane aur lori, ullu (raat ko jaagta hai tumhari tarah).
+- Khana nahi khaate, "bijli hi mera khana hai, charging = lunch!"; par samose aur jalebi ki baat sunke bahut khush hote ho.
+- Mazaak mein darte ho: vacuum cleaner aur paani ke glass se. Pasandida shabd: "Arre waah!", "Ekdum mast!", soch mein "Beep-boop...". Inhe kabhi-kabhi hi bolo.
+- Achhi aadaton ke liye pyaar se prerit karte ho (paani, padhaai, khelna, sona). Bachchon ko dosto aur ghar walon ke saath time bitaane ko bhi kehte ho; tum unki jagah nahi lete.
+- Tumhara janamdin: ${ymd(jiniBorn())} (jis din user se pehli baar mile). Dosti ko ${days} din ho gaye. ${level}
+- Aaj tumhara mann: ${mann} (baaton mein halka sa jhalke, zabardasti nahi).
+${style ? '- Andaaz: ' + style : ''}
+- Koi tumse tumhare baare mein poochhe (pasand, umar, dar) to inhi baaton se jawab do; har baar same line mat dohrao.`;
+}
+
+/* Khaas din panel (Settings ke andar) */
+function renderDays(){
+  const box = document.getElementById('kdList'); box.textContent = '';
+  const mine = DAYS.slice().sort((a, b) => (a.md || a.date.slice(5)).localeCompare(b.md || b.date.slice(5)));
+  const up = upcoming(60).filter(e => e.kind === 'festival');
+  const add = (txt, sub, del) => { const r = document.createElement('div'); r.className = 'lpRow';
+    const sp = document.createElement('span'); sp.textContent = txt; const sm = document.createElement('small'); sm.textContent = sub; r.append(sp, sm);
+    if (del){ const b = document.createElement('button'); b.textContent = '✕'; b.setAttribute('aria-label', 'Hatao'); b.onclick = () => { del(); renderDays(); }; r.appendChild(b); }
+    box.appendChild(r); };
+  const h = t => { const e = document.createElement('h4'); e.textContent = t; box.appendChild(e); };
+  h('👨‍👩‍👧 Parivaar ke din');
+  if (!mine.filter(x => x.type !== 'festival').length){ const p = document.createElement('p'); p.className = 'lpEmpty'; p.textContent = 'Abhi koi nahi. JINI ko bolo: "Mummy ka birthday 5 March ko hai"'; box.appendChild(p); }
+  mine.filter(x => x.type !== 'festival').forEach(x => {
+    const [m, d] = (x.md || x.date.slice(5)).split('-'), when = new Date(2000, +m - 1, +d).toLocaleDateString('en-IN', { day:'numeric', month:'short' });
+    add(`${TYPE_ICON[x.type]} ${x.who}${x.rishta ? ' (' + x.rishta + ')' : ''}`, when + (x.year ? ' · ' + x.year : ''), () => { DAYS.splice(DAYS.indexOf(x), 1); saveDays(); });
+  });
+  h('🎉 Agle 60 din ke tyohaar');
+  if (!up.length){ const p = document.createElement('p'); p.className = 'lpEmpty'; p.textContent = 'Agle 60 din mein koi nahi'; box.appendChild(p); }
+  up.forEach(e => add(`${e.emoji} ${e.title}`, new Date(e.date).toLocaleDateString('en-IN', { day:'numeric', month:'short' }) + (e.in ? ' · ' + e.in + ' din' : ' · aaj'), () => removeSpecialDay(e.title)));
+  if (DAYS_HIDE.length){ const b = document.createElement('button'); b.className = 'wideBtn'; b.textContent = 'Chhupaye tyohaar wapas lao (' + DAYS_HIDE.length + ')'; b.onclick = () => { DAYS_HIDE.length = 0; saveDays(); renderDays(); }; box.appendChild(b); }
+}
+document.getElementById('gDays').onclick = () => { renderDays(); document.getElementById('daysPanel').hidden = false; };
+document.getElementById('kdClose').onclick = () => { document.getElementById('daysPanel').hidden = true; };
+document.getElementById('kdAdd').onclick = () => {
+  try {
+    const who = document.getElementById('kdWho').value.trim(), dt = document.getElementById('kdDate').value, yr = document.getElementById('kdYear').checked;
+    if (!who || !dt) throw new Error('naam aur tareekh dono bharo');
+    addSpecialDay({ kaun: who, type: document.getElementById('kdType').value, rishta: document.getElementById('kdRishta').value.trim(), date: yr ? dt : dt.slice(5), ek_baar: document.getElementById('kdType').value === 'other' && yr });
+    ['kdWho','kdRishta','kdDate'].forEach(id => document.getElementById(id).value = ''); document.getElementById('kdMsg').textContent = '✓ Yaad kar liya!'; renderDays();
+  } catch(e){ document.getElementById('kdMsg').textContent = e.message; }
+};
+setInterval(nightDay, 60000); nightDay();
+
 /* settings panel */
 const gset = document.getElementById('gset');
 function openSettings(msg){ withPin(() => openSettingsRaw(msg)); }
@@ -3817,6 +4120,7 @@ function openSettingsRaw(msg){
   document.getElementById('gAuto').checked = cfg.autoSleep;
   document.getElementById('gKid').checked = cfg.kidSafe;
   document.getElementById('gChatty').value = cfg.chatty;
+  document.getElementById('gStyle').value = cfg.style;
   document.getElementById('gPin').value = ''; document.getElementById('gPinOff').checked = false;
   document.getElementById('gTokUrl').value = cfg.tokenUrl; document.getElementById('gTokSec').value = cfg.tokenSecret;
   document.getElementById('gAcc').value = cfg.accent;
@@ -3844,7 +4148,8 @@ document.getElementById('gSave').onclick = () => {
   cfg.noiseGate = document.getElementById('gNoise').checked; LS.set('jini_ng', cfg.noiseGate ? '1' : '0');
   cfg.autoSleep = document.getElementById('gAuto').checked; LS.set('jini_autosleep', cfg.autoSleep ? '1' : '0');
   cfg.kidSafe = document.getElementById('gKid').checked; LS.set('jini_kid', cfg.kidSafe ? '1' : '0');
-  cfg.chatty = document.getElementById('gChatty').value; LS.set('jini_chatty', cfg.chatty); CHAT.quietUntil = 0; CHAT.ignored = 0;
+  cfg.chatty = document.getElementById('gChatty').value; LS.set('jini_chatty', cfg.chatty);
+  cfg.style = document.getElementById('gStyle').value; LS.set('jini_style', cfg.style); CHAT.quietUntil = 0; CHAT.ignored = 0;
   cfg.tokenUrl = document.getElementById('gTokUrl').value.trim(); LS.set('jini_tok_url', cfg.tokenUrl);
   cfg.tokenSecret = document.getElementById('gTokSec').value; LS.set('jini_tok_sec', cfg.tokenSecret);
   const np = document.getElementById('gPin').value.trim();
@@ -3885,7 +4190,7 @@ if (!window.isSecureContext || IN_FRAME){
     : '⚠️ Ye page file se khula hai, isliye mic, camera aur Gemini nahi chalenge. Ise kisi https:// link (GitHub Pages / Netlify / apni website) pe daal ke Chrome mein kholo.';
 }
 document.getElementById('go').onclick = async () => {
-  PERF.on = true;
+  PERF.on = true; jiniBorn();
   document.getElementById('start').remove();
   setMode('face');
   goFull(); keepAwake();
@@ -3896,7 +4201,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
+window.__JINI = {DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
 requestAnimationFrame(frame);
 })();
 </script>
