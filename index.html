@@ -321,6 +321,18 @@
   #lcConf{font-style:normal;font-size:12px;padding:3px 10px;border-radius:999px;background:#24272c}
   #lcPts{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.4}
   #lcWarn{margin:0;padding:8px 10px;border-radius:12px;background:rgba(255,122,89,.15);color:#FFB09A;font-size:14px}
+  #learnPanel{position:fixed;inset:0;z-index:41;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:18px}
+  #learnPanel[hidden]{display:none}
+  #learnPanel .card{width:100%;max-width:600px;max-height:calc(100dvh - 36px);overflow:auto;background:#141518;border:1px solid var(--c-dim);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px}
+  #learnPanel h3{font-size:20px;color:var(--c)}#learnPanel h4{font-size:15px;margin-top:6px;opacity:.85}
+  #lpClose{font:inherit;width:44px;height:44px;border-radius:50%;border:0;background:#24272c;color:var(--ink);font-size:18px}
+  .lpList{display:flex;flex-direction:column;gap:6px}
+  .lpRow{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:#0A0B0D;font-size:14px}
+  .lpRow span{flex:1}.lpRow small{opacity:.55;white-space:nowrap}
+  .lpRow button{font:inherit;width:34px;height:34px;border-radius:50%;border:0;background:#24272c;color:var(--ink)}
+  .lpText,.lpEmpty{font-size:14px;opacity:.75}
+  .wide.danger{background:#3a1a14!important;color:#FFB09A!important;margin-top:8px}
+  .wideBtn{font:inherit;font-size:15px;font-weight:700;min-height:46px;border-radius:14px;border:1px solid var(--c-dim);background:#0A0B0D;color:var(--c);margin-top:6px;width:100%}
   #galPanel{position:fixed;inset:0;z-index:39;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:18px}
   #galPanel .card{width:100%;max-width:820px;max-height:calc(100dvh - 36px);overflow:auto;background:#141518;border:1px solid var(--c-dim);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px}
   #galPanel h3{font-size:20px;color:var(--c)}#galPanel h3 small{font-size:13px;opacity:.6;font-weight:400}
@@ -446,6 +458,15 @@
     <button id="acGal"><span>🖼️</span>Gallery</button>
   </div>
 </div>
+<div id="learnPanel" hidden><div class="card">
+  <div class="ah"><h3>🧠 JINI ne kya seekha</h3><button id="lpClose" aria-label="Band karo">✕</button></div>
+  <p class="note">JINI aapke saath rehkar dheere-dheere seekhta hai. Sab kuch sirf isi iPad pe rehta hai. Jo galat lage, ✕ se hata do.</p>
+  <h4>📌 Seekhi baatein</h4><div id="lpLessons" class="lpList"></div>
+  <h4>⏰ Aadatein</h4><p id="lpHabits" class="lpText"></p>
+  <h4>📚 Dohrane wale topic</h4><div id="lpWeak" class="lpList"></div>
+  <h4>🗣️ Jagane ke seekhe shabd</h4><div id="lpWake" class="lpList"></div>
+  <button id="lpForget" class="wide danger">Sab seekha hua bhula do</button>
+</div></div>
 <div id="galPanel" hidden><div class="card">
   <div class="ah"><h3>🖼️ JINI ki photos <small id="galCount"></small></h3><button id="galClose" aria-label="Band karo">✕</button></div>
   <div id="galGrid"></div>
@@ -559,6 +580,7 @@
     <label>Token server (API key phone pe na rakhni ho to; khaali = key se chalega)<input id="gTokUrl" autocomplete="off" placeholder="https://jini-token.aapka-naam.workers.dev"></label>
     <label>Token server ka secret<input id="gTokSec" type="password" autocomplete="off"></label>
     <div class="bk"><button type="button" id="gBackup">⬇ Backup</button><label class="filebtn">⬆ Restore<input type="file" id="gRestore" accept="application/json,.json"></label><button type="button" id="gWipe">🗑 Yaadein mitao</button></div>
+    <button type="button" id="gLearn" class="wideBtn">🧠 JINI ne kya seekha</button>
     <div class="btns"><button id="gCancel">Band karo</button><button id="gSave" class="main">Save &amp; connect</button></div>
   </div>
 </div>
@@ -576,7 +598,7 @@
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v29 · 18 Dec 2026';
+const JINI_VERSION = 'v30 · 18 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -1146,7 +1168,7 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointerup', () => {
   if (pressT){
     clearTimeout(pressT); pressT = null;
-    if (S.mode === 'night'){ wake(); return; }
+    if (S.mode === 'night'){ noteTapWake(); wake(); return; }
     S.bounce = 1; setMood('hasna', 1200);   // poke = giggle
   }
 });
@@ -1235,6 +1257,111 @@ const G = { ws:null, want:false, ready:false, fails:0, greeted:false,
 const MEM = (() => { try { return JSON.parse(LS.get('jini_mem', '{}')) || {}; } catch(_){ return {}; } })();
 MEM.name = MEM.name || ''; MEM.facts = Array.isArray(MEM.facts) ? MEM.facts : []; MEM.people = Array.isArray(MEM.people) ? MEM.people : [];
 function saveMem(){ LS.set('jini_mem', JSON.stringify(MEM)); }
+
+/* =========================================================
+   SEEKHNA (self-learning): JINI dheere-dheere user ko samajhta hai. Sab kuch sirf isi iPad pe.
+   1) seekhi baatein (user ki galti-sudhaar / pasand)   2) aadatein (sona, uthna, kab kya use karta hai)
+   3) kamzor topic baar-baar dohrana (spaced revision)   4) jagane ke naye shabd   5) chehra pehchaan behtar
+   ========================================================= */
+const LRN = (() => { try { return JSON.parse(LS.get('jini_learn', '{}')) || {}; } catch(_){ return {}; } })();
+LRN.lessons = Array.isArray(LRN.lessons) ? LRN.lessons : [];
+LRN.sleep = Array.isArray(LRN.sleep) ? LRN.sleep : []; LRN.wake = Array.isArray(LRN.wake) ? LRN.wake : [];
+LRN.use = LRN.use && typeof LRN.use === 'object' ? LRN.use : {};
+LRN.weak = Array.isArray(LRN.weak) ? LRN.weak : [];
+LRN.wakeAlt = Array.isArray(LRN.wakeAlt) ? LRN.wakeAlt : []; LRN.wakeCand = LRN.wakeCand && typeof LRN.wakeCand === 'object' ? LRN.wakeCand : {};
+LRN.talk = LRN.talk || { replies:0, cuts:0 };
+function saveLrn(){ LS.set('jini_learn', JSON.stringify(LRN)); }
+const normT = t => String(t || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+const wordsOf = t => new Set(normT(t).split(' ').filter(w => w.length > 1));
+function similar(a, b){ const A = wordsOf(a), B = wordsOf(b); if (!A.size || !B.size) return 0; let n = 0; A.forEach(w => { if (B.has(w)) n++; }); return n / Math.min(A.size, B.size); }
+
+// 1) seekhi baatein
+function learnLesson(text, kind = 'pasand', auto = false){
+  const t = String(text || '').trim().slice(0, 140); if (t.length < 4) return { ok:false };
+  const old = LRN.lessons.find(l => similar(l.t, t) >= 0.6);
+  if (old){ old.n++; old.at = Date.now(); if (!auto) old.t = t; }
+  else LRN.lessons.push({ t, kind, n:1, at:Date.now(), auto });
+  // sabse kaam ki 30 rakho: jo baar-baar aayi aur haal mein aayi
+  LRN.lessons.sort((a, b) => (b.n * 2 + b.at / 864e5 / 30) - (a.n * 2 + a.at / 864e5 / 30));
+  LRN.lessons.length = Math.min(LRN.lessons.length, 30); saveLrn();
+  return { ok:true, seekha: t, pehle_bhi: !!old };
+}
+// jawab ke beech mein user baar-baar toke to: chhote jawab (apne aap seekhna)
+function noteReply(cut){
+  LRN.talk.replies++; if (cut) LRN.talk.cuts++;
+  if (LRN.talk.replies >= 12){
+    const r = LRN.talk.cuts / LRN.talk.replies;
+    if (r > 0.35) learnLesson('User aksar jawab ke beech tok deta hai: jawab aur chhote rakho, pehli line mein hi kaam ki baat', 'tareeka', true);
+    LRN.talk = { replies:0, cuts:0 };
+  }
+  saveLrn();
+}
+// 2) aadatein
+const minOfDay = (d = new Date()) => d.getHours() * 60 + d.getMinutes();
+function noteSleep(){ const m = minOfDay(); LRN.sleep.push(m < 300 ? m + 1440 : m); if (LRN.sleep.length > 21) LRN.sleep.shift(); saveLrn(); }
+function noteWake(){ const m = minOfDay(); if (m >= 240 && m <= 720){ LRN.wake.push(m); if (LRN.wake.length > 21) LRN.wake.shift(); saveLrn(); } }
+const median = a => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y); return s[s.length >> 1]; };
+const hhmm = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+function habitSleep(){ return LRN.sleep.length >= 5 ? median(LRN.sleep) : null; }
+function habitWake(){ return LRN.wake.length >= 5 ? median(LRN.wake) : null; }
+const USE_NAME = { show_steps:'padhaai (board)', quiz:'quiz', play_music:'gaana', get_weather:'mausam', set_alarm:'alarm', look_with_camera:'camera se sawal', ai_camera:'AI camera', take_photo:'photo', night_sound:'lori/baarish', give_star:'star', check_homework:'homework check', show_picture:'chitra' };
+function noteUse(tool){
+  if (!USE_NAME[tool]) return;
+  const part = dayPart(), k = tool + '|' + part; LRN.use[k] = (LRN.use[k] || 0) + 1;
+  const keys = Object.keys(LRN.use); if (keys.length > 80){ keys.sort((a, b) => LRN.use[a] - LRN.use[b]).slice(0, 20).forEach(x => delete LRN.use[x]); }
+  saveLrn();
+}
+function habitText(){
+  const out = [], sl = habitSleep(), wk = habitWake();
+  if (sl != null) out.push(`aam taur pe ${hindiTime(hhmm(sl))} ke aas-paas sota hai`);
+  if (wk != null) out.push(`${hindiTime(hhmm(wk))} ke aas-paas uthta hai`);
+  const byPart = {};
+  Object.entries(LRN.use).forEach(([k, n]) => { const [t, p] = k.split('|'); if (n >= 3) (byPart[p] = byPart[p] || []).push([USE_NAME[t], n]); });
+  Object.entries(byPart).forEach(([p, arr]) => out.push(`${p} mein zyada ${arr.sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]).join(' aur ')}`));
+  return out.join('; ');
+}
+// 3) kamzor topic: 1, 3, 7, 14 din baad dohrao
+const GAPS = [1, 3, 7, 14];
+function markWeak(topic){
+  const t = String(topic || '').trim().slice(0, 70); if (!t) return { ok:false };
+  const w = LRN.weak.find(x => similar(x.t, t) >= 0.7);
+  if (w){ w.step = 0; w.due = Date.now() + 864e5; w.miss = (w.miss || 0) + 1; }
+  else LRN.weak.push({ t, step:0, due: Date.now() + 864e5, miss:1, at:Date.now() });
+  if (LRN.weak.length > 25) LRN.weak.splice(0, LRN.weak.length - 25);
+  saveLrn(); return { ok:true, dohrana: 'kal' };
+}
+function reviseDone(topic, sahi){
+  const w = LRN.weak.find(x => similar(x.t, topic) >= 0.6); if (!w) return { ok:false, note:'ye topic list mein nahi' };
+  if (sahi){ w.step++; if (w.step >= GAPS.length){ LRN.weak.splice(LRN.weak.indexOf(w), 1); saveLrn(); return { ok:true, note:'Pakka ho gaya! List se hata diya, khoob shabaashi do.' }; }
+    w.due = Date.now() + GAPS[w.step] * 864e5; }
+  else { w.step = 0; w.due = Date.now() + 864e5; w.miss = (w.miss || 0) + 1; }
+  saveLrn(); return { ok:true, agli_baar: GAPS[w.step] + ' din baad' };
+}
+const dueWeak = () => LRN.weak.filter(w => w.due <= Date.now()).slice(0, 3);
+// 4) jagane ke naye shabd: jo baat suni par pehchani nahi, aur user ne turant tap karke jagaya -> 2 baar ho to seekh lo
+const WAKE_MISS = { t:'', at:0 };
+function noteWakeMiss(t){ const n = normT(t); if (n && n.split(' ').length <= 4 && /[a-z\u0900-\u097F]/.test(n)){ WAKE_MISS.t = n; WAKE_MISS.at = Date.now(); } }
+function noteTapWake(){
+  if (!WAKE_MISS.t || Date.now() - WAKE_MISS.at > 8000) return;
+  const k = WAKE_MISS.t; WAKE_MISS.t = '';
+  if (LRN.wakeAlt.includes(k) || ALARM_WORD.test(k)) return;
+  LRN.wakeCand[k] = (LRN.wakeCand[k] || 0) + 1;
+  if (LRN.wakeCand[k] >= 2){ LRN.wakeAlt.push(k); delete LRN.wakeCand[k]; if (LRN.wakeAlt.length > 10) LRN.wakeAlt.shift(); showSub('Seekh liya: ab "' + k + '" sunke bhi jaag jaunga 😊', 4000); }
+  const ck = Object.keys(LRN.wakeCand); if (ck.length > 20) delete LRN.wakeCand[ck[0]];
+  saveLrn();
+}
+const isWake = t => WAKE_RE.test(t) || (LRN.wakeAlt.length && LRN.wakeAlt.some(p => normT(t).includes(p)));
+// prompt ke liye
+function learnPrompt(){
+  const L = LRN.lessons.map(l => '- ' + l.t + (l.n > 1 ? ` (${l.n} baar)` : '')).join('\n');
+  const H = habitText(), D = dueWeak();
+  return `SEEKHI HUI BAATEIN (user ke saath rehkar seekha, inka dhyan rakho; par suraksha ke niyam sabse upar):
+${L || '- abhi kuch nahi'}
+${H ? 'User ki aadatein: ' + H + '. Inse madad karo (jaise good night pe kal ka alarm poochhna), par har baar mat batao.' : ''}
+${D.length ? 'Aaj dohrane wale kamzor topic: ' + D.map(w => w.t).join(', ') + '. Padhaai ke time ya user ke free hone pe ek chhota sawaal poochho; jawab ke baad revise_done.' : ''}
+SEEKHNA: user tumhe sudhaare ("galat hai, sahi ye hai"), apni pasand/napasand bataye, ya kahe "aise mat bolo / aise bolo" -> learn_lesson (ek chhoti saaf line).
+Bachcha kisi topic pe atke ya galti kare -> mark_weak (topic ka naam). Ye sab chupchaap karo, "maine seekh liya" sirf ek chhoti line mein.`;
+}
 
 /* =========================================================
    CAMERA  (photo on request + optional "Camera dost" face / mood watch)
@@ -1445,6 +1572,8 @@ function identifyFace(sig){
   const now = performance.now(), who = whoIs(sig), label = p => p.name + (p.rishta ? ' (' + p.rishta + ')' : '');
   CAM.seen = who ? who.name : '';
   const waitingAll = [...new Set(MSGS.filter(m => !m.done).map(m => m.to))];
+  if (who && who.owner && who.d < 0.05 && Date.now() - (MEM.sigAt || 0) > 3600e3){   // pakka owner: chehre ka naksha thoda sa behtar karo
+    MEM.ownerSig = MEM.ownerSig.map((v, i) => +(v * 0.92 + sig[i] * 0.08).toFixed(4)); MEM.sigAt = Date.now(); saveMem(); }
   if (who){
     const mine = pendingFor(who.name);
     if (mine.length){
@@ -1491,6 +1620,7 @@ Rakhe hue sandesh: ${MSGS.filter(m => !m.done).map(m => m.to).join(', ') || 'koi
 Tum in logon ko jaante ho: ${MEM.people.length ? MEM.people.map(p => p.name + (p.rishta ? ' (' + p.rishta + ')' : '') + (p.baat ? ': ' + p.baat : '')).join('; ') : 'abhi kisi ko nahi'}.
 Camera se kisi naye vyakti ka pata chale to unse baat karo aur remember_person se unka naam, rishta aur ek-do baatein save karo. Kisi ko pehchaanne ka sirf andaza hota hai, isliye pehle poochh ke pakka karo.
 User koi kaam ki baat bataye (class, school, pasand, birthday, ghar wale) to remember_fact se save karo.
+${learnPrompt()}
 BOLNE KA TAREEKA: naam bahut kam lo (5-6 jawab mein ek baar), naam do baar ek saath kabhi mat bolo ("Sunil ji, Sunil ji" galat hai).
 Ek baat ek hi baar bolo. Tool chalne ke baad jo pehle bol chuke ho use dobara mat bolo. Good night / good morning sirf ek baar.
 
@@ -1644,6 +1774,12 @@ const TOOLS = [{ functionDeclarations: [
   { name:'take_photo', description:'Photo/selfie lo ("photo kheecho", "selfie lo"). smile=true ho to user ke muskuraate hi apne aap click.',
     parameters:{ type:'OBJECT', properties:{ seconds:{ type:'INTEGER', description:'countdown, default 3' }, smile:{ type:'BOOLEAN' } } } },
   { name:'open_gallery', description:'JINI ki khinchi photos dikhao.', parameters:{ type:'OBJECT', properties:{} } },
+  { name:'learn_lesson', description:'User se kuch seekho aur hamesha yaad rakho: unka sudhaar ("galat bataya, sahi ye hai"), pasand/napasand, ya baat karne ka tareeka ("chhota bolo", "mujhe Sunny bulao").',
+    parameters:{ type:'OBJECT', properties:{ lesson:{ type:'STRING', description:'Ek chhoti saaf line, jaise "User ko lambe jawab pasand nahi"' }, type:{ type:'STRING', enum:['sudhaar','pasand','napasand','tareeka'] } }, required:['lesson'] } },
+  { name:'mark_weak', description:'Bachcha is topic mein atka/galti ki: ise baad mein (1, 3, 7, 14 din) dohraya jaayega.',
+    parameters:{ type:'OBJECT', properties:{ topic:{ type:'STRING', description:'Topic ka chhota naam, jaise "Bhinn ka jod"' } }, required:['topic'] } },
+  { name:'revise_done', description:'Dohrane wale topic ka sawaal poochha: sahi ya galat.',
+    parameters:{ type:'OBJECT', properties:{ topic:{ type:'STRING' }, sahi:{ type:'BOOLEAN' } }, required:['topic','sahi'] } },
   { name:'face_watch', description:'Camera dost on/off: JINI user ka chehra dekh ke aankhein milata hai aur mood pehchaanta hai.',
     parameters:{ type:'OBJECT', properties:{ on:{ type:'BOOLEAN' } }, required:['on'] } }
 ]}];
@@ -1946,13 +2082,14 @@ function onServer(m){
   if (m.sessionResumptionUpdate && m.sessionResumptionUpdate.resumable && m.sessionResumptionUpdate.newHandle) G.resumeHandle = m.sessionResumptionUpdate.newHandle;
   if (m.goAway){ setTimeout(() => { if (G.want && G.ws){ const w = G.ws; G.ws = null; try { w.close(); } catch(_){} connect(); } }, 500); }
   const sc = m.serverContent; if (!sc) return;
+  if (sc.interrupted && isPlaying() && G.outText) noteReply(true); else if (sc.turnComplete && G.outText && !S.asleep) noteReply(false);
   if (sc.interrupted){ stopPlayback(); G.outText = ''; }
   if (sc.inputTranscription && sc.inputTranscription.text){
     if (sc.inputTranscription.text.trim()){ G.awaiting = Date.now(); G.userTalked = true; G.lastTalk = Date.now(); S.lastAct = performance.now(); }
     if (G.teach && /ruko|ruk jao|bas karo|stop|band karo|रुको|बस/i.test(G.inText + sc.inputTranscription.text)) G.teach.active = false;
     G.inText += sc.inputTranscription.text; showSub('🗣 ' + G.inText.slice(-120), 3000);
   }
-  if (S.asleep && sc.inputTranscription && WAKE_RE.test(G.inText + ' ' + (sc.inputTranscription.text || ''))) wake();
+  if (S.asleep && sc.inputTranscription && isWake(G.inText + ' ' + (sc.inputTranscription.text || ''))) wake();
   else if (S.asleep && (sc.inputTranscription || sc.turnComplete) && ALARM_WORD.test(G.inText)){
     clearTimeout(G.alT);
     const said = G.inText;
@@ -1989,6 +2126,7 @@ async function handleTools(calls){
     let res = { ok:true };
     try {
       const a = c.args || {};
+      noteUse(c.name);
       if (c.name === 'set_mode' && ['face','tutor','night'].includes(a.mode)){ setMode(a.mode); if (a.mode === 'night') res = { ok:true, note:'Good night bol chuke ho. Ab bilkul chup raho, kuch mat bolo.' }; }
       else if (c.name === 'set_mood' && MOOD_LIST.includes(a.mood)) setMood(a.mood, 4000);
       else if (c.name === 'show_lesson'){ setMode('tutor'); res = { ok:true, note:'Sample lesson band hai. Topic ko show_steps se board pe likho.' }; }
@@ -2032,6 +2170,9 @@ async function handleTools(calls){
         if (!MEM.facts.includes(f)){ MEM.facts.push(f); if (MEM.facts.length > 40) MEM.facts.shift(); saveMem(); }
       }
       else if (c.name === 'face_watch') res = await faceWatch(!!a.on);
+      else if (c.name === 'learn_lesson') res = learnLesson(a.lesson, a.type);
+      else if (c.name === 'mark_weak') res = markWeak(a.topic);
+      else if (c.name === 'revise_done') res = reviseDone(a.topic, a.sahi !== false);
       else if (c.name === 'ai_camera') res = a.on ? await acOpen({ live: a.live !== false, back: !!a.back, by:'voice' }) : await acClose();
       else if (c.name === 'show_lens_card') res = showLensCard(a);
       else if (c.name === 'take_photo'){
@@ -2207,8 +2348,11 @@ S.lastAct = performance.now();
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { S.lastAct = performance.now(); }, true));
 setInterval(() => {                                   // der raat + 5 minute chup = apne aap so jaao
   if (!cfg.autoSleep || S.mode !== 'face' || S.asleep || MUS.playing || isPlaying() || S.talking) return;
-  const h = new Date().getHours();
-  if ((h >= 22 || h < 5) && performance.now() - S.lastAct > 5*60000 && Date.now() - (G.lastTalk || 0) > 5*60000){
+  // sone ka samay user ki aadat se seekha (kam se kam raat 9 baje), warna raat 10 baje
+  let nowM = minOfDay(); if (nowM < 300) nowM += 1440;
+  const sl = habitSleep(), from = sl != null ? Math.max(21*60, sl - 20) : 22*60;
+  if (nowM >= from && nowM < 29*60 && performance.now() - S.lastAct > 5*60000 && Date.now() - (G.lastTalk || 0) > 5*60000){
+    S.autoSleeping = true;
     showSub('Raat ho gayi, main so raha hoon. Jagana ho to "Hello JINI" bolo.', 5000);
     setTimeout(() => setMode('night'), 2500);
   }
@@ -2417,6 +2561,7 @@ const WAKE = { rec:null, on:false, failed:false };
 function sleepStart(){
   if (S.asleep) return;
   S.asleep = true;
+  if (!S.autoSleeping) noteSleep(); S.autoSleeping = false;
   document.getElementById('wakeHint').hidden = false;
   if (MUS.playing) stopMusic();
   // let JINI finish saying good night, then switch to the light wake-word listener
@@ -2445,7 +2590,7 @@ function startWake(){
         const res = e.results[i];
         // poora vakya aa gaya: alarm ki baat hai to soye-soye laga do (jagane wala shabd na ho tab)
         const all = []; for (let j = 0; j < res.length; j++) all.push(res[j].transcript);
-        if (!all.some(x => WAKE_RE.test(x)) && all.some(x => ALARM_WORD.test(x))){
+        if (!all.some(x => isWake(x)) && all.some(x => ALARM_WORD.test(x))){
           if (res.isFinal){ clearTimeout(WAKE.alT); for (const x of all) if (handleSleepAlarm(x)) return; }
           else {                                         // iPad aksar "final" nahi bolta: 1.2 sec chup rahe to wahi vakya maan lo
             clearTimeout(WAKE.alT);
@@ -2453,7 +2598,8 @@ function startWake(){
           }
         }
         for (let j = 0; j < res.length; j++)
-          if (WAKE_RE.test(res[j].transcript)) return wake();
+          if (isWake(res[j].transcript)) return wake();
+        if (res.isFinal !== false || res.length) noteWakeMiss(all[0]);   // na pehchana: shayad naya jagane wala shabd
       }
     };
     r.onerror = ev => {
@@ -2588,6 +2734,7 @@ function buzz(){                                   // 2 second: phone vibrate + 
 }
 function wake(){
   if (!S.asleep) return;
+  noteWake();
   sleepEnd(); buzz();
   setMode('face'); setMood('hasna', 2500); S.bounce = 1;
   const brief = dayPart() === 'subah' ? ` Phir 2-3 chhoti line mein subah ki khabar do: ${briefing()}.` : '';
@@ -2815,6 +2962,7 @@ function quizPick(i, byTouch){
   QZ.locked = true; QZ.total++;
   const ok = i === QZ.q.answer; if (ok) QZ.score++;
   logStudy('quiz', QZ.q.question, { score: ok ? 1 : 0, total: 1 });
+  if (!ok) markWeak(QZ.q.topic || QZ.q.question);
   const btns = [...document.querySelectorAll('#qOpts button')];
   btns.forEach((b, k) => b.classList.add(k === QZ.q.answer ? 'right' : k === i ? 'wrong' : 'dim'));
   document.getElementById('qScore').textContent = '⭐ ' + QZ.score + '/' + QZ.total;
@@ -2859,7 +3007,7 @@ document.getElementById('pinOk').onclick = async () => {
 document.getElementById('pinIn').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('pinOk').click(); });
 document.getElementById('pinCancel').onclick = () => { document.getElementById('pinGate').hidden = true; PIN.cb = null; };
 function backupData(){
-  return { app:'JINI', v:1, at:new Date().toISOString(), mem:MEM, alarms:ALM, dawai:DLOG,
+  return { app:'JINI', v:1, at:new Date().toISOString(), mem:MEM, alarms:ALM, dawai:DLOG, learn:LRN,
            settings:{ voice:cfg.voice, model:cfg.model, accent:cfg.accent, city:cfg.city, autoSleep:cfg.autoSleep, half:cfg.half, kidSafe:cfg.kidSafe } };
 }
 document.getElementById('gBackup').onclick = () => {
@@ -2878,6 +3026,7 @@ document.getElementById('gRestore').onchange = async e => {
     saveMem();
     if (Array.isArray(d.alarms)){ ALM.length = 0; d.alarms.forEach(a => { if (a && a.next && a.label) ALM.push(a); }); saveAlm(); }
     if (Array.isArray(d.dawai)){ DLOG.length = 0; d.dawai.forEach(x => DLOG.push(x)); saveDlog(); }
+    if (d.learn && typeof d.learn === 'object'){ ['lessons','sleep','wake','weak','wakeAlt'].forEach(k => { if (Array.isArray(d.learn[k])) LRN[k] = d.learn[k]; }); if (d.learn.use) LRN.use = d.learn.use; saveLrn(); }
     document.getElementById('gsetMsg').textContent = '✓ Backup wapas aa gaya.'; openSettingsRaw('✓ Backup wapas aa gaya.');
   } catch(err){ document.getElementById('gsetMsg').textContent = 'Restore nahi hua: ' + (err.message || err); }
   e.target.value = '';
@@ -2886,7 +3035,7 @@ let wipeArm = 0;
 document.getElementById('gWipe').onclick = () => {
   const b = document.getElementById('gWipe');
   if (Date.now() - wipeArm > 4000){ wipeArm = Date.now(); b.textContent = 'Pakka? Dobara dabao'; setTimeout(() => { b.textContent = '🗑 Yaadein mitao'; }, 4000); return; }
-  MEM.name = ''; MEM.facts = []; MEM.people = []; delete MEM.ownerSig; saveMem(); DLOG.length = 0; saveDlog();
+  MEM.name = ''; MEM.facts = []; MEM.people = []; delete MEM.ownerSig; saveMem(); DLOG.length = 0; saveDlog(); forgetLearning();
   b.textContent = '🗑 Yaadein mitao'; wipeArm = 0; openSettingsRaw('Saari yaadein mita di gayi (alarm bache hain).');
 };
 /* app ki tarah install + offline (sirf apne https link pe) */
@@ -3442,6 +3591,32 @@ document.getElementById('gvClose').onclick = () => { document.getElementById('ga
 acEl.addEventListener('pointerdown', e => e.stopPropagation());
 document.getElementById('bCam').onclick = () => acOpen({ live:true }).catch(e => showSub(e.message, 4000));
 
+
+/* Seekha hua dikhana (Settings ke andar, PIN ke peeche) */
+function forgetLearning(){ LRN.lessons = []; LRN.sleep = []; LRN.wake = []; LRN.use = {}; LRN.weak = []; LRN.wakeAlt = []; LRN.wakeCand = {}; LRN.talk = { replies:0, cuts:0 }; saveLrn(); }
+function renderLearn(){
+  const row = (box, items, label, sub, del) => {
+    box.textContent = '';
+    if (!items.length){ const p = document.createElement('p'); p.className = 'lpEmpty'; p.textContent = 'Abhi kuch nahi'; box.appendChild(p); return; }
+    items.forEach((it, i) => { const r = document.createElement('div'); r.className = 'lpRow';
+      const sp = document.createElement('span'); sp.textContent = label(it); const sm = document.createElement('small'); sm.textContent = sub(it);
+      const b = document.createElement('button'); b.textContent = '✕'; b.setAttribute('aria-label', 'Hatao'); b.onclick = () => { del(i); saveLrn(); renderLearn(); };
+      r.append(sp, sm, b); box.appendChild(r); });
+  };
+  row(document.getElementById('lpLessons'), LRN.lessons, l => l.t, l => [l.auto ? 'khud seekha' : '', l.n > 1 ? l.n + ' baar' : ''].filter(Boolean).join(' · '), i => LRN.lessons.splice(i, 1));
+  row(document.getElementById('lpWeak'), LRN.weak, w => w.t, w => w.due <= Date.now() ? 'aaj dohrana' : 'agla: ' + new Date(w.due).toLocaleDateString('en-IN', { day:'numeric', month:'short' }), i => LRN.weak.splice(i, 1));
+  row(document.getElementById('lpWake'), LRN.wakeAlt, w => '"' + w + '"', () => '', i => LRN.wakeAlt.splice(i, 1));
+  const h = habitText(), need = Math.max(0, 5 - Math.min(LRN.sleep.length, LRN.wake.length));
+  document.getElementById('lpHabits').textContent = (h ? 'User ' + h + '.' : 'Abhi seekh raha hoon.') + (need ? ` (Sone-uthne ka samay ${need} aur din mein pakka hoga.)` : '');
+}
+document.getElementById('gLearn').onclick = () => { renderLearn(); document.getElementById('learnPanel').hidden = false; };
+document.getElementById('lpClose').onclick = () => { document.getElementById('learnPanel').hidden = true; };
+let lpArm = 0;
+document.getElementById('lpForget').onclick = () => {
+  const b = document.getElementById('lpForget');
+  if (Date.now() - lpArm > 4000){ lpArm = Date.now(); b.textContent = 'Pakka? Dobara dabao'; setTimeout(() => { b.textContent = 'Sab seekha hua bhula do'; }, 4000); return; }
+  forgetLearning(); renderLearn(); b.textContent = 'Sab seekha hua bhula do'; lpArm = 0;
+};
 /* settings panel */
 const gset = document.getElementById('gset');
 function openSettings(msg){ withPin(() => openSettingsRaw(msg)); }
@@ -3534,7 +3709,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
+window.__JINI = {LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
 requestAnimationFrame(frame);
 })();
 </script>
