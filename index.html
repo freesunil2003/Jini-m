@@ -321,6 +321,26 @@
   #lcConf{font-style:normal;font-size:12px;padding:3px 10px;border-radius:999px;background:#24272c}
   #lcPts{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.4}
   #lcWarn{margin:0;padding:8px 10px;border-radius:12px;background:rgba(255,122,89,.15);color:#FFB09A;font-size:14px}
+  #ytCard{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:12;width:min(44vw,320px);background:#141518;border:1px solid var(--c-dim);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  #ytCard[hidden],#faceLearn[hidden]{display:none}
+  #ytCard.big{width:min(96vw,1000px);right:auto;left:50%;bottom:auto;top:50%;transform:translate(-50%,-50%);z-index:24}
+  @media (max-width:600px){ #ytCard:not(.big){width:62vw} }
+  #ytBox{position:relative;aspect-ratio:16/9;background:#000}
+  #ytBox iframe,#ytFrame{position:absolute;inset:0;width:100%;height:100%;border:0}
+  #ytCard:not(.big) #ytBox{aspect-ratio:16/9}
+  #ytHint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:inherit;font-weight:800;font-size:17px;padding:14px 22px;border-radius:999px;border:0;background:var(--c);color:#1a1300;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  #ytHint[hidden]{display:none}
+  .ytBar{display:flex;align-items:center;gap:8px;padding:8px 10px}
+  .ytBar .yi{color:#FF4E45;font-size:18px}
+  .ytBar b{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ytBar button{font:inherit;width:44px;height:44px;border-radius:50%;border:0;background:#24272c;color:var(--ink);font-size:17px;flex:none}
+  body.mode-night #ytCard{opacity:.3}
+  #faceLearn{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(40px + env(safe-area-inset-bottom));pointer-events:none}
+  .flBox{background:#141518;border:2px solid var(--c);border-radius:22px;padding:16px 22px;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:90vw}
+  #flRing{--p:0%;width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--c) var(--p),#24272c 0);display:flex;align-items:center;justify-content:center;transition:background .3s}
+  #flRing span{width:68px;height:68px;border-radius:50%;background:#141518;display:flex;align-items:center;justify-content:center;font-size:34px}
+  #flMsg{font-size:19px;font-weight:700;color:var(--c);text-align:center}
+  .flBox small{opacity:.6;font-size:12px}
   #partyBanner{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9;font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:clamp(20px,4.6vmin,40px);
     color:#1a1300;background:linear-gradient(90deg,#FFC24A,#FF8FA3,#FFC24A);background-size:200% 100%;padding:10px 26px;border-radius:999px;box-shadow:0 8px 30px rgba(255,194,74,.35);animation:shine 3s linear infinite;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
   #partyBanner[hidden],#daysPanel[hidden]{display:none}
@@ -448,7 +468,7 @@
   <p id="wakeHint" hidden>Jagane ke liye bolo: “Good morning”, “Hello JINI” ya “JINI wake up” · ya screen chhuo<br>Alarm: “JINI, subah 6 baje ka alarm lagao”</p>
 </section>
 <div id="picCard" hidden><div class="pc"><div class="ph"><b id="picT"></b><button id="picX" aria-label="Band karo">✕</button></div><div id="picI" role="img" aria-label="Chitra"></div></div></div>
-<div id="musicCard" hidden><span class="mi">🎵</span><div class="mt"><b id="mName"></b><a id="mYt" target="_blank" rel="noopener" hidden></a><small>Gaana chalte waqt JINI nahi sunta. ⏹ dabao.</small></div><button id="mNext" aria-label="Agla station">⏭</button><button id="mStop" aria-label="Band karo">⏹</button></div>
+<div id="musicCard" hidden><span class="mi">🎵</span><div class="mt"><b id="mName"></b><a id="mYt" target="_blank" rel="noopener" hidden></a><small>"Band karo" ya "agla" bolo, ya ⏹ dabao.</small></div><button id="mNext" aria-label="Agla station">⏭</button><button id="mStop" aria-label="Band karo">⏹</button></div>
 <div id="aicam" hidden>
   <video id="acv" playsinline muted></video>
   <div class="acScan"></div>
@@ -474,6 +494,11 @@
   </div>
 </div>
 <div id="partyBanner" hidden></div>
+<div id="ytCard" hidden>
+  <div id="ytBox"><div id="ytFrame"></div><button id="ytHint">▶ Tap karke chalao</button></div>
+  <div class="ytBar"><span class="yi">▶</span><b id="ytTitle"></b><button id="ytSize" aria-label="Bada/chhota">⤢</button><button id="ytNext" aria-label="Agla">⏭</button><button id="ytStop" aria-label="Band karo">⏹</button></div>
+</div>
+<div id="faceLearn" hidden><div class="flBox"><div id="flRing"><span>🙂</span></div><p id="flMsg">Seedha mere taraf dekho</p><small>Chehre ka naksha sirf isi iPad pe rehta hai</small></div></div>
 <div id="daysPanel" hidden><div class="card">
   <div class="ah"><h3>🎉 Khaas din</h3><button id="kdClose" aria-label="Band karo">✕</button></div>
   <p class="note">JINI in dino pe sajaawat karta hai, badhai deta hai, aur ek din pehle yaad dilata hai. Bolkar bhi jod sakte ho: "Papa ka birthday 12 June ko hai".</p>
@@ -598,6 +623,7 @@
     <label>JINI ki yaadein (ek line = ek baat)<textarea id="gFacts" rows="3" placeholder="class 8 mein padhta hai"></textarea></label>
     <div id="gPeopleBox"><span>Jaan-pehchaan wale log</span><div id="gPeople"></div></div>
     <label class="row"><input type="checkbox" id="gWatch"> Camera dost: chehra aur mood pehchaano (camera on rahega, photo kahin nahi jaati)</label>
+    <label class="row"><input type="checkbox" id="gYtOff"> Bachchon ke liye YouTube band (kid-safe on ho tab)</label>
     <label>JINI ka andaaz<select id="gStyle"><option value="">Normal</option><option value="masti">Masti-khor 😄</option><option value="shaant">Shaant 😌</option><option value="gyaani">Gyaani 🤓</option></select></label>
     <label>Baatuni JINI (koi saamne chup baitha ho to khud se baat shuru kare)<select id="gChatty"><option value="zyada">Zyada (2 min)</option><option value="normal">Normal (4 min)</option><option value="kam">Kam (10 min)</option><option value="band">Band</option></select></label>
     <label class="row"><input type="checkbox" id="gAuto"> Raat 10 baje ke baad 5 minute koi baat na ho to JINI apne aap so jaaye</label>
@@ -631,7 +657,7 @@
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v33 · 18 Dec 2026';
+const JINI_VERSION = 'v34 · 18 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -1270,7 +1296,8 @@ const cfg = {
   tokenSecret: LS.get('jini_tok_sec', ''),
   noiseGate: LS.get('jini_ng', '1') === '1',
   chatty: LS.get('jini_chatty', 'normal'),
-  style: LS.get('jini_style', '')
+  style: LS.get('jini_style', ''),
+  ytOff: LS.get('jini_ytoff', '0') === '1'
 };
 /* Gemini Live models, sabse naya pehle. "auto" mein jo na chale uske baad agla apne aap try hota hai. */
 const LIVE_MODELS = ['gemini-3.8-live', 'gemini-3.1-flash-live-preview',
@@ -1584,10 +1611,22 @@ function guestFrame(){
   c.getContext('2d').drawImage(camv, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', 0.8).split(',')[1];
 }
-function onGuest(sig){
+async function onGuest(sig){
   CAM.lastGuest = performance.now(); CAM.guestSig = sig;
   if (!G.ready || S.asleep || MUS.playing) return;
-  const known = MEM.people.filter(p => p.sig).map(p => ({ p, d: sigDist(sig, p.sig) })).sort((a, b) => a.d - b.d);
+  let known = MEM.people.filter(p => p.sig).map(p => ({ p, d: sigDist(sig, p.sig) })).sort((a, b) => a.d - b.d);
+  if (hasEmb()){                                       // asli model: owner ke alawa wala chehra dhoondho
+    try {
+      const fs = await faceDescs();
+      if (fs.length >= 2){
+        const g = MEM.ownerEmb && MEM.ownerEmb.length ? fs.reduce((a, b) => minDist(MEM.ownerEmb, b.d) > minDist(MEM.ownerEmb, a.d) ? b : a) : fs[fs.length - 1];
+        CAM.guestEmb = g.d; CAM.guestEmbAt = performance.now();
+        const m = matchEmb(g.d);
+        if (m && !m.owner && m.p) known = [{ p: m.p, d: m.sure ? 0.01 : 0.05 }];
+        else if (MEM.people.some(p => p.emb && p.emb.length)) known = [];
+      }
+    } catch(_){}
+  }
   const best = known[0], second = known[1];
   const owner = MEM.name || 'user';
   setMood('excited', 2000); S.bounce = 1;
@@ -1609,9 +1648,10 @@ function whoIs(sig){
   const b = c[0], s2 = c[1];
   return b && b.d < 0.08 && (!s2 || b.d < 0.8 * s2.d) ? b : null;
 }
-function identifyFace(sig){
+async function identifyFace(sig){
   if (!G.ready || S.asleep || MUS.playing) return;
-  const now = performance.now(), who = whoIs(sig), label = p => p.name + (p.rishta ? ' (' + p.rishta + ')' : '');
+  const who = await whoIsSmart(sig);
+  const now = performance.now(), label = p => p.name + (p.rishta ? ' (' + p.rishta + ')' : '');
   if (who && !who.owner){
     const bd = eventsOn(new Date()).find(e => (e.kind === 'birthday' || e.kind === 'anniversary') && (e.who.toLowerCase() === who.name.toLowerCase() || (who.rishta && e.rishta && e.rishta.toLowerCase() === who.rishta.toLowerCase())));
     const fk = 'jini_wished_' + dayKey() + '_' + who.name.toLowerCase();
@@ -1756,6 +1796,7 @@ User ka naam: ${MEM.name || 'abhi pata nahi. Pehli baat mein pyaar se naam pooch
 Tumhe ye baatein yaad hain: ${MEM.facts.length ? MEM.facts.join('; ') : 'abhi kuch nahi'}.
 Rakhe hue sandesh: ${MSGS.filter(m => !m.done).map(m => m.to).join(', ') || 'koi nahi'} (unke poochhne ya saamne aane pe get_messages).
 Tum in logon ko jaante ho: ${MEM.people.length ? MEM.people.map(p => p.name + (p.rishta ? ' (' + p.rishta + ')' : '') + (p.baat ? ': ' + p.baat : '')).join('; ') : 'abhi kisi ko nahi'}.
+${faceStatus()}
 Camera se kisi naye vyakti ka pata chale to unse baat karo aur remember_person se unka naam, rishta aur ek-do baatein save karo. Kisi ko pehchaanne ka sirf andaza hota hai, isliye pehle poochh ke pakka karo.
 User koi kaam ki baat bataye (class, school, pasand, birthday, ghar wale) to remember_fact se save karo.
 ${learnPrompt()}
@@ -1815,6 +1856,7 @@ COMMANDS
   Text ho to padh ke matlab batao; padhai ka sawal ho to show_steps ki peshkash.
   "photo kheecho" / "selfie lo" -> take_photo; "smile pe photo lo" -> take_photo smile true; "photos dikhao" -> open_gallery.
   "camera band karo" -> ai_camera on false. AI camera khula ho to look_with_camera mat bulao, live tasveer hi kaafi hai.
+- GAANE: khaas gaane/bhajan/video ka naam ho -> play_youtube (app ke andar chalta hai). Sirf mood/genre/gaayak -> play_music (radio). "band karo"/"agla" app khud turant kar deta hai.
 - RAAT: Good night ke baad bhi user soye JINI ko bol sakta hai "JINI, subah 6 baje ka alarm lagao" (alarm lag jaata hai, JINI nahi jaagta). Poochhe to ye bata do.
   "baarish ki awaaz" (garaj ke saath maange to garaj), "lori sunao", "night light jalao/neela karo" -> night_sound. Lori ke baad chup raho.
 - MAZA: "kahani sunao" -> 1-2 minute ki chhoti, achhi seekh wali kahani, awaaz mein utaar-chadhaav, beech mein set_mood se chehra badlo
@@ -1866,6 +1908,10 @@ const TOOLS = [{ functionDeclarations: [
     parameters:{ type:'OBJECT', properties:{ city:{ type:'STRING', description:'Sirf tab jab user kisi aur shahar ka mausam poochhe' } } } },
   { name:'play_music', description:'Internet radio pe gaane chalao. query = gaayak, mood ya genre (jaise "arijit", "bhajan", "lofi", "bollywood"). Kisi khaas gaane ka naam ho to song mein do, uske liye YouTube ka button bhi dikhega.',
     parameters:{ type:'OBJECT', properties:{ query:{ type:'STRING' }, song:{ type:'STRING' } } } },
+  { name:'play_youtube', description:'YouTube ka gaana/video JINI app ke andar hi chalao (YouTube app nahi khulta). Khaas gaana, bhajan, kahani, cartoon gaana ke liye. Search na chale to googleSearch se youtube link dhoondh ke video_id (11 akshar) do.',
+    parameters:{ type:'OBJECT', properties:{ query:{ type:'STRING', description:'jaise "Kesariya Arijit Singh"' }, video_id:{ type:'STRING' }, title:{ type:'STRING' } } } },
+  { name:'learn_face', description:'Kisi ka chehra achhe se yaad karo (8-10 second, alag angle). "Mera chehra yaad karo" ya "ye Papa hain, inka chehra yaad karo". Woh akele camera ke saamne hon.',
+    parameters:{ type:'OBJECT', properties:{ kaun:{ type:'STRING', description:'naam; user khud ho to unka naam' }, rishta:{ type:'STRING' } }, required:['kaun'] } },
   { name:'stop_music', description:'Gaana band karo.', parameters:{ type:'OBJECT', properties:{} } },
   { name:'show_picture', description:'Example samjhane ke liye screen pe ek saaf chitra (SVG) dikhao. Tutor mode mein board pe aata hai.',
     parameters:{ type:'OBJECT', properties:{
@@ -2021,7 +2067,11 @@ function onMicChunk(e){
   G.micLevel = open && !MUS.playing ? rms : 0;        // gaana chal raha ho to sunne wali lehrein nahi (spectrum dikhta hai)
   if (!G.ready || !G.ws || G.ws.readyState !== 1) return;
   if (cfg.half && isPlaying(0.35)) return;            // half-duplex: don't hear own voice
-  if (MUS.playing || G.muted) return;                 // gaana chal raha hai / mute: mic Gemini ko nahi jaata
+  if (G.muted) return;
+  if (MUS.playing){                                   // gaana chal raha: sirf saaf/tez awaaz (aapki) Gemini tak, gaane ki halki awaaz nahi
+    if (rms > Math.max(0.012, G.nf * 2.5)) G.musVoice = now + 700;
+    if (now > (G.musVoice || 0)) return;
+  }
   let pcm = e.data.b;
   if (cfg.noiseGate && !open){                        // sirf shor: awaaz 85% dheemi
     const a = new Int16Array(e.data.b.slice(0)); for (let i = 0; i < a.length; i++) a[i] = a[i] * 0.15; pcm = a.buffer;
@@ -2238,6 +2288,11 @@ function onServer(m){
     if (sc.inputTranscription.text.trim()){ G.awaiting = Date.now(); G.userTalked = true; G.lastTalk = Date.now(); S.lastAct = performance.now(); }
     if (G.teach && /ruko|ruk jao|bas karo|stop|band karo|रुको|बस/i.test(G.inText + sc.inputTranscription.text)) G.teach.active = false;
     if (!G.inText.trim() && sc.inputTranscription.text.trim() && !S.asleep) emoContextOnSpeak();
+    if (MUS.playing){                                   // gaane ke commands turant, Gemini ka intezaar nahi
+      const said = (G.inText + ' ' + sc.inputTranscription.text).toLowerCase();
+      if (/(band|बंद|stop|स्टॉप|ruko|रुको|ruk ja|bas|बस|chup|चुप|pause|mat baja|मत बजा)/.test(said)){ stopMusic(); setMood('khush', 1500); showSub('⏹ Gaana band', 2000); }
+      else if (/(agla|अगला|next|नेक्स्ट|dusra|doosra|दूसरा|badlo|बदलो)/.test(said) && Date.now() - (MUS.nextAt || 0) > 4000){ MUS.nextAt = Date.now(); if (MUS.el === 'yt'){ YT.idx++; ytLoad(); } else { MUS.idx++; playStation().catch(() => {}); } showSub('⏭ Agla', 2000); }
+    }
     G.inText += sc.inputTranscription.text; showSub('🗣 ' + G.inText.slice(-120), 3000);
   }
   if (S.asleep && sc.inputTranscription && isWake(G.inText + ' ' + (sc.inputTranscription.text || ''))) wake();
@@ -2315,8 +2370,12 @@ async function handleTools(calls){
         const fsig = (CAM.guestSig && nowP - (CAM.lastGuest || -1e9) < 60000) ? CAM.guestSig
                    : (CAM.curSig && nowP - (CAM.curSigAt || -1e9) < 5000 && !(MEM.ownerSig && sigDist(CAM.curSig, MEM.ownerSig) < 0.05)) ? CAM.curSig : null;   // owner ka chehra kisi aur ke naam na ho
         if (fsig) p.sig = p.sig ? p.sig.map((v, i) => +((v + fsig[i]) / 2).toFixed(4)) : fsig.map(v => +v.toFixed(4));
+        // asli model se bhi naksha (mehmaan ka, ya akele baithe vyakti ka jo owner nahi)
+        const em = (CAM.guestEmb && nowP - (CAM.guestEmbAt || -1e9) < 60000) ? CAM.guestEmb
+                 : (CAM.lastEmb && nowP - (CAM.lastEmbAt || -1e9) < 8000 && minDist(MEM.ownerEmb, CAM.lastEmb) > 0.5) ? CAM.lastEmb : null;
+        if (em) p.emb = addEmb(p.emb, em, 10);
         saveMem(); setMood('hasna', 1800);
-        res = { ok:true, chehra_yaad: !!p.sig };
+        res = { ok:true, chehra_yaad: !!(p.sig || p.emb), note: p.emb && p.emb.length ? '' : 'Pakki pehchaan ke liye learn_face (woh akele saamne aayein) karwa sakte ho.' };
       }
       else if (c.name === 'remember_fact' && a.fact){
         const f = String(a.fact).trim().slice(0, 160);
@@ -2355,8 +2414,13 @@ async function handleTools(calls){
       else if (c.name === 'list_alarms') res = { ok:true, ...alarmsForGemini() };
       else if (c.name === 'delete_alarm'){ const x = delAlarm(a.which); res = x ? { ok:true, hataya:x.label } : { ok:false, error:'aisa alarm nahi mila', ...alarmsForGemini() }; }
       else if (c.name === 'get_weather'){ const w = await fetchWeather(!!a.city, a.city); res = { ok:true, ...w, chaand: moonInfo() }; delete res.chaand.phase; if (S.mode === 'night') renderNight(); }
-      else if (c.name === 'play_music') res = { ...(await playMusic(a.query, a.song)), note:'Gaana chal raha hai. Bas ek chhoti line bolo. Gaana chalte waqt tum user ko nahi sun paoge.' };
+      else if (c.name === 'play_music') res = { ...(await playMusic(a.query, a.song)), note:'Gaana chal raha hai. Bas ek chhoti line bolo. Gaane ke beech user bole to dhyan se suno.' };
       else if (c.name === 'stop_music'){ stopMusic(); }
+      else if (c.name === 'play_youtube'){
+        if (cfg.kidSafe && cfg.ytOff) res = { ok:false, error:'YouTube band hai (Settings)' };
+        else { try { res = await playYouTube(a); } catch(e){ res = { ok:false, error: e.message, salah: a.video_id ? 'radio (play_music) chala do' : 'googleSearch se "youtube.com/watch?v=" wala link dhoondh ke video_id ke saath dobara play_youtube bulao, ya play_music se radio chalao' }; } }
+      }
+      else if (c.name === 'learn_face'){ try { res = await learnFace(a); } catch(e){ res = { ok:false, error: e.message }; } }
       else if (c.name === 'show_picture'){ showPicture(a.title, a.svg); }
       else if (c.name === 'show_photo') res = await showPhoto(String(a.query || ''), a.caption ? String(a.caption).slice(0, 60) : '');
       else res = { ok:false, error:'unknown tool or bad argument' };
@@ -2579,12 +2643,13 @@ async function playStation(){
   throw new Error('station chal nahi paaya (Start JINI dobara dabao)');
 }
 function stopEls(){ [music, musicC].forEach(el => { try { el.pause(); el.removeAttribute('src'); el.load(); } catch(_){} }); }
-function stopMusic(){ stopEls(); MUS.playing = false; MUS.el = null; SPEC.bars.fill(0); document.getElementById('musicCard').hidden = true; }
+function stopMusic(){ stopEls(); if (MUS.el === 'yt' || !document.getElementById('ytCard').hidden) ytStop(); MUS.playing = false; MUS.el = null; document.getElementById('musicCard').hidden = true; }
 function showMusic(st){
   const card = document.getElementById('musicCard'); card.hidden = false;
   document.getElementById('mName').textContent = st.name.trim().slice(0, 60);
   const yt = document.getElementById('mYt');
-  yt.hidden = !MUS.song; if (MUS.song){ yt.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(MUS.song); yt.textContent = '▶ YouTube: ' + MUS.song.slice(0, 40); }
+  yt.hidden = !MUS.song; if (MUS.song){ yt.href = '#'; yt.removeAttribute('target'); yt.textContent = '▶ YouTube pe yahin chalao: ' + MUS.song.slice(0, 36);
+    yt.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); playYouTube({ query: MUS.song }).catch(err => showSub(err.message, 4000)); }; }
 }
 document.getElementById('mStop').onclick = e => { e.stopPropagation(); stopMusic(); };
 document.getElementById('mNext').onclick = e => { e.stopPropagation(); MUS.idx++; playStation().catch(err => showSub(err.message, 3000)); };
@@ -2592,7 +2657,8 @@ document.getElementById('mNext').onclick = e => { e.stopPropagation(); MUS.idx++
 setInterval(() => {                                       // JINI bole to gaana dheema (Web Audio wale pe iPad mein bhi chalta hai)
   if (!MUS.playing) return;
   const v = isPlaying() || S.talking ? 0.18 : 0.9;
-  if (MUS.el === musicC && SPEC.gain){ const ac = SPEC.gain.context; SPEC.gain.gain.setTargetAtTime(v / 0.9, ac.currentTime, 0.08); }
+  if (MUS.el === 'yt'){ try { YT.player.setVolume(v < 0.5 ? 20 : 100); } catch(_){} }
+  else if (MUS.el === musicC && SPEC.gain){ const ac = SPEC.gain.context; SPEC.gain.gain.setTargetAtTime(v / 0.9, ac.currentTime, 0.08); }
   else music.volume = v;
 }, 150);
 // har frame: bars nikaalo
@@ -2629,17 +2695,26 @@ function specStep(dt){
 function drawSpectrum(){
   const B = SPEC.bars, nb = B.length; let any = 0; for (let i = 0; i < nb; i++) any = Math.max(any, B[i]);
   if (any < 0.01) return;
-  const card = document.getElementById('musicCard'), cardTop = card.hidden ? H - 20 : card.getBoundingClientRect().top;
+  const card = document.getElementById('musicCard'), yc = document.getElementById('ytCard');
+  const cardTop = card.hidden ? H - 20 : card.getBoundingClientRect().top;
   const w = Math.min(W * 0.46, 340), h = Math.min(H * 0.09, 64), x0 = (W - w) / 2, y0 = cardTop - 14;
-  const slot = w / (nb * 2), bw = slot * 0.62, acc = cfg.accent;
-  ctx.save(); ctx.globalAlpha = S.mode === 'night' ? 0.35 : 0.9; ctx.fillStyle = acc;
+  const slot = w / (nb * 2), bw = slot * 0.62;
+  if (!SPEC.peak) SPEC.peak = new Float32Array(nb);
+  ctx.save(); ctx.globalAlpha = S.mode === 'night' ? 0.35 : 0.95;
+  const hue0 = (S.t * 25) % 360;                                       // rang dheere-dheere ghoomte hain
   for (let i = 0; i < nb; i++){
     const v = Math.max(0.04, B[i]), bh = v * h;
+    SPEC.peak[i] = Math.max(v, SPEC.peak[i] - 0.012);
+    const hue = (hue0 + i * (300 / nb)) % 360;                         // beech mein laal-naarangi se kinaaron pe neela-baingani
+    const g = ctx.createLinearGradient(0, y0, 0, y0 - h);
+    g.addColorStop(0, `hsl(${hue},95%,${42 + v * 10}%)`); g.addColorStop(1, `hsl(${(hue + 40) % 360},100%,${62 + v * 12}%)`);
     [W / 2 - (i + 0.5) * slot, W / 2 + (i + 0.5) * slot].forEach(cx => {        // beech se dono taraf: bass beech mein
       const x = cx - bw / 2, y = y0 - bh, r = Math.min(bw / 2, bh / 2);
-      ctx.beginPath();
+      ctx.fillStyle = g; ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(x, y, bw, bh, r); else ctx.rect(x, y, bw, bh);
       ctx.fill();
+      ctx.fillStyle = `hsl(${(hue + 40) % 360},100%,80%)`;           // upar girti topi
+      ctx.fillRect(x, y0 - SPEC.peak[i] * h - 4, bw, 2.5);
     });
   }
   ctx.restore();
@@ -3274,7 +3349,7 @@ let wipeArm = 0;
 document.getElementById('gWipe').onclick = () => {
   const b = document.getElementById('gWipe');
   if (Date.now() - wipeArm > 4000){ wipeArm = Date.now(); b.textContent = 'Pakka? Dobara dabao'; setTimeout(() => { b.textContent = '🗑 Yaadein mitao'; }, 4000); return; }
-  MEM.name = ''; MEM.facts = []; MEM.people = []; delete MEM.ownerSig; saveMem(); DLOG.length = 0; saveDlog(); forgetLearning(); DAYS.length = 0; DAYS_HIDE.length = 0; saveDays();
+  MEM.name = ''; MEM.facts = []; MEM.people = []; delete MEM.ownerSig; delete MEM.ownerEmb; saveMem(); DLOG.length = 0; saveDlog(); forgetLearning(); DAYS.length = 0; DAYS_HIDE.length = 0; saveDays();
   b.textContent = '🗑 Yaadein mitao'; wipeArm = 0; openSettingsRaw('Saari yaadein mita di gayi (alarm bache hain).');
 };
 /* app ki tarah install + offline (sirf apne https link pe) */
@@ -4105,6 +4180,183 @@ document.getElementById('kdAdd').onclick = () => {
 };
 setInterval(nightDay, 60000); nightDay();
 
+/* =========================================================
+   CHEHRA PEHCHAAN v2: asli "face embedding" model (face-api, 128 number ka chehre ka naksha)
+   Pehle sirf landmark ki doori se andaza tha; ye bahut zyada sahi hai. Sab kuch iPad pe hi, kuch upload nahi.
+   ========================================================= */
+const FR = { api:null, loading:null, failed:false, busy:false };
+const FR_CDN = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15';
+async function loadFR(){
+  if (FR.api) return FR.api; if (FR.failed) throw new Error('face model nahi chala');
+  if (!FR.loading) FR.loading = (async () => {
+    showSub('Chehra pehchaanne wala dimaag load ho raha hai (ek hi baar, ~7 MB)…', 5000);
+    const fa = await import(FR_CDN + '/dist/face-api.esm.js');
+    try { await fa.tf.setBackend('webgl'); } catch(_){}
+    await fa.tf.ready();
+    const M = FR_CDN + '/model';
+    await Promise.all([fa.nets.tinyFaceDetector.loadFromUri(M), fa.nets.faceLandmark68TinyNet.loadFromUri(M), fa.nets.faceRecognitionNet.loadFromUri(M)]);
+    FR.api = fa; return fa;
+  })().catch(e => { FR.failed = true; FR.loading = null; throw e; });
+  return FR.loading;
+}
+const hasEmb = () => !!((MEM.ownerEmb && MEM.ownerEmb.length) || MEM.people.some(p => p.emb && p.emb.length));
+const eDist = (a, b) => { let s = 0; for (let i = 0; i < 128; i++){ const d = a[i] - b[i]; s += d * d; } return Math.sqrt(s); };
+const minDist = (embs, d) => embs && embs.length ? Math.min(...embs.map(e => eDist(e, d))) : 9;
+// kamre mein dikh rahe chehron ke naksha (badi se chhoti)
+async function faceDescs(){
+  const fa = await loadFR();
+  if (camv.readyState < 2) return [];
+  if (FR.busy) return []; FR.busy = true;
+  try {
+    const r = await fa.detectAllFaces(camv, new fa.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 })).withFaceLandmarks(true).withFaceDescriptors();
+    const vw = camv.videoWidth || 1, vh = camv.videoHeight || 1;
+    return r.map(x => ({ d: Array.from(x.descriptor), cx: (x.detection.box.x + x.detection.box.width / 2) / vw, cy: (x.detection.box.y + x.detection.box.height / 2) / vh,
+      size: x.detection.box.width / vw, score: x.detection.score })).sort((a, b) => b.size - a.size);
+  } finally { FR.busy = false; }
+}
+function matchEmb(d){
+  const c = [];
+  if (MEM.name && MEM.ownerEmb && MEM.ownerEmb.length) c.push({ name: MEM.name, owner: true, d: minDist(MEM.ownerEmb, d) });
+  MEM.people.filter(p => p.emb && p.emb.length).forEach(p => c.push({ name: p.name, rishta: p.rishta, p, d: minDist(p.emb, d) }));
+  c.sort((a, b) => a.d - b.d);
+  const b = c[0], s2 = c[1];
+  if (!b || b.d > 0.56) return null;
+  if (s2 && s2.d - b.d < 0.06) return null;                    // do log ek jaise lag rahe: pakka nahi
+  return { ...b, sure: b.d < 0.47 };
+}
+function addEmb(list, d, max = 8){                             // naye angle wala naksha hi jodo (vividhta)
+  list = list || [];
+  if (list.some(e => eDist(e, d) < 0.18)) return list;
+  list.push(d.map(v => +v.toFixed(4))); if (list.length > max) list.shift();
+  return list;
+}
+async function whoIsSmart(sig){
+  if (hasEmb()){
+    try {
+      const f = (await faceDescs())[0];
+      if (f){
+        const m = matchEmb(f.d);
+        CAM.lastEmb = f.d; CAM.lastEmbAt = performance.now();
+        if (m && m.d < 0.4 && Date.now() - (MEM.embAt || 0) > 3600e3){   // bahut pakka: chehre ka naksha aur behtar (roshni/angle)
+          if (m.owner) MEM.ownerEmb = addEmb(MEM.ownerEmb, f.d); else if (m.p) m.p.emb = addEmb(m.p.emb, f.d);
+          MEM.embAt = Date.now(); saveMem();
+        }
+        return m;
+      }
+    } catch(_){}
+  }
+  return whoIs(sig);                                           // purana tareeka (model na chale to)
+}
+// "JINI mera chehra yaad karo" / "ye Papa hain, inka chehra yaad karo": 8-10 second, alag-alag angle
+async function learnFace(a){
+  const name = String(a.kaun || '').trim() || MEM.name;
+  if (!name) throw new Error('naam chahiye');
+  if (!CAM.watching){ try { await faceWatch(true); } catch(_){} }
+  if (!CAM.stream || camv.readyState < 2){ try { await camOpen('user'); await sleep(600); } catch(_){ throw new Error('camera nahi chala'); } }
+  await loadFR();
+  const isOwner = MEM.name && name.toLowerCase() === MEM.name.toLowerCase() || /^(main|mera|mujhe|me|self)$/i.test(name);
+  const ov = document.getElementById('faceLearn'), msg = document.getElementById('flMsg'), ring = document.getElementById('flRing');
+  ov.hidden = false; const steps = ['Seedha mere taraf dekho 🙂', 'Ab thoda sa baayen ghumo ⬅️', 'Ab thoda sa daayen ➡️', 'Thoda upar dekho ⬆️', 'Ek pyaari si smile! 😄'];
+  const got = []; let i = 0; const t0 = Date.now();
+  try {
+    while (got.length < 10 && Date.now() - t0 < 25000){
+      msg.textContent = steps[Math.min(steps.length - 1, Math.floor(got.length / 2))];
+      ring.style.setProperty('--p', Math.round(got.length * 10) + '%');
+      const fs = await faceDescs();
+      if (fs.length === 1 && fs[0].size > 0.15 && fs[0].score > 0.6){
+        if (!got.length || got.every(g => eDist(g, fs[0].d) > 0.08)) got.push(fs[0].d);
+      } else if (fs.length > 1) msg.textContent = 'Ek hi vyakti saamne rahe 🙏';
+      else if (!fs.length) msg.textContent = 'Chehra nahi dikh raha, thoda paas aao';
+      await sleep(350); i++;
+    }
+  } finally { ov.hidden = true; }
+  if (got.length < 4) throw new Error('chehra theek se nahi dikha, roshni mein dobara try karo');
+  if (isOwner){ MEM.ownerEmb = []; got.forEach(d => MEM.ownerEmb = addEmb(MEM.ownerEmb, d, 10)); }
+  else {
+    // ye chehra owner ka to nahi?
+    if (MEM.ownerEmb && MEM.ownerEmb.length && got.filter(d => minDist(MEM.ownerEmb, d) < 0.45).length > got.length / 2) throw new Error(`ye chehra ${MEM.name} jaisa lag raha hai; jinka yaad karna hai woh akele saamne aayein`);
+    let p = MEM.people.find(x => x.name.toLowerCase() === name.toLowerCase());
+    if (!p){ p = { name: name.slice(0, 40) }; MEM.people.push(p); }
+    if (a.rishta) p.rishta = String(a.rishta).slice(0, 40);
+    p.emb = []; got.forEach(d => p.emb = addEmb(p.emb, d, 10));
+  }
+  saveMem(); confetti(); setMood('hasna', 2000);
+  return { ok:true, kaun: isOwner ? MEM.name : name, naksha: got.length, note:'Chehra achhe se yaad ho gaya. Ab pehchaan pehle se kahin behtar hogi.' };
+}
+function faceStatus(){
+  const own = MEM.ownerEmb && MEM.ownerEmb.length ? '✓' : '✗ (mauka dekh ke poochho: "Kya main aapka chehra achhe se yaad kar loon? 10 second seedha dekhna hoga" — haan kahein to learn_face)';
+  const ppl = MEM.people.map(p => p.name + (p.emb && p.emb.length ? ' ✓' : ' ✗')).join(', ');
+  return `Chehre yaad (asli model): ${MEM.name || 'user'} ${own}${ppl ? '; ' + ppl : ''}.`;
+}
+
+/* =========================================================
+   YOUTUBE: app ke andar hi gaana/video (YouTube app kholne ki zaroorat nahi)
+   Search: Cloudflare token worker (YouTube Data API) ya seedhi API key se
+   ========================================================= */
+const YT = { player:null, apiP:null, list:[], idx:0, big:false, q:'' };
+function ytApi(){
+  if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+  if (!YT.apiP) YT.apiP = new Promise((res, rej) => {
+    window.onYouTubeIframeAPIReady = () => res(window.YT);
+    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { YT.apiP = null; rej(new Error('YouTube load nahi hua')); };
+    document.head.appendChild(s); setTimeout(() => rej(new Error('YouTube load nahi hua (time)')), 15000);
+  });
+  return YT.apiP;
+}
+async function ytSearch(q){
+  const safe = cfg.kidSafe;
+  if (cfg.tokenUrl){
+    const r = await fetch(cfg.tokenUrl, { method:'POST', headers:{ 'content-type':'application/json', 'x-jini-secret': cfg.tokenSecret || '' }, body: JSON.stringify({ yt: q, safe }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && Array.isArray(j.videos)) return j.videos;
+    throw new Error(j.error || 'YouTube search nahi hua (worker update karna hoga)');
+  }
+  if (cfg.key){
+    const u = 'https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=6&regionCode=IN&safeSearch=' + (safe ? 'strict' : 'moderate') + '&q=' + encodeURIComponent(q) + '&key=' + encodeURIComponent(cfg.key);
+    const r = await fetch(u), j = await r.json().catch(() => ({}));
+    if (r.ok && j.items) return j.items.map(x => ({ id: x.id.videoId, title: x.snippet.title, channel: x.snippet.channelTitle }));
+    throw new Error((j.error && j.error.message) || 'YouTube search nahi hua');
+  }
+  throw new Error('YouTube search ke liye key/token server chahiye');
+}
+const decodeHtml = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+async function playYouTube(a){
+  const q = String(a.query || a.song || '').trim();
+  let list = [];
+  if (a.video_id && /^[\w-]{11}$/.test(a.video_id)) list = [{ id: a.video_id, title: a.title || q || 'YouTube', channel:'' }];
+  else { if (!q) throw new Error('kya chalana hai?'); list = await ytSearch(q); }
+  if (!list.length) throw new Error('YouTube pe kuch nahi mila');
+  stopMusic(); YT.list = list; YT.idx = 0; YT.q = q;
+  await ytApi();
+  ytLoad();
+  return { ok:true, chal_raha: decodeHtml(list[0].title), channel: list[0].channel, note:'YouTube app ke andar chal raha hai. Ek chhoti line bolo.' };
+}
+function ytLoad(){
+  const v = YT.list[YT.idx % YT.list.length], card = document.getElementById('ytCard');
+  card.hidden = false; card.classList.toggle('big', YT.big);
+  document.getElementById('ytTitle').textContent = decodeHtml(v.title || '').slice(0, 80);
+  document.getElementById('ytHint').hidden = true;
+  MUS.playing = true; MUS.el = 'yt'; SPEC.real = false; S.base = 'khush'; setMood('hasna', 2000);
+  if (YT.player && YT.player.loadVideoById){ YT.player.loadVideoById(v.id); }
+  else {
+    YT.player = new window.YT.Player('ytFrame', { videoId: v.id, host:'https://www.youtube-nocookie.com',
+      playerVars:{ autoplay:1, playsinline:1, rel:0, modestbranding:1, fs:0 },
+      events:{
+        onReady: e => { try { e.target.playVideo(); } catch(_){} },
+        onStateChange: e => { if (e.data === 0){ YT.idx++; if (YT.idx < YT.list.length) ytLoad(); else stopMusic(); } if (e.data === 1) document.getElementById('ytHint').hidden = true; },
+        onError: () => { YT.idx++; if (YT.idx < YT.list.length) ytLoad(); else { stopMusic(); showSub('Ye video app mein nahi chal sakta', 4000); } }
+      } });
+  }
+  clearTimeout(ytLoad._t);                                     // iPad ne bina tap ke chalne nahi diya? to "tap karo" dikhao
+  ytLoad._t = setTimeout(() => { try { if (MUS.el === 'yt' && YT.player.getPlayerState && YT.player.getPlayerState() !== 1) document.getElementById('ytHint').hidden = false; } catch(_){} }, 3500);
+}
+function ytStop(){ try { YT.player && YT.player.stopVideo && YT.player.stopVideo(); } catch(_){} document.getElementById('ytCard').hidden = true; }
+document.getElementById('ytStop').onclick = e => { e.stopPropagation(); stopMusic(); };
+document.getElementById('ytNext').onclick = e => { e.stopPropagation(); YT.idx++; if (YT.idx >= YT.list.length) YT.idx = 0; ytLoad(); };
+document.getElementById('ytSize').onclick = e => { e.stopPropagation(); YT.big = !YT.big; document.getElementById('ytCard').classList.toggle('big', YT.big); };
+document.getElementById('ytHint').onclick = e => { e.stopPropagation(); try { YT.player.playVideo(); } catch(_){} document.getElementById('ytHint').hidden = true; };
+document.getElementById('ytCard').addEventListener('pointerdown', e => e.stopPropagation());
+
 /* settings panel */
 const gset = document.getElementById('gset');
 function openSettings(msg){ withPin(() => openSettingsRaw(msg)); }
@@ -4121,6 +4373,7 @@ function openSettingsRaw(msg){
   document.getElementById('gKid').checked = cfg.kidSafe;
   document.getElementById('gChatty').value = cfg.chatty;
   document.getElementById('gStyle').value = cfg.style;
+  document.getElementById('gYtOff').checked = cfg.ytOff;
   document.getElementById('gPin').value = ''; document.getElementById('gPinOff').checked = false;
   document.getElementById('gTokUrl').value = cfg.tokenUrl; document.getElementById('gTokSec').value = cfg.tokenSecret;
   document.getElementById('gAcc').value = cfg.accent;
@@ -4149,7 +4402,8 @@ document.getElementById('gSave').onclick = () => {
   cfg.autoSleep = document.getElementById('gAuto').checked; LS.set('jini_autosleep', cfg.autoSleep ? '1' : '0');
   cfg.kidSafe = document.getElementById('gKid').checked; LS.set('jini_kid', cfg.kidSafe ? '1' : '0');
   cfg.chatty = document.getElementById('gChatty').value; LS.set('jini_chatty', cfg.chatty);
-  cfg.style = document.getElementById('gStyle').value; LS.set('jini_style', cfg.style); CHAT.quietUntil = 0; CHAT.ignored = 0;
+  cfg.style = document.getElementById('gStyle').value; LS.set('jini_style', cfg.style);
+  cfg.ytOff = document.getElementById('gYtOff').checked; LS.set('jini_ytoff', cfg.ytOff ? '1' : '0'); CHAT.quietUntil = 0; CHAT.ignored = 0;
   cfg.tokenUrl = document.getElementById('gTokUrl').value.trim(); LS.set('jini_tok_url', cfg.tokenUrl);
   cfg.tokenSecret = document.getElementById('gTokSec').value; LS.set('jini_tok_sec', cfg.tokenSecret);
   const np = document.getElementById('gPin').value.trim();
@@ -4201,7 +4455,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
+window.__JINI = {whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
 requestAnimationFrame(frame);
 })();
 </script>
