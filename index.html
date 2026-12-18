@@ -576,7 +576,7 @@
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v28 · 17 Dec 2026';
+const JINI_VERSION = 'v29 · 18 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -1953,6 +1953,11 @@ function onServer(m){
     G.inText += sc.inputTranscription.text; showSub('🗣 ' + G.inText.slice(-120), 3000);
   }
   if (S.asleep && sc.inputTranscription && WAKE_RE.test(G.inText + ' ' + (sc.inputTranscription.text || ''))) wake();
+  else if (S.asleep && (sc.inputTranscription || sc.turnComplete) && ALARM_WORD.test(G.inText)){
+    clearTimeout(G.alT);
+    const said = G.inText;
+    G.alT = setTimeout(() => { if (S.asleep && handleSleepAlarm(said)) G.inText = ''; }, sc.turnComplete ? 300 : 1400);   // poora vakya aane do
+  }
   if (sc.modelTurn || sc.turnComplete || sc.interrupted) G.awaiting = 0;
   if (sc.modelTurn && sc.modelTurn.parts && !S.asleep){
     for (const p of sc.modelTurn.parts){
@@ -2439,9 +2444,13 @@ function startWake(){
       for (let i = e.resultIndex; i < e.results.length; i++){
         const res = e.results[i];
         // poora vakya aa gaya: alarm ki baat hai to soye-soye laga do (jagane wala shabd na ho tab)
-        if (res.isFinal !== false){
-          const all = []; for (let j = 0; j < res.length; j++) all.push(res[j].transcript);
-          if (!all.some(x => WAKE_RE.test(x))){ for (const x of all) if (handleSleepAlarm(x)) return; }
+        const all = []; for (let j = 0; j < res.length; j++) all.push(res[j].transcript);
+        if (!all.some(x => WAKE_RE.test(x)) && all.some(x => ALARM_WORD.test(x))){
+          if (res.isFinal){ clearTimeout(WAKE.alT); for (const x of all) if (handleSleepAlarm(x)) return; }
+          else {                                         // iPad aksar "final" nahi bolta: 1.2 sec chup rahe to wahi vakya maan lo
+            clearTimeout(WAKE.alT);
+            WAKE.alT = setTimeout(() => { for (const x of all) if (handleSleepAlarm(x)) return; }, 1200);
+          }
         }
         for (let j = 0; j < res.length; j++)
           if (WAKE_RE.test(res[j].transcript)) return wake();
@@ -2520,7 +2529,7 @@ function softChime(up = true){
 function sleepSay(text, ok = true){                // dheemi awaaz mein ek line, phir wapas sunna shuru
   stopWake(); softChime(ok); setMood(ok ? 'khush' : 'confused', 2600); S.bounce = 0.6;
   showSub(text, 6000);
-  const back = () => { clearTimeout(sleepSay._t); if (S.asleep && !WAKE.on){ setMood('so'); startWake(); } };
+  const back = () => { clearTimeout(sleepSay._t); if (S.asleep){ setMood('so'); if (!WAKE.on && SR_OK()) startWake(); } };
   sleepSay._t = setTimeout(back, 7000);
   setTimeout(() => {
     try {
@@ -3525,7 +3534,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
+window.__JINI = {onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
 requestAnimationFrame(frame);
 })();
 </script>
