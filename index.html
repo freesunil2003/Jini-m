@@ -637,6 +637,7 @@
     <label class="row"><input type="checkbox" id="gPinOff"> PIN hata do</label>
     <label>Token server (API key phone pe na rakhni ho to; khaali = key se chalega)<input id="gTokUrl" autocomplete="off" placeholder="https://jini-token.aapka-naam.workers.dev"></label>
     <label>Token server ka secret<input id="gTokSec" type="password" autocomplete="off"></label>
+    <button type="button" id="gYtTest" class="wideBtn">▶ YouTube test karo</button><p id="gYtMsg" class="note"></p>
     <div class="bk"><button type="button" id="gBackup">⬇ Backup</button><label class="filebtn">⬆ Restore<input type="file" id="gRestore" accept="application/json,.json"></label><button type="button" id="gWipe">🗑 Yaadein mitao</button></div>
     <button type="button" id="gLearn" class="wideBtn">🧠 JINI ne kya seekha</button>
     <button type="button" id="gDays" class="wideBtn">🎉 Khaas din (birthday, tyohaar)</button>
@@ -657,7 +658,7 @@
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v34 · 18 Dec 2026';
+const JINI_VERSION = 'v36 · 18 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -2289,9 +2290,10 @@ function onServer(m){
     if (G.teach && /ruko|ruk jao|bas karo|stop|band karo|रुको|बस/i.test(G.inText + sc.inputTranscription.text)) G.teach.active = false;
     if (!G.inText.trim() && sc.inputTranscription.text.trim() && !S.asleep) emoContextOnSpeak();
     if (MUS.playing){                                   // gaane ke commands turant, Gemini ka intezaar nahi
-      const said = (G.inText + ' ' + sc.inputTranscription.text).toLowerCase();
-      if (/(band|बंद|stop|स्टॉप|ruko|रुको|ruk ja|bas|बस|chup|चुप|pause|mat baja|मत बजा)/.test(said)){ stopMusic(); setMood('khush', 1500); showSub('⏹ Gaana band', 2000); }
-      else if (/(agla|अगला|next|नेक्स्ट|dusra|doosra|दूसरा|badlo|बदलो)/.test(said) && Date.now() - (MUS.nextAt || 0) > 4000){ MUS.nextAt = Date.now(); if (MUS.el === 'yt'){ YT.idx++; ytLoad(); } else { MUS.idx++; playStation().catch(() => {}); } showSub('⏭ Agla', 2000); }
+      MUS.heard = ((MUS.heard || '') + ' ' + sc.inputTranscription.text).toLowerCase().slice(-120);   // sirf gaana shuru hone ke BAAD ki baat
+      const said = ' ' + MUS.heard.replace(/[.,!?।]/g, ' ') + ' ';
+      if (/\s(band|बंद|stop|स्टॉप|ruko|रुको|ruk|रुक|bas|बस|chup|चुप|pause)\s/.test(said)){ stopMusic(); setMood('khush', 1500); showSub('⏹ Gaana band', 2000); }
+      else if (/\s(agla|अगला|next|नेक्स्ट|dusra|doosra|दूसरा|badlo|बदलो)\s/.test(said) && Date.now() - (MUS.nextAt || 0) > 4000){ MUS.nextAt = Date.now(); if (MUS.el === 'yt'){ YT.idx++; ytLoad(); } else { MUS.idx++; playStation().catch(() => {}); } showSub('⏭ Agla', 2000); }
     }
     G.inText += sc.inputTranscription.text; showSub('🗣 ' + G.inText.slice(-120), 3000);
   }
@@ -2418,7 +2420,7 @@ async function handleTools(calls){
       else if (c.name === 'stop_music'){ stopMusic(); }
       else if (c.name === 'play_youtube'){
         if (cfg.kidSafe && cfg.ytOff) res = { ok:false, error:'YouTube band hai (Settings)' };
-        else { try { res = await playYouTube(a); } catch(e){ res = { ok:false, error: e.message, salah: a.video_id ? 'radio (play_music) chala do' : 'googleSearch se "youtube.com/watch?v=" wala link dhoondh ke video_id ke saath dobara play_youtube bulao, ya play_music se radio chalao' }; } }
+        else { try { res = await playYouTube(a); } catch(e){ showSub('YouTube: ' + e.message, 6000); res = { ok:false, error: e.message, salah: a.video_id ? 'radio (play_music) chala do' : 'googleSearch se "youtube.com/watch?v=" wala link dhoondh ke video_id ke saath dobara play_youtube bulao, ya play_music se radio chalao' }; } }
       }
       else if (c.name === 'learn_face'){ try { res = await learnFace(a); } catch(e){ res = { ok:false, error: e.message }; } }
       else if (c.name === 'show_picture'){ showPicture(a.title, a.svg); }
@@ -2636,7 +2638,7 @@ async function playStation(){
       }
       if (!real){ music.volume = 0.9; await playOn(music, st.url_resolved); }
       MUS.el = real ? musicC : music; SPEC.real = real; SPEC.checkT = performance.now() + 3500;
-      MUS.playing = true; showMusic(st); S.base = 'khush'; setMood('hasna', 2000);
+      MUS.playing = true; MUS.heard = ''; showMusic(st); S.base = 'khush'; setMood('hasna', 2000);
       return { ok:true, station: st.name, tags: (st.tags || '').slice(0, 60) };
     } catch(_){ MUS.idx++; }
   }
@@ -4306,13 +4308,13 @@ function ytApi(){
 async function ytSearch(q){
   const safe = cfg.kidSafe;
   if (cfg.tokenUrl){
-    const r = await fetch(cfg.tokenUrl, { method:'POST', headers:{ 'content-type':'application/json', 'x-jini-secret': cfg.tokenSecret || '' }, body: JSON.stringify({ yt: q, safe }) });
+    const r = await fetch(cfg.tokenUrl, { method:'POST', headers:{ 'content-type':'application/json', 'x-jini-secret': cfg.tokenSecret || '' }, body: JSON.stringify({ yt: q, safe, opts: { videoCategoryId: '10' } }) });
     const j = await r.json().catch(() => ({}));
     if (r.ok && Array.isArray(j.videos)) return j.videos;
     throw new Error(j.error || 'YouTube search nahi hua (worker update karna hoga)');
   }
   if (cfg.key){
-    const u = 'https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=6&regionCode=IN&safeSearch=' + (safe ? 'strict' : 'moderate') + '&q=' + encodeURIComponent(q) + '&key=' + encodeURIComponent(cfg.key);
+    const u = 'https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&videoSyndicated=true&maxResults=10&videoCategoryId=10&regionCode=IN&safeSearch=' + (safe ? 'strict' : 'moderate') + '&q=' + encodeURIComponent(q) + '&key=' + encodeURIComponent(cfg.key);
     const r = await fetch(u), j = await r.json().catch(() => ({}));
     if (r.ok && j.items) return j.items.map(x => ({ id: x.id.videoId, title: x.snippet.title, channel: x.snippet.channelTitle }));
     throw new Error((j.error && j.error.message) || 'YouTube search nahi hua');
@@ -4326,7 +4328,7 @@ async function playYouTube(a){
   if (a.video_id && /^[\w-]{11}$/.test(a.video_id)) list = [{ id: a.video_id, title: a.title || q || 'YouTube', channel:'' }];
   else { if (!q) throw new Error('kya chalana hai?'); list = await ytSearch(q); }
   if (!list.length) throw new Error('YouTube pe kuch nahi mila');
-  stopMusic(); YT.list = list; YT.idx = 0; YT.q = q;
+  stopMusic(); YT.list = list; YT.idx = 0; YT.q = q; YT.retry = 0; MUS.heard = '';
   await ytApi();
   ytLoad();
   return { ok:true, chal_raha: decodeHtml(list[0].title), channel: list[0].channel, note:'YouTube app ke andar chal raha hai. Ek chhoti line bolo.' };
@@ -4340,17 +4342,47 @@ function ytLoad(){
   if (YT.player && YT.player.loadVideoById){ YT.player.loadVideoById(v.id); }
   else {
     YT.player = new window.YT.Player('ytFrame', { videoId: v.id, host:'https://www.youtube-nocookie.com',
-      playerVars:{ autoplay:1, playsinline:1, rel:0, modestbranding:1, fs:0 },
+      playerVars:{ autoplay:1, playsinline:1, rel:0, modestbranding:1, fs:0, origin: location.origin, widget_referrer: location.href },
       events:{
         onReady: e => { try { e.target.playVideo(); } catch(_){} },
         onStateChange: e => { if (e.data === 0){ YT.idx++; if (YT.idx < YT.list.length) ytLoad(); else stopMusic(); } if (e.data === 1) document.getElementById('ytHint').hidden = true; },
-        onError: () => { YT.idx++; if (YT.idx < YT.list.length) ytLoad(); else { stopMusic(); showSub('Ye video app mein nahi chal sakta', 4000); } }
+        onError: e => { YT.lastErr = e && e.data; YT.idx++; if (YT.idx < YT.list.length) ytLoad(); else ytAllFailed(); }
       } });
   }
   clearTimeout(ytLoad._t);                                     // iPad ne bina tap ke chalne nahi diya? to "tap karo" dikhao
   ytLoad._t = setTimeout(() => { try { if (MUS.el === 'yt' && YT.player.getPlayerState && YT.player.getPlayerState() !== 1) document.getElementById('ytHint').hidden = false; } catch(_){} }, 3500);
 }
+// saare video ne bahar chalne se mana kiya (aksar badi music company ke): lyrical/audio/cover version dhoondho, phir radio
+async function ytAllFailed(){
+  const tries = ['lyrical', 'audio', 'cover'];
+  const next = tries[YT.retry || 0];
+  if (next && YT.q){
+    YT.retry = (YT.retry || 0) + 1;
+    document.getElementById('ytTitle').textContent = 'Dusra version dhoondh raha hoon…';
+    try { const l = await ytSearch(YT.q + ' ' + next); if (l.length){ YT.list = l; YT.idx = 0; ytLoad(); return; } } catch(_){}
+    return ytAllFailed();
+  }
+  const code = YT.lastErr;
+  stopMusic();
+  showSub(code === 101 || code === 150 ? 'Is gaane ke video YouTube ne bahar chalane se rok rakhe hain 😕 Radio chala deta hoon.' : 'YouTube video nahi chala (error ' + code + '). Radio chala deta hoon.', 6000);
+  if (YT.q) playMusic(YT.q, '').catch(() => {});
+}
 function ytStop(){ try { YT.player && YT.player.stopVideo && YT.player.stopVideo(); } catch(_){} document.getElementById('ytCard').hidden = true; }
+document.getElementById('gYtTest').onclick = async () => {        // Settings: YouTube sahi juda hai ya nahi, saaf wajah ke saath
+  const m = document.getElementById('gYtMsg'); m.textContent = 'Check kar raha hoon…';
+  const u = document.getElementById('gTokUrl'), sc = document.getElementById('gTokSec');
+  if (u) cfg.tokenUrl = u.value.trim(); if (sc) cfg.tokenSecret = sc.value;
+  try {
+    const v = await ytSearch('Kesariya Arijit Singh');
+    m.textContent = v.length ? '✓ YouTube chal raha hai! Mila: ' + decodeHtml(v[0].title).slice(0, 50) : 'Search chala par kuch nahi mila';
+  } catch(e){
+    const t = String(e.message || e);
+    m.textContent = '✗ ' + t + (/not been used|disabled|enable/i.test(t) ? ' → Google Cloud mein "YouTube Data API v3" Enable karo (usi project mein jismein key bani).'
+      : /api key not valid|API_KEY_INVALID|key/i.test(t) && !/YT_API_KEY nahi/.test(t) ? ' → YT_API_KEY ki value dobara paste karo (poori key, AIza… se).'
+      : /blocked|restrict/i.test(t) ? ' → Key ki "API restrictions" mein YouTube Data API v3 bhi chuno.'
+      : /worker update|secret galat|sirf POST/i.test(t) ? ' → Worker mein naya code paste karke Deploy karo.' : '');
+  }
+};
 document.getElementById('ytStop').onclick = e => { e.stopPropagation(); stopMusic(); };
 document.getElementById('ytNext').onclick = e => { e.stopPropagation(); YT.idx++; if (YT.idx >= YT.list.length) YT.idx = 0; ytLoad(); };
 document.getElementById('ytSize').onclick = e => { e.stopPropagation(); YT.big = !YT.big; document.getElementById('ytCard').classList.toggle('big', YT.big); };
