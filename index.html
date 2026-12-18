@@ -418,7 +418,7 @@
   <div id="nAlarm" class="chip" hidden></div>
   <div id="wxChips"></div>
   <div id="wx5"></div>
-  <p id="wakeHint" hidden>Jagane ke liye bolo: “Good morning”, “Hello JINI” ya “JINI wake up” · ya screen chhuo</p>
+  <p id="wakeHint" hidden>Jagane ke liye bolo: “Good morning”, “Hello JINI” ya “JINI wake up” · ya screen chhuo<br>Alarm: “JINI, subah 6 baje ka alarm lagao”</p>
 </section>
 <div id="picCard" hidden><div class="pc"><div class="ph"><b id="picT"></b><button id="picX" aria-label="Band karo">✕</button></div><div id="picI" role="img" aria-label="Chitra"></div></div></div>
 <div id="musicCard" hidden><span class="mi">🎵</span><div class="mt"><b id="mName"></b><a id="mYt" target="_blank" rel="noopener" hidden></a><small>Gaana chalte waqt JINI nahi sunta. ⏹ dabao.</small></div><button id="mNext" aria-label="Agla station">⏭</button><button id="mStop" aria-label="Band karo">⏹</button></div>
@@ -576,7 +576,7 @@
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v26 · 17 Dec 2026';
+const JINI_VERSION = 'v28 · 17 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -1542,7 +1542,8 @@ COMMANDS
   Text ho to padh ke matlab batao; padhai ka sawal ho to show_steps ki peshkash.
   "photo kheecho" / "selfie lo" -> take_photo; "smile pe photo lo" -> take_photo smile true; "photos dikhao" -> open_gallery.
   "camera band karo" -> ai_camera on false. AI camera khula ho to look_with_camera mat bulao, live tasveer hi kaafi hai.
-- RAAT: "baarish ki awaaz" (garaj ke saath maange to garaj), "lori sunao", "night light jalao/neela karo" -> night_sound. Lori ke baad chup raho.
+- RAAT: Good night ke baad bhi user soye JINI ko bol sakta hai "JINI, subah 6 baje ka alarm lagao" (alarm lag jaata hai, JINI nahi jaagta). Poochhe to ye bata do.
+  "baarish ki awaaz" (garaj ke saath maange to garaj), "lori sunao", "night light jalao/neela karo" -> night_sound. Lori ke baad chup raho.
 - MAZA: "kahani sunao" -> 1-2 minute ki chhoti, achhi seekh wali kahani, awaaz mein utaar-chadhaav, beech mein set_mood se chehra badlo
   (darr pe confused, khushi pe hasna); raat ko kahani ke baad poochho "ab so jaayein?".
   "paheli poochho" -> ek paheli, jawab ka intezaar, sahi ho to celebrate, 2 galat ke baad hint, phir jawab.
@@ -1672,47 +1673,98 @@ function liveLevel(){
   return Math.sqrt(e / G.tbuf.length);
 }
 
-async function startAudio(){
-  G.outCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
-  G.outGain = G.outCtx.createGain(); G.analyser = G.outCtx.createAnalyser(); G.analyser.fftSize = 512;
-  G.outGain.connect(G.analyser); G.analyser.connect(G.outCtx.destination);
-  G.outCtx.resume();
-  G.micStream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true, channelCount:1, voiceIsolation:true } });
-  G.micCtx = new (window.AudioContext || window.webkitAudioContext)();
-  await G.micCtx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type:'application/javascript' })));
-  const src = G.micCtx.createMediaStreamSource(G.micStream);
-  G.node = new AudioWorkletNode(G.micCtx, 'pcm16k');
-  const sink = G.micCtx.createGain(); sink.gain.value = 0;
-  // shor kam: 100 Hz se neeche gungunahat (pankha, AC) aur 7.5 kHz se upar sarsarahat kaato
-  const hp = G.micCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 100; hp.Q.value = 0.7;
-  const lp = G.micCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7500; lp.Q.value = 0.7;
-  src.connect(hp); hp.connect(lp); lp.connect(G.node); G.node.connect(sink); sink.connect(G.micCtx.destination);
-  G.nf = 0.004; G.voiceUntil = 0;
-  G.node.port.onmessage = e => {
-    const rms = e.data.rms, now = performance.now();
-    // badalta noise floor: chup ke waqt dheere-dheere shor ka level seekhta hai
-    if (rms < G.nf * 1.6) G.nf = G.nf * 0.95 + rms * 0.05; else G.nf = Math.min(0.03, G.nf * 1.004);   // lagataar shor dheere-dheere seekhta hai
-    const gate = Math.max(0.005, G.nf * 1.8);         // halka gate: dheemi awaaz bhi nikal jaaye
-    const voice = rms > gate;
-    if (voice) G.voiceUntil = now + 800;                // shabdon ke beech ka gap na kate
-    const open = now < G.voiceUntil;
-    G.micLevel = open ? rms : 0;
-    if (!G.ready || !G.ws || G.ws.readyState !== 1) return;
-    if (cfg.half && isPlaying(0.35)) return;            // half-duplex: don't hear own voice
-    if (MUS.playing || G.muted) return;                 // gaana chal raha hai / mute: mic Gemini ko nahi jaata
-    let pcm = e.data.b;
-    if (cfg.noiseGate && !open){                        // sirf shor: awaaz 85% dheemi (kaati nahi, taaki Gemini ki sunne ki samajh na bigde)
-      const a = new Int16Array(e.data.b.slice(0)); for (let i = 0; i < a.length; i++) a[i] = a[i] * 0.15; pcm = a.buffer;
-    }
-    G.ws.send(JSON.stringify({ realtimeInput:{ audio:{ data:b64(pcm), mimeType:'audio/pcm;rate=16000' } } }));
-  };
+/* Audio ke AudioContext ek hi baar (Start tap pe) bante hain aur kabhi band nahi hote.
+   iPad naye AudioContext ko bina tap ke chalne nahi deta: pehle "good morning" se jagne par naya context ruka rehta tha,
+   isliye mic Gemini tak nahi jaata tha aur jawab sunai nahi deta tha. */
+function audioCtxs(){
+  const AC_ = window.AudioContext || window.webkitAudioContext;
+  if (!G.outCtx || G.outCtx.state === 'closed'){
+    G.outCtx = new AC_({ sampleRate: 24000 });
+    G.outGain = G.outCtx.createGain(); G.analyser = G.outCtx.createAnalyser(); G.analyser.fftSize = 512;
+    G.outGain.connect(G.analyser); G.analyser.connect(G.outCtx.destination);
+  }
+  if (!G.micCtx || G.micCtx.state === 'closed'){ G.micCtx = new AC_(); G.wkReady = null; G.node = null; }
+  [G.outCtx, G.micCtx].forEach(c => { if (c.state !== 'running') c.resume().catch(() => {}); });
 }
+document.addEventListener('pointerdown', () => { if (G.outCtx || G.micCtx) audioCtxs(); }, { capture:true });   // har tap pe: ruka audio phir chalu
+async function getMic(){
+  const want = { audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true, channelCount:1, voiceIsolation:true } };
+  for (let i = 0; i < 3; i++){
+    try {
+      const st = await navigator.mediaDevices.getUserMedia(want);
+      const t = st.getAudioTracks()[0];
+      if (t && t.readyState === 'live') return st;
+      st.getTracks().forEach(x => x.stop());
+    } catch(e){ if (i === 2) throw e; }
+    await sleep(500);                                // jagane wala listener abhi mic chhod raha hai: thoda ruko
+  }
+  throw new Error('mic nahi mila');
+}
+async function startAudio(){
+  audioCtxs();
+  G.micStream = await getMic();
+  const tr = G.micStream.getAudioTracks()[0];
+  tr.onended = () => { if (G.want && !S.asleep) restartMic(); };          // iPad ne mic chheen liya: phir se lo
+  tr.onmute = () => { G.mutedAt = performance.now(); };
+  tr.onunmute = () => { G.mutedAt = 0; };
+  if (!G.wkReady) G.wkReady = G.micCtx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type:'application/javascript' })));
+  await G.wkReady;
+  G.micSrc = G.micCtx.createMediaStreamSource(G.micStream);
+  if (!G.node){
+    G.node = new AudioWorkletNode(G.micCtx, 'pcm16k');
+    const sink = G.micCtx.createGain(); sink.gain.value = 0;
+    // shor kam: 100 Hz se neeche gungunahat (pankha, AC) aur 7.5 kHz se upar sarsarahat kaato
+    G.hp = G.micCtx.createBiquadFilter(); G.hp.type = 'highpass'; G.hp.frequency.value = 100; G.hp.Q.value = 0.7;
+    const lp = G.micCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7500; lp.Q.value = 0.7;
+    G.hp.connect(lp); lp.connect(G.node); G.node.connect(sink); sink.connect(G.micCtx.destination);
+    G.node.port.onmessage = onMicChunk;
+  }
+  G.micSrc.connect(G.hp);
+  G.nf = 0.004; G.voiceUntil = 0; G.lastChunk = performance.now();
+}
+function onMicChunk(e){
+  const rms = e.data.rms, now = performance.now();
+  G.lastChunk = now;
+  if (!G.micStream) return;
+  // badalta noise floor: chup ke waqt dheere-dheere shor ka level seekhta hai
+  if (rms < G.nf * 1.6) G.nf = G.nf * 0.95 + rms * 0.05; else G.nf = Math.min(0.03, G.nf * 1.004);
+  const gate = Math.max(0.005, G.nf * 1.8);         // halka gate: dheemi awaaz bhi nikal jaaye
+  const voice = rms > gate;
+  if (voice) G.voiceUntil = now + 800;                // shabdon ke beech ka gap na kate
+  const open = now < G.voiceUntil;
+  G.micLevel = open ? rms : 0;
+  if (!G.ready || !G.ws || G.ws.readyState !== 1) return;
+  if (cfg.half && isPlaying(0.35)) return;            // half-duplex: don't hear own voice
+  if (MUS.playing || G.muted) return;                 // gaana chal raha hai / mute: mic Gemini ko nahi jaata
+  let pcm = e.data.b;
+  if (cfg.noiseGate && !open){                        // sirf shor: awaaz 85% dheemi
+    const a = new Int16Array(e.data.b.slice(0)); for (let i = 0; i < a.length; i++) a[i] = a[i] * 0.15; pcm = a.buffer;
+  }
+  G.ws.send(JSON.stringify({ realtimeInput:{ audio:{ data:b64(pcm), mimeType:'audio/pcm;rate=16000' } } }));
+}
+async function restartMic(){
+  if (G.micRestarting) return; G.micRestarting = true;
+  try {
+    try { G.micSrc && G.micSrc.disconnect(); } catch(_){}
+    try { G.micStream && G.micStream.getTracks().forEach(t => t.stop()); } catch(_){}
+    G.micStream = null; await startAudio();
+  } catch(_){ showSub('Mic ruk gaya. Screen ek baar chhoo do 🙂', 5000); }
+  G.micRestarting = false;
+}
+// chaukidaar: jaage hue JINI ka mic chal raha hai ya nahi (iPad kabhi audio rok deta hai)
+setInterval(() => {
+  if (!G.want || S.asleep || !G.micStream) return;
+  const now = performance.now(), dead = now - (G.lastChunk || now) > 2500, tr = G.micStream.getAudioTracks()[0];
+  if (G.micCtx && G.micCtx.state !== 'running'){ G.micCtx.resume().catch(() => {}); if (dead && now - (G.nagAt || 0) > 15000){ G.nagAt = now; showSub('Main sun nahi pa raha. Screen ek baar chhoo do 🙂', 5000); } return; }
+  if (G.outCtx && G.outCtx.state !== 'running') G.outCtx.resume().catch(() => {});
+  if (!tr || tr.readyState === 'ended' || (dead && G.micCtx.state === 'running') || (G.mutedAt && now - G.mutedAt > 3000)){ G.mutedAt = 0; restartMic(); }
+}, 2000);
 function stopAudio(){
+  // sirf mic band; AudioContext chalu rehte hain taaki jagne par bina tap ke awaaz aaye
+  try { G.micSrc && G.micSrc.disconnect(); } catch(_){}
   try { G.micStream && G.micStream.getTracks().forEach(t => t.stop()); } catch(_){}
-  try { G.micCtx && G.micCtx.close(); } catch(_){}
   stopPlayback();
-  try { G.outCtx && G.outCtx.close(); } catch(_){}
-  G.micStream = G.micCtx = G.node = G.outCtx = G.analyser = null; G.micLevel = 0;
+  G.micStream = null; G.micSrc = null; G.micLevel = 0;
 }
 function playPCM(data){
   if (!G.outCtx) return;
@@ -2384,9 +2436,16 @@ function startWake(){
     const r = new R(); WAKE.rec = r; WAKE.on = true;
     r.lang = 'hi-IN'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 3;
     r.onresult = e => {
-      for (let i = e.resultIndex; i < e.results.length; i++)
-        for (let j = 0; j < e.results[i].length; j++)
-          if (WAKE_RE.test(e.results[i][j].transcript)) return wake();
+      for (let i = e.resultIndex; i < e.results.length; i++){
+        const res = e.results[i];
+        // poora vakya aa gaya: alarm ki baat hai to soye-soye laga do (jagane wala shabd na ho tab)
+        if (res.isFinal !== false){
+          const all = []; for (let j = 0; j < res.length; j++) all.push(res[j].transcript);
+          if (!all.some(x => WAKE_RE.test(x))){ for (const x of all) if (handleSleepAlarm(x)) return; }
+        }
+        for (let j = 0; j < res.length; j++)
+          if (WAKE_RE.test(res[j].transcript)) return wake();
+      }
     };
     r.onerror = ev => {
       if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed' || ev.error === 'audio-capture'){
@@ -2401,6 +2460,104 @@ function startWake(){
     if (G.resume && S.asleep) liveStart();
   }
 }
+/* ---- Soye-soye alarm: "JINI subah 6 baje ka alarm lagao" (Gemini nahi jaagta, sab iPad pe hi) ---- */
+const HN = { 'एक':1,'ek':1,'दो':2,'do':2,'तीन':3,'teen':3,'चार':4,'char':4,'chaar':4,'पांच':5,'पाँच':5,'paanch':5,'panch':5,'छह':6,'छः':6,'छे':6,'chhe':6,'che':6,'chah':6,
+  'सात':7,'saat':7,'आठ':8,'aath':8,'नौ':9,'nau':9,'दस':10,'das':10,'ग्यारह':11,'gyarah':11,'बारह':12,'barah':12,'baarah':12,
+  'पंद्रह':15,'pandrah':15,'बीस':20,'bees':20,'पच्चीस':25,'तीस':30,'tees':30,'पैंतीस':35,'चालीस':40,'chalis':40,'पैंतालीस':45,'pentalis':45,'पचास':50,'pachas':50 };
+const ALARM_WORD = /अलार्म|अलार्म|alarm|उठा\s*देना|उठाना|उठा\s*दो|जगा\s*देना|जगाना|जगा\s*दो|utha\s*dena|jaga\s*dena|uthana|jagana|याद\s*दिला|yaad\s*dila|reminder|रिमाइंडर/i;
+function numFix(t){                          // "छह" -> 6, "6 बजकर 30" etc.
+  return String(t).toLowerCase().replace(/[०-९]/g, d => '०१२३४५६७८९'.indexOf(d))
+    .replace(/[\u0900-\u097Fa-z]+/g, w => HN[w] != null ? String(HN[w]) : w);
+}
+function parseSleepAlarm(raw){
+  if (!ALARM_WORD.test(raw)) return null;
+  const t = numFix(raw);
+  if (/(हटा|हटाओ|बंद\s*कर|कैंसल|cancel|hata|band\s*kar|mat\s*bajana|मत\s*बजाना)/.test(t)) return { cancel:true };
+  if (/(कितने|kitne|kab\s*ka|कब\s*का)/.test(t)) return { ask:true };
+  const type = /याद\s*दिला|yaad\s*dila|reminder|रिमाइंडर/.test(t) ? 'reminder' : 'alarm';
+  // "10 मिनट बाद", "आधे घंटे बाद", "2 घंटे बाद"
+  let m = /(\d+)\s*(मिनट|minute|min)\s*(बाद|में|mein|baad)/.exec(t);
+  if (m) return { type, in_minutes: +m[1] };
+  if (/(आधे|aadhe|adhe)\s*(घंटे|ghante)/.test(t)) return { type, in_minutes: 30 };
+  m = /(\d+)\s*(घंटे|ghante|ghanta|घंटा)\s*(बाद|में|mein|baad)/.exec(t);
+  if (m) return { type, in_minutes: +m[1] * 60 };
+  // samay
+  let h = null, mi = 0;
+  if ((m = /(\d{1,2})\s*[:.]\s*(\d{2})/.exec(t))){ h = +m[1]; mi = +m[2]; }
+  else if ((m = /(\d{1,2})\s*(बजकर|bajkar|baj\s*kar)\s*(\d{1,2})/.exec(t))){ h = +m[1]; mi = +m[3]; }
+  else if ((m = /(साढ़े|साढे|sadhe|saadhe)\s*(\d{1,2})/.exec(t))){ h = +m[2]; mi = 30; }
+  else if ((m = /(सवा|sawa|sava)\s*(\d{1,2})/.exec(t))){ h = +m[2]; mi = 15; }
+  else if ((m = /(पौने|paune|pone)\s*(\d{1,2})/.exec(t))){ h = +m[2] - 1; mi = 45; }
+  else if (/(डेढ़|डेढ|dedh|ded)/.test(t)){ h = 1; mi = 30; }
+  else if (/(ढाई|dhai)/.test(t)){ h = 2; mi = 30; }
+  else if ((m = /(\d{1,2})\s*(बजे|baje|बज|o'?clock|am|pm|a\.m|p\.m)/.exec(t))){ h = +m[1]; }
+  if (h == null || h > 23 || mi > 59) return { type, unclear:true };
+  const subah = /(सुबह|subah|subeh|morning|सवेरे|savere|\bam\b|a\.m)/.test(t), shaam = /(शाम|shaam|sham|evening|\bpm\b|p\.m)/.test(t);
+  const dopahar = /(दोपहर|dopahar|afternoon)/.test(t), raat = /(रात|raat|night)/.test(t);
+  if (h <= 12){
+    if (subah){ if (h === 12) h = 0; }
+    else if (shaam || dopahar){ if (h < 12) h += 12; }
+    else if (raat){ if (h >= 7 && h < 12) h += 12; else if (h === 12) h = 0; }
+    else {                                        // kuch nahi kaha: agle 12 ghante mein jo pehle aaye
+      const now = new Date(), cand = [h % 12, (h % 12) + 12].map(x => { const d = new Date(now); d.setHours(x, mi, 0, 0); if (d <= now) d.setDate(d.getDate() + 1); return d; });
+      h = cand[0] < cand[1] ? cand[0].getHours() : cand[1].getHours();
+    }
+  }
+  const daily = /(रोज|roz|har\s*din|हर\s*दिन|daily|every\s*day)/.test(t);
+  return { type, time: String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0'), repeat: daily ? 'daily' : 'once' };
+}
+function hindiTime(hhmm){
+  const [h, m] = hhmm.split(':').map(Number), part = h < 4 ? 'raat' : h < 12 ? 'subah' : h < 16 ? 'dopahar' : h < 19 ? 'shaam' : 'raat';
+  const h12 = h % 12 || 12;
+  return `${part} ${m === 0 ? h12 + ' baje' : m === 30 ? 'saadhe ' + h12 + ' baje' : h12 + ' baj kar ' + m + ' minute'}`;
+}
+function softChime(up = true){
+  try { const ac = G.outCtx && G.outCtx.state === 'running' ? G.outCtx : sndCtx(), t0 = ac.currentTime;
+    (up ? [523, 784] : [784, 523]).forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = t0 + i * 0.18; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.55); }); } catch(_){}
+}
+function sleepSay(text, ok = true){                // dheemi awaaz mein ek line, phir wapas sunna shuru
+  stopWake(); softChime(ok); setMood(ok ? 'khush' : 'confused', 2600); S.bounce = 0.6;
+  showSub(text, 6000);
+  const back = () => { clearTimeout(sleepSay._t); if (S.asleep && !WAKE.on){ setMood('so'); startWake(); } };
+  sleepSay._t = setTimeout(back, 7000);
+  setTimeout(() => {
+    try {
+      if (!('speechSynthesis' in window)) return back();
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      if (voice){ u.voice = voice; u.lang = voice.lang; } else u.lang = 'hi-IN';
+      u.volume = 0.55; u.rate = 0.95; u.pitch = 0.85;
+      u.onend = u.onerror = () => setTimeout(back, 400);
+      speechSynthesis.speak(u);
+    } catch(_){ back(); }
+  }, 650);
+}
+function handleSleepAlarm(raw){
+  const p = parseSleepAlarm(raw); if (!p) return false;
+  const now = Date.now();
+  if (now - (handleSleepAlarm.at || 0) < 4000) return true;        // ek hi baat do baar na pakde
+  handleSleepAlarm.at = now;
+  if (p.ask){
+    const n = ALM.filter(a => a.next > now).sort((a, b) => a.next - b.next)[0];
+    sleepSay(n ? `Agla ${n.type === 'alarm' ? 'alarm' : 'reminder'} ${hindiTime(n.time)} ka hai.` : 'Abhi koi alarm nahi laga.', true); return true;
+  }
+  if (p.cancel){
+    const n = ALM.filter(a => a.type === 'alarm' && a.next > now).sort((a, b) => a.next - b.next)[0];
+    if (n){ delAlarm(n.id); sleepSay(`Theek hai, ${hindiTime(n.time)} wala alarm hata diya.`, false); }
+    else sleepSay('Koi alarm laga hi nahi hai.', false);
+    return true;
+  }
+  if (p.unclear){ sleepSay('Samay samajh nahi aaya. Aise bolo: JINI, subah 6 baje ka alarm lagao.', false); return true; }
+  try {
+    const a = addAlarm(p);
+    const when = p.in_minutes ? `${p.in_minutes >= 60 && p.in_minutes % 60 === 0 ? p.in_minutes / 60 + ' ghante' : p.in_minutes + ' minute'} baad` : hindiTime(a.time);
+    sleepSay(`Theek hai, ${when} ka ${a.type === 'alarm' ? 'alarm' : 'reminder'} laga diya${a.repeat === 'daily' ? ', roz bajega' : ''}. Aaram se so jao.`, true);
+  } catch(e){ sleepSay('Alarm nahi lag paaya, ' + e.message, false); }
+  return true;
+}
+
 function stopWake(){ WAKE.on = false; try { WAKE.rec && WAKE.rec.abort(); } catch(_){} WAKE.rec = null; }
 function sleepEnd(){
   S.asleep = false; stopWake();
@@ -2411,14 +2568,13 @@ function buzz(){                                   // 2 second: phone vibrate + 
   try { navigator.vibrate && navigator.vibrate(2000); } catch(_){}
   S.shakeUntil = performance.now() + 2000;
   try {
-    const ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+    const ac = G.outCtx && G.outCtx.state === 'running' ? G.outCtx : sndCtx();   // naya context nahi: iPad bina tap ke chalne nahi deta
     [[660, 0], [880, 0.16], [1320, 0.32]].forEach(([f, t]) => {
       const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f;
       g.gain.setValueAtTime(0.0001, ac.currentTime + t); g.gain.exponentialRampToValueAtTime(0.25, ac.currentTime + t + 0.03);
       g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + t + 0.35);
       o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + 0.4);
     });
-    setTimeout(() => ac.close(), 1500);
   } catch(_){}
 }
 function wake(){
@@ -2428,7 +2584,10 @@ function wake(){
   const brief = dayPart() === 'subah' ? ` Phir 2-3 chhoti line mein subah ki khabar do: ${briefing()}.` : '';
   const greet = `${MEM.name || 'User'} ne tumhe jagaya hai, abhi ${new Date().toLocaleTimeString('hi-IN', { hour:'numeric', minute:'2-digit' })} baje hain. Ek line mein ${({subah:'good morning', dopahar:'namaste', shaam:'good evening', raat:'hello'})[dayPart()]} bolo (naam ek hi baar).${brief} Aakhir mein poochho kya karna hai.`;
   if (G.ready) sendText(greet);
-  else if (G.resume || ((cfg.key || cfg.tokenUrl) && window.isSecureContext && !IN_FRAME)){ G.wakeGreet = greet; G.greeted = true; liveStart(); }
+  else if (G.resume || ((cfg.key || cfg.tokenUrl || WS_OVERRIDE) && window.isSecureContext && !IN_FRAME)){
+    G.wakeGreet = greet; G.greeted = true; showSub('Jud raha hoon…', 3000);
+    setTimeout(() => { if (!S.asleep) liveStart(); }, 450);       // jagane wala listener mic chhod de, phir Gemini
+  }
   else speak(`${new Date().getHours() < 12 ? 'Good morning' : 'Hello'}${MEM.name ? ' ' + MEM.name : ''}! Main jag gaya.`, 'hasna');
   G.resume = false;
 }
@@ -3366,7 +3525,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
+window.__JINI = {parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
 requestAnimationFrame(frame);
 })();
 </script>
