@@ -568,6 +568,7 @@
     <label>JINI ki yaadein (ek line = ek baat)<textarea id="gFacts" rows="3" placeholder="class 8 mein padhta hai"></textarea></label>
     <div id="gPeopleBox"><span>Jaan-pehchaan wale log</span><div id="gPeople"></div></div>
     <label class="row"><input type="checkbox" id="gWatch"> Camera dost: chehra aur mood pehchaano (camera on rahega, photo kahin nahi jaati)</label>
+    <label>Baatuni JINI (koi saamne chup baitha ho to khud se baat shuru kare)<select id="gChatty"><option value="zyada">Zyada (2 min)</option><option value="normal">Normal (4 min)</option><option value="kam">Kam (10 min)</option><option value="band">Band</option></select></label>
     <label class="row"><input type="checkbox" id="gAuto"> Raat 10 baje ke baad 5 minute koi baat na ho to JINI apne aap so jaaye</label>
     <label class="row"><input type="checkbox" id="gNoise"> Shor kam karo (pankha, TV, peeche ki awaaz pe JINI na bole)</label>
     <label class="row"><input type="checkbox" id="gHalf"> JINI ke bolte waqt mic band (speaker ki goonj se bachne ke liye)</label>
@@ -598,7 +599,7 @@
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v31 · 18 Dec 2026';
+const JINI_VERSION = 'v32 · 18 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -1234,7 +1235,8 @@ const cfg = {
   kidSafe: LS.get('jini_kid', '1') === '1',
   tokenUrl: LS.get('jini_tok_url', ''),
   tokenSecret: LS.get('jini_tok_sec', ''),
-  noiseGate: LS.get('jini_ng', '1') === '1'
+  noiseGate: LS.get('jini_ng', '1') === '1',
+  chatty: LS.get('jini_chatty', 'normal')
 };
 /* Gemini Live models, sabse naya pehle. "auto" mein jo na chale uske baad agla apne aap try hota hai. */
 const LIVE_MODELS = ['gemini-3.8-live', 'gemini-3.1-flash-live-preview',
@@ -1464,14 +1466,18 @@ function readEmotion(cats){
   const smile = avg('mouthSmileLeft','mouthSmileRight'), frown = avg('mouthFrownLeft','mouthFrownRight');
   const browDown = avg('browDownLeft','browDownRight'), eyeWide = avg('eyeWideLeft','eyeWideRight');
   const jaw = b.jawOpen || 0, browUp = b.browInnerUp || 0;
+  const blink = avg('eyeBlinkLeft','eyeBlinkRight'), squint = avg('eyeSquintLeft','eyeSquintRight');
+  if (smile > 0.55 && jaw > 0.2) return 'hasna';
   if (smile > 0.35) return 'khush';
+  if (jaw > 0.5 && smile < 0.15 && (squint > 0.3 || blink > 0.35)) return 'thaka';          // ubaasi
+  if (blink > 0.65 && jaw < 0.2) return 'thaka';                                             // aankhein band ho rahi hain
   if (jaw > 0.35 && (eyeWide > 0.2 || browUp > 0.35)) return 'hairan';
   if (browDown > 0.4 && smile < 0.1) return 'gussa';
   if (frown > 0.12 || (browUp > 0.4 && smile < 0.08)) return 'udaas';
   return 'normal';
 }
-const EMO_FACE = { khush:'hasna', hairan:'excited', udaas:'udaas', gussa:'calm' };
-const EMO_TXT = { khush:'🙂 Khush', hairan:'😮 Hairan', udaas:'😟 Udaas', gussa:'😠 Gussa', normal:'😐 Normal' };
+const EMO_FACE = { khush:'khush', hasna:'hasna', hairan:'excited', udaas:'udaas', gussa:'calm', thaka:'thaka' };
+const EMO_TXT = { khush:'🙂 Khush', hasna:'😄 Hans raha', hairan:'😮 Hairan', udaas:'😟 Udaas', gussa:'😠 Gussa', thaka:'🥱 Thaka', normal:'😐 Normal' };
 function watchStep(){
   if (!CAM.watching){ CAM.looping = false; return; }
   const now = performance.now();
@@ -1495,6 +1501,7 @@ function watchStep(){
       const e = bs ? readEmotion(bs.categories) : 'normal';
       if (bs) smileTick(bs.categories, main.looking);
       document.getElementById('emoTag').textContent = EMO_TXT[e] + (faces.length > 1 ? ' · ' + faces.length + ' log' : '');
+      reactionTick(e);
       if (e !== CAM.emoCand){ CAM.emoCand = e; CAM.emoSince = now; }
       else if (e !== CAM.emo && now - CAM.emoSince > 1500){ CAM.emo = e; onEmotion(e); }
       // owner ka chehra seekho: jab woh akela, seedha dekh raha ho
@@ -1602,11 +1609,100 @@ function identifyFace(sig){
 }
 function onEmotion(e){
   if (EMO_FACE[e] && !isPlaying() && !S.talking) setMood(EMO_FACE[e], 2500);     // JINI mirrors your mood
-  if ((e === 'udaas' || e === 'gussa') && G.ready && performance.now() - CAM.lastNote > 5*60000){
-    CAM.lastNote = performance.now();
-    sendText(`[Camera note] User ka chehra ${e === 'udaas' ? 'udaas' : 'pareshaan'} lag raha hai. Pyaar se ek line mein poochho sab theek hai, zabardasti mat karo.`);
-  }
+  noteEmoDay(e); emotionTalk(e);
 }
+/* =========================================================
+   BAATUNI DOST: chehre ke emotion dekh ke baat karna + khud se baat shuru karna
+   (emotion sirf andaza hai: JINI poochhta hai, kabhi pakka nahi bolta; kuch bhi save/upload nahi)
+   ========================================================= */
+const CHAT = { lastStart:0, ignored:0, quietUntil:0, lastTopic:[], emoDay:{}, lastReact:0, react:null, told:'', lastOut:0 };
+const CHAT_GAP = { kam:10, normal:4, zyada:2 };                      // kitne minute chup rehne pe JINI baat shuru kare
+const TOPICS = [
+  'aaj ka din kaisa ja raha hai, kuch mazedaar hua?', 'user ki pasand ki kisi cheez pe sawaal (yaad rakhi baaton se)', 'ek aasaan mazedaar paheli',
+  'ek chhota hairat wala fact (vigyan/janwar/antariksh)', 'aaj ke mausam pe chhoti si baat', 'yaad rakhi kisi baat ka haal-chaal (jaise exam, khel, dost)',
+  'koi chhota khel: shabd ki antakshari ya "socho main kya hoon"', 'user ki kisi achhi baat ki sachchi tareef', 'agar user free ho to dohrane wale topic ka ek sawaal',
+  'user ka favourite gaana/khana/khel poochho', 'ek chhoti kahani ki shuruaat, user se aage sochne ko kaho', 'kal/aaj ke plan pe baat'
+];
+function sendContext(t){                                    // sirf jaankari: Gemini ise yaad rakhta hai par turant bolta nahi
+  if (!G.ready || !G.ws || G.ws.readyState !== 1 || isPlaying()) return false;
+  try { G.ws.send(JSON.stringify({ clientContent:{ turns:[{ role:'user', parts:[{ text: t }] }], turnComplete:false } })); return true; } catch(_){ return false; }
+}
+function emoNow(){ return CAM.faceOn && performance.now() - CAM.lastFace < 3000 ? (CAM.emo || 'normal') : ''; }
+const EMO_HI = { khush:'muskura raha hai', hasna:'hans raha hai', hairan:'hairan lag raha hai', udaas:'udaas sa lag raha hai', gussa:'pareshaan/gusse mein lag raha hai', thaka:'thaka hua ya neend mein lag raha hai', normal:'shaant hai' };
+function noteEmoDay(e){ const k = dayKey(); if (CHAT.emoDay.d !== k) CHAT.emoDay = { d:k }; CHAT.emoDay[e] = (CHAT.emoDay[e] || 0) + 1; }
+// user bolna shuru kare to uske chehre ka haal chupchaap bata do (sirf badle tab)
+function emoContextOnSpeak(){
+  const e = emoNow(); if (!e || e === CHAT.told) return;
+  if (e !== 'normal' && sendContext(`[Chehra, sirf andaza] Bolte waqt user ${EMO_HI[e]}. Jawab ka lehja usi hisaab se rakho; pakka mat bolo, zaroorat ho to poochho.`)) CHAT.told = e;
+  else if (e === 'normal') CHAT.told = e;
+}
+// JINI ke bolne ke baad 4 sec user ka reaction dekho
+function watchReaction(){ CHAT.react = { at: performance.now(), seen: {} }; }
+function reactionTick(e){
+  const r = CHAT.react; if (!r) return;
+  if (performance.now() - r.at > 4000){
+    CHAT.react = null;
+    const got = r.seen.hasna ? 'hasna' : r.seen.khush ? 'khush' : r.seen.udaas ? 'udaas' : r.seen.gussa ? 'gussa' : '';
+    if (got && performance.now() - CHAT.lastReact > 60000){
+      CHAT.lastReact = performance.now();
+      sendContext(`[Reaction, andaza] Tumhari pichhli baat sunke user ${EMO_HI[got]}. ${got === 'hasna' || got === 'khush' ? 'Aisi baatein pasand aa rahi hain; baar-baar ho to learn_lesson se yaad rakho.' : 'Shayad baat achhi nahi lagi; agli baar dhyan rakho, chaho to pyaar se poochh lo.'}`);
+    }
+    return;
+  }
+  if (e) r.seen[e] = 1;
+}
+// mood badle to (pehle se zyada emotions pe) pyaar se baat
+const EMO_NOTE = {
+  udaas: { gap:8, t:'User ka chehra udaas sa lag raha hai (andaza). Pyaar se ek line mein poochho sab theek hai? Zabardasti mat karo; baat kare to dhyan se suno, hausla do.' },
+  gussa: { gap:8, t:'User pareshaan ya gusse mein lag raha hai (andaza). Shaant, chhoti line mein poochho kya hua; mazaak mat karo.' },
+  thaka: { gap:15, t:'User thaka hua ya neend mein lag raha hai (andaza). ${night} Ek line mein pyaar se suggest karo.' },
+  hasna: { gap:20, t:'User hans raha hai! Muskura ke ek line mein poochho kya mazedaar hua.' },
+  hairan:{ gap:20, t:'User hairan lag raha hai. Ek line mein poochho kya hua, kuch naya dekha?' },
+};
+function emotionTalk(e){
+  const n = EMO_NOTE[e]; if (!n || !chatAllowed(true)) return;
+  const now = performance.now(); CHAT.lastEmo = CHAT.lastEmo || {};
+  if (now - (CHAT.lastEmo[e] || -1e9) < n.gap * 60000 || now - (CAM.lastNote || -1e9) < 3*60000) return;
+  CHAT.lastEmo[e] = now; CAM.lastNote = now;
+  const sadDay = (CHAT.emoDay.udaas || 0) >= 3 ? ' Aaj user kai baar udaas laga hai: bahut pyaar se baat karo, aur bachcha ho to kisi bade (mummy/papa) se baat karne ko bhi kaho.' : '';
+  const night = isNight() ? 'Raat hai to sone ka suggest karo.' : 'Din hai to paani peene ya 5 minute ka break suggest karo.';
+  sendText('[Camera note] ' + n.t.replace('${night}', night) + sadDay);
+  CHAT.lastStart = Date.now();
+}
+function chatAllowed(forEmotion){
+  if (cfg.chatty === 'band' || Date.now() < CHAT.quietUntil) return false;
+  if (!G.ready || S.asleep || S.mode !== 'face' || MUS.playing || isPlaying() || S.talking || document.hidden) return false;
+  if ((typeof AC === 'object' && AC.open) || (G.teach && G.teach.active)) return false;
+  if (['gset','ringCard','starPanel','reportPanel','galPanel','learnPanel','msgPanel','pinGate'].some(id => { const el = document.getElementById(id); return el && !el.hidden; })) return false;   // koi panel khula: beech mein mat bolo
+  if (Date.now() - (G.lastTalk || 0) < (forEmotion ? 8000 : 20000)) return false;          // user abhi bol raha tha
+  if (Date.now() - CHAT.lastOut < 8000) return false;                                      // JINI abhi bola
+  return CAM.watching && CAM.faceOn && performance.now() - CAM.lastFace < 3000;            // koi saamne ho tabhi
+}
+// khud se baat shuru karna: chup baithe user se, emotion aur yaadon ke hisaab se
+setInterval(() => {
+  if (!chatAllowed(false)) return;
+  const gapMin = (CHAT_GAP[cfg.chatty] || 4) * Math.pow(2, Math.min(3, CHAT.ignored));
+  const idle = Date.now() - Math.max(G.lastTalk || 0, CHAT.lastOut, CHAT.lastStart);
+  if (idle < gapMin * 60000) return;
+  if (CHAT.lastStart && (G.lastTalk || 0) < CHAT.lastStart) CHAT.ignored++; else CHAT.ignored = 0;   // pichhli baar jawab nahi mila: aur ruko
+  if (CHAT.ignored >= 3){ CHAT.lastStart = Date.now(); return; }                                     // 3 baar chup: shayad busy hai
+  let pool = TOPICS.filter(t => !CHAT.lastTopic.includes(t));
+  if (!dueWeak().length) pool = pool.filter(t => !/dohrane/.test(t));
+  const topic = pool[Math.floor(Math.random() * pool.length)] || TOPICS[0];
+  CHAT.lastTopic.push(topic); if (CHAT.lastTopic.length > 6) CHAT.lastTopic.shift();
+  const e = emoNow();
+  CHAT.lastStart = Date.now();
+  sendText(`[Baat shuru karo] User ${Math.round(idle / 60000)} minute se saamne hai par chup hai${e ? ', chehra ' + EMO_HI[e] + ' (andaza)' : ''}. Abhi ${dayPart()} hai.
+Dost ki tarah 1-2 line mein ek chhoti baat shuru karo, ek sawaal ke saath. Vishay: ${topic}.${e === 'udaas' || e === 'gussa' ? ' Chehra theek nahi lag raha: pehle pyaar se haal poochho.' : ''}
+Pichhli baatein dohrao mat. User "abhi nahi" ya "chup raho" kahe to set_chatty se chup ho jao.`);
+}, 5000);
+function setChatty(a){
+  if (a.level && CHAT_GAP[a.level] || a.level === 'band'){ cfg.chatty = a.level; LS.set('jini_chatty', a.level); }
+  if (a.quiet_minutes) CHAT.quietUntil = Date.now() + Math.min(480, Math.max(5, a.quiet_minutes)) * 60000;
+  if (a.level && a.level !== 'band') CHAT.quietUntil = 0, CHAT.ignored = 0;
+  return { ok:true, level: cfg.chatty, chup_tak: CHAT.quietUntil ? new Date(CHAT.quietUntil).toLocaleTimeString('hi-IN', { hour:'numeric', minute:'2-digit' }) : '' };
+}
+
 
 function sysPrompt(){
   return `Tumhara naam JINI hai. Tum ek chhota desk robot ho: tumhara chehra phone ki screen hai aur tum pahiyon wale base pe baithe ho.
@@ -1622,6 +1718,10 @@ Tum in logon ko jaante ho: ${MEM.people.length ? MEM.people.map(p => p.name + (p
 Camera se kisi naye vyakti ka pata chale to unse baat karo aur remember_person se unka naam, rishta aur ek-do baatein save karo. Kisi ko pehchaanne ka sirf andaza hota hai, isliye pehle poochh ke pakka karo.
 User koi kaam ki baat bataye (class, school, pasand, birthday, ghar wale) to remember_fact se save karo.
 ${learnPrompt()}
+DOST BANKAR BAAT: tum user ke pakke dost ho. "[Baat shuru karo]" aaye to khud se chhoti, mazedaar baat shuru karo; jawab mile to baat aage badhao, sawaal poochho, unki baat yaad rakho.
+"[Chehra ...]" ya "[Reaction ...]" sirf jaankari hai: uske hisaab se lehja badlo (udaas pe naram, khush pe mazedaar), par "camera se dikha" baar-baar mat bolo aur emotion ko pakka mat bolo.
+User kabhi udaas/pareshaan lage to pehle suno, salah baad mein. Bachcha bahut dukhi lage to ghar ke bade se baat karne ko pyaar se kaho.
+Abhi baat-cheet ka level: ${cfg.chatty}. "chup raho / abhi nahi" -> set_chatty quiet_minutes 60, "aur baatein karo" -> set_chatty zyada.
 BOLNE KA TAREEKA: naam bahut kam lo (5-6 jawab mein ek baar), naam do baar ek saath kabhi mat bolo ("Sunil ji, Sunil ji" galat hai).
 Ek baat ek hi baar bolo. Tool chalne ke baad jo pehle bol chuke ho use dobara mat bolo. Good night / good morning sirf ek baar.
 
@@ -1775,6 +1875,8 @@ const TOOLS = [{ functionDeclarations: [
   { name:'take_photo', description:'Photo/selfie lo ("photo kheecho", "selfie lo"). smile=true ho to user ke muskuraate hi apne aap click.',
     parameters:{ type:'OBJECT', properties:{ seconds:{ type:'INTEGER', description:'countdown, default 3' }, smile:{ type:'BOOLEAN' } } } },
   { name:'open_gallery', description:'JINI ki khinchi photos dikhao.', parameters:{ type:'OBJECT', properties:{} } },
+  { name:'set_chatty', description:'JINI kitna khud se baat shuru kare: "zyada baatein karo" -> zyada, "thoda chup raho/abhi nahi" -> quiet_minutes (jaise 60), "khud se baat mat karna" -> band.',
+    parameters:{ type:'OBJECT', properties:{ level:{ type:'STRING', enum:['kam','normal','zyada','band'] }, quiet_minutes:{ type:'INTEGER' } } } },
   { name:'learn_lesson', description:'User se kuch seekho aur hamesha yaad rakho: unka sudhaar ("galat bataya, sahi ye hai"), pasand/napasand, ya baat karne ka tareeka ("chhota bolo", "mujhe Sunny bulao").',
     parameters:{ type:'OBJECT', properties:{ lesson:{ type:'STRING', description:'Ek chhoti saaf line, jaise "User ko lambe jawab pasand nahi"' }, type:{ type:'STRING', enum:['sudhaar','pasand','napasand','tareeka'] } }, required:['lesson'] } },
   { name:'mark_weak', description:'Bachcha is topic mein atka/galti ki: ise baad mein (1, 3, 7, 14 din) dohraya jaayega.',
@@ -2088,6 +2190,7 @@ function onServer(m){
   if (sc.inputTranscription && sc.inputTranscription.text){
     if (sc.inputTranscription.text.trim()){ G.awaiting = Date.now(); G.userTalked = true; G.lastTalk = Date.now(); S.lastAct = performance.now(); }
     if (G.teach && /ruko|ruk jao|bas karo|stop|band karo|रुको|बस/i.test(G.inText + sc.inputTranscription.text)) G.teach.active = false;
+    if (!G.inText.trim() && sc.inputTranscription.text.trim() && !S.asleep) emoContextOnSpeak();
     G.inText += sc.inputTranscription.text; showSub('🗣 ' + G.inText.slice(-120), 3000);
   }
   if (S.asleep && sc.inputTranscription && isWake(G.inText + ' ' + (sc.inputTranscription.text || ''))) wake();
@@ -2102,6 +2205,8 @@ function onServer(m){
       if (p.inlineData && p.inlineData.data && /audio/.test(p.inlineData.mimeType || 'audio/pcm')) playPCM(p.inlineData.data);
     }
   }
+  if (sc.outputTranscription && sc.outputTranscription.text) CHAT.lastOut = Date.now();
+  if (sc.turnComplete && G.outText && !S.asleep) watchReaction();
   if (sc.outputTranscription && sc.outputTranscription.text){
     G.inText = ''; G.outText += sc.outputTranscription.text;
     showSub(G.outText.slice(S.mode === 'tutor' ? -90 : -140), 4000);
@@ -2172,6 +2277,7 @@ async function handleTools(calls){
       }
       else if (c.name === 'face_watch') res = await faceWatch(!!a.on);
       else if (c.name === 'learn_lesson') res = learnLesson(a.lesson, a.type);
+      else if (c.name === 'set_chatty') res = setChatty(a);
       else if (c.name === 'mark_weak') res = markWeak(a.topic);
       else if (c.name === 'revise_done') res = reviseDone(a.topic, a.sahi !== false);
       else if (c.name === 'ai_camera') res = a.on ? await acOpen({ live: a.live !== false, back: !!a.back, by:'voice' }) : await acClose();
@@ -3710,6 +3816,7 @@ function openSettingsRaw(msg){
   document.getElementById('gNoise').checked = cfg.noiseGate;
   document.getElementById('gAuto').checked = cfg.autoSleep;
   document.getElementById('gKid').checked = cfg.kidSafe;
+  document.getElementById('gChatty').value = cfg.chatty;
   document.getElementById('gPin').value = ''; document.getElementById('gPinOff').checked = false;
   document.getElementById('gTokUrl').value = cfg.tokenUrl; document.getElementById('gTokSec').value = cfg.tokenSecret;
   document.getElementById('gAcc').value = cfg.accent;
@@ -3737,6 +3844,7 @@ document.getElementById('gSave').onclick = () => {
   cfg.noiseGate = document.getElementById('gNoise').checked; LS.set('jini_ng', cfg.noiseGate ? '1' : '0');
   cfg.autoSleep = document.getElementById('gAuto').checked; LS.set('jini_autosleep', cfg.autoSleep ? '1' : '0');
   cfg.kidSafe = document.getElementById('gKid').checked; LS.set('jini_kid', cfg.kidSafe ? '1' : '0');
+  cfg.chatty = document.getElementById('gChatty').value; LS.set('jini_chatty', cfg.chatty); CHAT.quietUntil = 0; CHAT.ignored = 0;
   cfg.tokenUrl = document.getElementById('gTokUrl').value.trim(); LS.set('jini_tok_url', cfg.tokenUrl);
   cfg.tokenSecret = document.getElementById('gTokSec').value; LS.set('jini_tok_sec', cfg.tokenSecret);
   const np = document.getElementById('gPin').value.trim();
@@ -3788,7 +3896,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
+window.__JINI = {CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
 requestAnimationFrame(frame);
 })();
 </script>
