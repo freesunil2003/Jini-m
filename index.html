@@ -82,9 +82,10 @@
   #tcount{align-self:center;font-size:13px;opacity:.6;min-width:46px;text-align:center}
 
   /* ---------- night ---------- */
-  #night{position:fixed;left:4%;right:4%;top:calc(4% + env(safe-area-inset-top));height:58%;display:none;flex-direction:column;
-    gap:2.2vmin;z-index:4;pointer-events:none;color:var(--night)}
-  body.land #night{right:auto;width:56%;height:auto;bottom:6%;top:calc(6% + env(safe-area-inset-top));justify-content:center}
+  #night{position:fixed;left:4%;right:4%;top:calc(3% + env(safe-area-inset-top));height:58%;display:none;flex-direction:column;
+    justify-content:center;z-index:4;pointer-events:none;color:var(--night);overflow:hidden}
+  #nightIn{display:flex;flex-direction:column;gap:2.2vmin;width:100%}
+  body.land #night{right:auto;width:56%;height:auto;bottom:calc(74px + env(safe-area-inset-bottom));top:calc(3% + env(safe-area-inset-top))}
   body.mode-night #night{display:flex}
   .nclock{text-align:center;opacity:.75}
   #clock{font-family:Sora,system-ui,sans-serif;font-size:clamp(54px,17vmin,170px);font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
@@ -104,6 +105,7 @@
   #wakeHint[hidden]{display:none}
   #wxChips{display:flex;flex-wrap:wrap;gap:1.2vmin;justify-content:center}
   .chip{display:inline-flex;align-items:center;gap:6px;padding:.9vmin 1.6vmin;border-radius:999px;background:rgba(255,194,74,.07);font-size:clamp(11px,2.4vmin,17px)}
+  .chip[hidden]{display:none}
   .aqd{width:10px;height:10px;border-radius:50%;display:inline-block}
   #wx5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.4vmin}
   .wd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:1.6vmin .5vmin;border-radius:14px;background:rgba(255,194,74,.05);font-size:clamp(12px,2.6vmin,19px)}
@@ -160,6 +162,8 @@
   #emoTag{position:fixed;left:12px;top:calc(120px + env(safe-area-inset-top));width:84px;text-align:center;font-size:13px;z-index:7;opacity:.85;pointer-events:none}
   #emoTag[hidden]{display:none}
   body.mode-night #shot.peek,body.mode-night #emoTag{opacity:.25}
+  body.mode-night #shot.peek{left:auto;right:12px;top:auto;bottom:calc(84px + env(safe-area-inset-bottom));width:64px;height:64px}
+  body.mode-night #emoTag{display:none}
   
 
   body.mode-tutor #sub{bottom:auto;top:calc(21% + env(safe-area-inset-top));font-size:14px;line-height:1.3;max-width:90vw;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:3px 10px;border-radius:10px;background:rgba(10,11,13,.75)}
@@ -455,7 +459,7 @@
 </section>
 
 <!-- Night view -->
-<section id="night">
+<section id="night"><div id="nightIn">
   <div class="nclock"><div id="clock">--:--</div><div id="date"></div><div id="nPlace"></div></div>
   <div class="ncards">
     <div class="ncard"><canvas id="moonC" width="120" height="120"></canvas><div><b id="tithi">Chaand</b><span id="moonTxt"></span></div></div>
@@ -466,7 +470,7 @@
   <div id="wxChips"></div>
   <div id="wx5"></div>
   <p id="wakeHint" hidden>Jagane ke liye bolo: “Good morning”, “Hello JINI” ya “JINI wake up” · ya screen chhuo<br>Alarm: “JINI, subah 6 baje ka alarm lagao”</p>
-</section>
+</div></section>
 <div id="picCard" hidden><div class="pc"><div class="ph"><b id="picT"></b><button id="picX" aria-label="Band karo">✕</button></div><div id="picI" role="img" aria-label="Chitra"></div></div></div>
 <div id="musicCard" hidden><span class="mi">🎵</span><div class="mt"><b id="mName"></b><a id="mYt" target="_blank" rel="noopener" hidden></a><small>"Band karo" ya "agla" bolo, ya ⏹ dabao.</small></div><button id="mNext" aria-label="Agla station">⏭</button><button id="mStop" aria-label="Band karo">⏹</button></div>
 <div id="aicam" hidden>
@@ -658,7 +662,7 @@
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v36 · 18 Dec 2026';
+const JINI_VERSION = 'v38 · 18 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -714,6 +718,17 @@ function baseMood(){ return S.mode === 'night' ? 'so' : (S.base || 'khush'); }
 /* =========================================================
    MODES
    ========================================================= */
+// Night screen hamesha poora dikhe: jagah kam ho to poori screen ko thoda chhota (zoom) karo
+function fitNight(){
+  const box = document.getElementById('night'), inn = document.getElementById('nightIn');
+  if (!box || !inn || S.mode !== 'night') return;
+  inn.style.zoom = 1;
+  const avail = box.clientHeight, need = inn.scrollHeight;
+  const z = need > avail ? Math.max(0.5, (avail / need) * 0.98) : 1;
+  inn.style.zoom = z.toFixed(3);
+}
+addEventListener('resize', () => setTimeout(fitNight, 120));
+setInterval(fitNight, 30000);
 function setMode(m){
   if (S.mode === 'night' && m !== 'night' && typeof soundStop === 'function' && NL.kind) soundStop();   // raat khatam: lori/baarish band
   S.mode = m;
@@ -722,7 +737,7 @@ function setMode(m){
   S.tReg = regFor(m);
   if (m === 'face'){ S.tDim = 1; S.base = 'khush'; setMood('hasna', 1500); }
   else if (m === 'tutor'){ S.tDim = 1; S.base = 'khush'; setMood('excited', 1500); renderLesson(); }
-  else if (m === 'night'){ S.tDim = 0.5; S.base = 'so'; setMood('calm', 2500); tickClock(); renderNight(); }
+  else if (m === 'night'){ S.tDim = 0.5; S.base = 'so'; setMood('calm', 2500); tickClock(); renderNight(); setTimeout(fitNight, 50); setTimeout(fitNight, 1500); }
   if (m === 'night'){ try { if (AC.open) acClose(); } catch(_){} sleepStart(); } else if (S.asleep) sleepEnd();
   if (m === 'night' || m === 'face'){ const hw = document.getElementById('hwCard'); if (hw) hw.hidden = true; }   // purana homework card hatao
 }
@@ -2448,7 +2463,7 @@ document.body.classList.toggle('land', W > H * 1.05);
    WEATHER (Open-Meteo, free, no key) + MOON PHASE
    ========================================================= */
 const WMO = c => c === 0 ? ['☀️','Saaf aasmaan'] : c <= 2 ? ['🌤️','Halke badal'] : c === 3 ? ['☁️','Badal chhaaye'] :
-  c <= 48 ? ['🌫️','Kohra'] : c <= 57 ? ['🌦️','Boonda-baandi'] : c <= 67 ? ['🌧️','Baarish'] : c <= 77 ? ['❄️','Barf'] :
+  c <= 48 ? ['🌥️','Kohra'] : c <= 57 ? ['🌦️','Boonda-baandi'] : c <= 67 ? ['🌧️','Baarish'] : c <= 77 ? ['❄️','Barf'] :
   c <= 82 ? ['🌧️','Tez bauchhar'] : ['⛈️','Toofan, bijli'];
 function aqiText(v){ return v <= 50 ? 'Achhi' : v <= 100 ? 'Theek-thaak' : v <= 150 ? 'Sensitive logon ke liye kharab' : v <= 200 ? 'Kharab' : v <= 300 ? 'Bahut kharab' : 'Khatarnak'; }
 function aqiColor(v){ return v <= 50 ? '#9BE59B' : v <= 100 ? '#FFE07A' : v <= 150 ? '#FFB45C' : v <= 200 ? '#FF7A59' : v <= 300 ? '#D98CFF' : '#FF4D6D'; }
@@ -2547,6 +2562,7 @@ async function renderNight(){
     document.getElementById('wx5').innerHTML = w.din.map(d =>
       '<div class="wd"><b>' + d.din + '</b><span class="wi">' + d.icon + '</span><span>' + d.max + '° <i>' + d.min + '°</i></span>' +
       (d.baarish != null ? '<small>💧' + d.baarish + '%</small>' : '') + '</div>').join('');
+    setTimeout(fitNight, 30);
   } catch(e){
     document.getElementById('wxNow').textContent = '--°';
     document.getElementById('wxTxt').textContent = 'Mausam nahi mila';
@@ -4122,6 +4138,7 @@ function nightDay(){
   const tm = new Date(); tm.setDate(tm.getDate() + 1);
   const a = eventsOn(new Date())[0], b = eventsOn(tm)[0];
   el.hidden = !a && !b; el.textContent = a ? `${a.emoji} Aaj: ${a.title}` : b ? `${b.emoji} Kal: ${b.title}` : '';
+  setTimeout(fitNight, 20);
 }
 
 /* =========================================================
@@ -4341,12 +4358,28 @@ function ytLoad(){
   MUS.playing = true; MUS.el = 'yt'; SPEC.real = false; S.base = 'khush'; setMood('hasna', 2000);
   if (YT.player && YT.player.loadVideoById){ YT.player.loadVideoById(v.id); }
   else {
-    YT.player = new window.YT.Player('ytFrame', { videoId: v.id, host:'https://www.youtube-nocookie.com',
-      playerVars:{ autoplay:1, playsinline:1, rel:0, modestbranding:1, fs:0, origin: location.origin, widget_referrer: location.href },
+    // iPad (Safari) pe YouTube "error 153" deta hai agar player ko hamari website ki pehchaan (referrer) na mile.
+    // Isliye iframe khud banate hain: www.youtube.com + saaf referrerpolicy + origin, phir API usse judti hai.
+    const old = document.getElementById('ytFrame'), fr = document.createElement('iframe');
+    fr.id = 'ytFrame'; fr.title = 'YouTube';
+    fr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    fr.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+    fr.setAttribute('playsinline', '');
+    fr.src = 'https://www.youtube.com/embed/' + encodeURIComponent(v.id) + '?enablejsapi=1&autoplay=1&playsinline=1&rel=0&modestbranding=1&fs=0'
+      + '&origin=' + encodeURIComponent(location.origin) + '&widget_referrer=' + encodeURIComponent(location.origin + location.pathname);
+    old.replaceWith(fr);
+    YT.player = new window.YT.Player('ytFrame', {
       events:{
         onReady: e => { try { e.target.playVideo(); } catch(_){} },
         onStateChange: e => { if (e.data === 0){ YT.idx++; if (YT.idx < YT.list.length) ytLoad(); else stopMusic(); } if (e.data === 1) document.getElementById('ytHint').hidden = true; },
-        onError: e => { YT.lastErr = e && e.data; YT.idx++; if (YT.idx < YT.list.length) ytLoad(); else ytAllFailed(); }
+        onError: e => {
+          const code = YT.lastErr = e && e.data;
+          if (code === 152 || code === 153){                    // pehchaan wali dikkat: har video pe hogi, baar-baar mat aazmao
+            stopMusic(); showSub('YouTube ne is iPad pe player rok diya (error ' + code + '). Safari se JINI khol ke dekho, ya radio chala deta hoon.', 8000);
+            if (YT.q) playMusic(YT.q, '').catch(() => {}); return;
+          }
+          YT.idx++; if (YT.idx < YT.list.length) ytLoad(); else ytAllFailed();
+        }
       } });
   }
   clearTimeout(ytLoad._t);                                     // iPad ne bina tap ke chalne nahi diya? to "tap karo" dikhao
@@ -4364,7 +4397,7 @@ async function ytAllFailed(){
   }
   const code = YT.lastErr;
   stopMusic();
-  showSub(code === 101 || code === 150 ? 'Is gaane ke video YouTube ne bahar chalane se rok rakhe hain 😕 Radio chala deta hoon.' : 'YouTube video nahi chala (error ' + code + '). Radio chala deta hoon.', 6000);
+  showSub(code === 101 || code === 150 ? 'Is gaane ke saare video YouTube ne bahar chalane se rok rakhe hain (error ' + code + ') 😕 Radio chala deta hoon.' : 'YouTube video nahi chala (error ' + code + '). Radio chala deta hoon.', 8000);
   if (YT.q) playMusic(YT.q, '').catch(() => {});
 }
 function ytStop(){ try { YT.player && YT.player.stopVideo && YT.player.stopVideo(); } catch(_){} document.getElementById('ytCard').hidden = true; }
