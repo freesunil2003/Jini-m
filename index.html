@@ -345,6 +345,37 @@
   #flRing span{width:68px;height:68px;border-radius:50%;background:#141518;display:flex;align-items:center;justify-content:center;font-size:34px}
   #flMsg{font-size:19px;font-weight:700;color:var(--c);text-align:center}
   .flBox small{opacity:.6;font-size:12px}
+  #pageT{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;gap:10px;padding:10px;background:var(--board);border-radius:22px;border:3px solid #2A2C31;color:#F3F1ED}
+  #pageT[hidden],#songPanel[hidden],#pxWord[hidden],#pxAll[hidden],#pxMain[hidden]{display:none}
+  .pxHead{display:flex;gap:10px;align-items:center}
+  #pxThumb{width:64px;height:64px;object-fit:cover;border-radius:10px;border:2px solid rgba(255,255,255,.4);cursor:zoom-in;flex:none}
+  .pxT{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+  #pxTitle{font-family:Kalam,cursive;font-size:clamp(18px,3.4vmin,28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pxCount{opacity:.75;font-size:14px}
+  .pxProg{height:6px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}.pxProg i{display:block;height:100%;width:0;background:#FFE08A;transition:width .4s}
+  #pxClose{font:inherit;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.3);color:#fff;font-size:18px;flex:none}
+  #pxMain{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px}
+  #pxLine{font-family:Kalam,cursive;font-size:clamp(22px,4.6vmin,40px);line-height:1.45;padding:8px 6px;border-bottom:2px dashed rgba(255,255,255,.25)}
+  #pxLine mark{background:none;color:#FFE08A;border-bottom:3px solid #FF8FA3;cursor:pointer;padding:0 2px}
+  .pxM{background:rgba(0,0,0,.22);border-radius:14px;padding:10px 14px}
+  .pxM span{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#9BE59B;font-weight:700}
+  #pxMatlab{font-size:clamp(16px,3vmin,23px);line-height:1.5;margin-top:4px}
+  #pxWords{display:flex;flex-wrap:wrap;gap:8px}
+  .pxChip{font:inherit;font-size:16px;min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid #FFE08A;background:rgba(255,224,138,.12);color:#FFE08A}
+  .pxQ{width:100%;font-size:17px;padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.22)}
+  #pxAll{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
+  .pxRow{font:inherit;text-align:left;font-size:16px;padding:10px 12px;border-radius:12px;border:0;background:rgba(0,0,0,.22);color:#F3F1ED;min-height:44px}
+  .pxRow.on{outline:2px solid #FFE08A}
+  .pxNav{display:flex;gap:8px}
+  .pxNav button{font:inherit;flex:1;min-height:52px;border-radius:14px;border:0;background:rgba(0,0,0,.3);color:#fff;font-size:16px;font-weight:700}
+  .pxNav .main{background:#FFE08A;color:#1a1300}
+  #pxWord{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90%,460px);background:#141518;border:2px solid #FFE08A;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;box-shadow:0 10px 40px rgba(0,0,0,.6);z-index:6}
+  #pxwW{font-family:Kalam,cursive;font-size:32px;color:#FFE08A}#pxwA{font-size:19px;line-height:1.45}#pxWord small{font-size:15px;opacity:.8}
+  #songPanel{position:fixed;inset:0;z-index:41;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:18px}
+  #songPanel .card{width:100%;max-width:600px;max-height:calc(100dvh - 36px);overflow:auto;background:#141518;border:1px solid var(--c-dim);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px}
+  #songPanel h3{font-size:20px;color:var(--c)}
+  #sgClose{font:inherit;width:44px;height:44px;border-radius:50%;border:0;background:#24272c;color:var(--ink);font-size:18px}
+  #sgFind{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--c-dim);background:#0A0B0D;color:var(--ink);min-height:46px}
   #partyBanner{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9;font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:clamp(20px,4.6vmin,40px);
     color:#1a1300;background:linear-gradient(90deg,#FFC24A,#FF8FA3,#FFC24A);background-size:200% 100%;padding:10px 26px;border-radius:999px;box-shadow:0 8px 30px rgba(255,194,74,.35);animation:shine 3s linear infinite;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
   #partyBanner[hidden],#daysPanel[hidden]{display:none}
@@ -440,7 +471,14 @@
 
 <!-- Tutor view -->
 <section id="tutor">
-  <div id="trow"><button id="tExit" aria-label="Class band karo">✕ Band</button><div id="subjects"></div><button id="tNew" aria-label="Naya sawal">📷<span class="lg"> Naya</span> sawal</button></div>
+  <div id="trow"><button id="tExit" aria-label="Class band karo">✕ Band</button><div id="subjects"></div><button id="tPage" aria-label="Page samjho">📖<span class="lg"> Page</span></button><button id="tNew" aria-label="Naya sawal">📷<span class="lg"> Naya</span> sawal</button></div>
+  <div id="pageT" hidden>
+    <div class="pxHead"><img id="pxThumb" alt="Page ki photo"><div class="pxT"><b id="pxTitle"></b><small id="pxCount"></small><div class="pxProg"><i id="pxBar"></i></div></div><button id="pxClose" aria-label="Band karo">✕</button></div>
+    <div id="pxMain"><div id="pxLine"></div><div class="pxM"><span>Matlab</span><p id="pxMatlab"></p></div><div id="pxWords"></div></div>
+    <div id="pxAll" hidden></div>
+    <div class="pxNav"><button id="pxPrev">◀ Peeche</button><button id="pxAgain">🔊 Phir se</button><button id="pxListBtn">📃 Poora page</button><button id="pxNext" class="main">Aage ▶</button></div>
+    <div id="pxWord" hidden><b id="pxwW"></b><p id="pxwA"></p><small id="pxwE"></small><small id="pxwU"></small></div>
+  </div>
   <article id="board">
     <div class="bhead"><div class="tag" id="bTag"></div><div id="bDate"></div></div>
     <div id="bPic" role="img" aria-label="Example ka chitra" hidden></div>
@@ -503,6 +541,14 @@
   <div class="ytBar"><span class="yi">▶</span><b id="ytTitle"></b><button id="ytSize" aria-label="Bada/chhota">⤢</button><button id="ytNext" aria-label="Agla">⏭</button><button id="ytStop" aria-label="Band karo">⏹</button></div>
 </div>
 <div id="faceLearn" hidden><div class="flBox"><div id="flRing"><span>🙂</span></div><p id="flMsg">Seedha mere taraf dekho</p><small>Chehre ka naksha sirf isi iPad pe rehta hai</small></div></div>
+<div id="songPanel" hidden><div class="card">
+  <div class="ah"><h3>🎵 Mere gaane</h3><button id="sgClose" aria-label="Band karo">✕</button></div>
+  <p class="note">Apne MP3 gaane yahan daalo. Ye sirf isi iPad mein rehte hain, bina internet chalte hain, aur YouTube ki rok nahi lagti. Bolo: "JINI, Kesariya chalao".</p>
+  <p id="sgMeter" class="note"></p>
+  <button id="sgAdd" class="wide">➕ Gaane daalo (Files se)</button><input id="sgFile" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav" multiple hidden>
+  <input id="sgFind" placeholder="🔍 Gaana dhoondho" autocomplete="off">
+  <div id="sgList" class="lpList"></div>
+</div></div>
 <div id="daysPanel" hidden><div class="card">
   <div class="ah"><h3>🎉 Khaas din</h3><button id="kdClose" aria-label="Band karo">✕</button></div>
   <p class="note">JINI in dino pe sajaawat karta hai, badhai deta hai, aur ek din pehle yaad dilata hai. Bolkar bhi jod sakte ho: "Papa ka birthday 12 June ko hai".</p>
@@ -628,6 +674,8 @@
     <div id="gPeopleBox"><span>Jaan-pehchaan wale log</span><div id="gPeople"></div></div>
     <label class="row"><input type="checkbox" id="gWatch"> Camera dost: chehra aur mood pehchaano (camera on rahega, photo kahin nahi jaati)</label>
     <label class="row"><input type="checkbox" id="gYtOff"> Bachchon ke liye YouTube band (kid-safe on ho tab)</label>
+    <label>Padhne wale bachche ki class<select id="gLevel"><option value="">Pata nahi</option><option>LKG</option><option>UKG</option><option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option><option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option><option>College</option></select></label>
+    <label>Page samjhane ki bhasha<select id="gExLang"><option value="hinglish">Hinglish (Roman)</option><option value="hindi">हिंदी (देवनागरी)</option><option value="english">English</option></select></label>
     <label>JINI ka andaaz<select id="gStyle"><option value="">Normal</option><option value="masti">Masti-khor 😄</option><option value="shaant">Shaant 😌</option><option value="gyaani">Gyaani 🤓</option></select></label>
     <label>Baatuni JINI (koi saamne chup baitha ho to khud se baat shuru kare)<select id="gChatty"><option value="zyada">Zyada (2 min)</option><option value="normal">Normal (4 min)</option><option value="kam">Kam (10 min)</option><option value="band">Band</option></select></label>
     <label class="row"><input type="checkbox" id="gAuto"> Raat 10 baje ke baad 5 minute koi baat na ho to JINI apne aap so jaaye</label>
@@ -645,6 +693,7 @@
     <div class="bk"><button type="button" id="gBackup">⬇ Backup</button><label class="filebtn">⬆ Restore<input type="file" id="gRestore" accept="application/json,.json"></label><button type="button" id="gWipe">🗑 Yaadein mitao</button></div>
     <button type="button" id="gLearn" class="wideBtn">🧠 JINI ne kya seekha</button>
     <button type="button" id="gDays" class="wideBtn">🎉 Khaas din (birthday, tyohaar)</button>
+    <button type="button" id="gSongs" class="wideBtn">🎵 Mere gaane (apni library)</button>
     <div class="btns"><button id="gCancel">Band karo</button><button id="gSave" class="main">Save &amp; connect</button></div>
   </div>
 </div>
@@ -662,7 +711,7 @@
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v38 · 18 Dec 2026';
+const JINI_VERSION = 'v39 · 19 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -1313,6 +1362,8 @@ const cfg = {
   noiseGate: LS.get('jini_ng', '1') === '1',
   chatty: LS.get('jini_chatty', 'normal'),
   style: LS.get('jini_style', ''),
+  level: LS.get('jini_level', ''),
+  explainLang: LS.get('jini_exlang', 'hinglish'),
   ytOff: LS.get('jini_ytoff', '0') === '1'
 };
 /* Gemini Live models, sabse naya pehle. "auto" mein jo na chale uske baad agla apne aap try hota hai. */
@@ -1872,7 +1923,9 @@ COMMANDS
   Text ho to padh ke matlab batao; padhai ka sawal ho to show_steps ki peshkash.
   "photo kheecho" / "selfie lo" -> take_photo; "smile pe photo lo" -> take_photo smile true; "photos dikhao" -> open_gallery.
   "camera band karo" -> ai_camera on false. AI camera khula ho to look_with_camera mat bulao, live tasveer hi kaafi hai.
-- GAANE: khaas gaane/bhajan/video ka naam ho -> play_youtube (app ke andar chalta hai). Sirf mood/genre/gaayak -> play_music (radio). "band karo"/"agla" app khud turant kar deta hai.
+- GAANE: koi bhi gaana maange -> PEHLE play_my_song (user ki apni library). Na mile to: filmi/Bollywood gaana -> play_music (radio, kyunki YouTube filmi gaane app mein chalne nahi deta); bachchon ki poem, kahani, cartoon gaana, bhajan, padhaai ka video -> play_youtube. Sirf mood/genre -> play_music. "band karo"/"agla" app khud turant kar deta hai.
+- PAGE SAMJHANA: "ye page/paragraph/kavita samjhao", "line by line samjhao" -> read_page (look_with_camera nahi). Har "[Page line ...]" sandesh pe: pehle line padho, phir student ki class ke hisaab se samjhao, kathin shabd batao, poochho "aage chalein?". "aage/haan" -> page_nav aage, "peeche" -> peeche, "phir se" -> phir, "line 5" -> line 5. Kisi shabd ka matlab poochhe -> explain_word aur bolkar samjhao. Class pata na ho to pehli baar poochh lo (set_student_level).
+  Abhi student ki class: ${cfg.level || 'pata nahi'}. ${levelGuide(cfg.level)}
 - RAAT: Good night ke baad bhi user soye JINI ko bol sakta hai "JINI, subah 6 baje ka alarm lagao" (alarm lag jaata hai, JINI nahi jaagta). Poochhe to ye bata do.
   "baarish ki awaaz" (garaj ke saath maange to garaj), "lori sunao", "night light jalao/neela karo" -> night_sound. Lori ke baad chup raho.
 - MAZA: "kahani sunao" -> 1-2 minute ki chhoti, achhi seekh wali kahani, awaaz mein utaar-chadhaav, beech mein set_mood se chehra badlo
@@ -1924,6 +1977,16 @@ const TOOLS = [{ functionDeclarations: [
     parameters:{ type:'OBJECT', properties:{ city:{ type:'STRING', description:'Sirf tab jab user kisi aur shahar ka mausam poochhe' } } } },
   { name:'play_music', description:'Internet radio pe gaane chalao. query = gaayak, mood ya genre (jaise "arijit", "bhajan", "lofi", "bollywood"). Kisi khaas gaane ka naam ho to song mein do, uske liye YouTube ka button bhi dikhega.',
     parameters:{ type:'OBJECT', properties:{ query:{ type:'STRING' }, song:{ type:'STRING' } } } },
+  { name:'read_page', description:'Kitaab/copy ka PAGE line-by-line samjhao ("ye page samjhao", "is page ko line by line samjhao", "ye paragraph/kavita samjhao"). Photo leke page sahi-sahi padhta hai aur board pe ek-ek line dikhata hai.',
+    parameters:{ type:'OBJECT', properties:{ kaise:{ type:'STRING', enum:['line','saar'], description:'line = ek-ek line (default), saar = pehle poore page ka saar' }, back_camera:{ type:'BOOLEAN' } } } },
+  { name:'page_nav', description:'Khule page mein aage/peeche/phir se/kisi line pe jao, ya page band karo.',
+    parameters:{ type:'OBJECT', properties:{ action:{ type:'STRING', enum:['aage','peeche','phir','line','band'] }, number:{ type:'INTEGER' } }, required:['action'] } },
+  { name:'explain_word', description:'Kisi shabd ka matlab board pe card mein dikhao ("ye shabd samjhao", "X ka matlab").',
+    parameters:{ type:'OBJECT', properties:{ word:{ type:'STRING' }, arth:{ type:'STRING', description:'aasaan matlab' }, english:{ type:'STRING' }, udaharan:{ type:'STRING', description:'ek chhota vakya' } }, required:['word','arth'] } },
+  { name:'set_student_level', description:'Padhne wale ki class yaad rakho ("main 5th mein hoon", "ye UKG mein hai", "college").',
+    parameters:{ type:'OBJECT', properties:{ level:{ type:'STRING', description:'LKG, UKG, Class 1..Class 12, College' } }, required:['level'] } },
+  { name:'play_my_song', description:'User ki APNI library (iPad mein daale MP3) se gaana chalao. Koi bhi gaana maange to PEHLE ye try karo.',
+    parameters:{ type:'OBJECT', properties:{ query:{ type:'STRING', description:'gaane/gaayak ka naam Roman/English mein' }, shuffle:{ type:'BOOLEAN' } } } },
   { name:'play_youtube', description:'YouTube ka gaana/video JINI app ke andar hi chalao (YouTube app nahi khulta). Khaas gaana, bhajan, kahani, cartoon gaana ke liye. Search na chale to googleSearch se youtube link dhoondh ke video_id (11 akshar) do.',
     parameters:{ type:'OBJECT', properties:{ query:{ type:'STRING', description:'jaise "Kesariya Arijit Singh"' }, video_id:{ type:'STRING' }, title:{ type:'STRING' } } } },
   { name:'learn_face', description:'Kisi ka chehra achhe se yaad karo (8-10 second, alag angle). "Mera chehra yaad karo" ya "ye Papa hain, inka chehra yaad karo". Woh akele camera ke saamne hon.',
@@ -2304,6 +2367,12 @@ function onServer(m){
     if (sc.inputTranscription.text.trim()){ G.awaiting = Date.now(); G.userTalked = true; G.lastTalk = Date.now(); S.lastAct = performance.now(); }
     if (G.teach && /ruko|ruk jao|bas karo|stop|band karo|रुको|बस/i.test(G.inText + sc.inputTranscription.text)) G.teach.active = false;
     if (!G.inText.trim() && sc.inputTranscription.text.trim() && !S.asleep) emoContextOnSpeak();
+    if (PX.open && PX.data){                            // page: "aage/peeche/phir se" turant
+      PX.heard = ((PX.heard || '') + ' ' + sc.inputTranscription.text).toLowerCase().slice(-60);
+      const h = ' ' + PX.heard.replace(/[.,!?।]/g, ' ') + ' ';
+      if (/\s(aage|aagey|agla|agli|next|आगे|अगला|अगली)\s/.test(h)){ PX.heard = ''; pxGo(PX.i + 1); }
+      else if (/\s(peeche|piche|pichla|pichhli|back|पीछे|पिछला)\s/.test(h)){ PX.heard = ''; pxGo(PX.i - 1); }
+    }
     if (MUS.playing){                                   // gaane ke commands turant, Gemini ka intezaar nahi
       MUS.heard = ((MUS.heard || '') + ' ' + sc.inputTranscription.text).toLowerCase().slice(-120);   // sirf gaana shuru hone ke BAAD ki baat
       const said = ' ' + MUS.heard.replace(/[.,!?।]/g, ' ') + ' ';
@@ -2435,8 +2504,14 @@ async function handleTools(calls){
       else if (c.name === 'stop_music'){ stopMusic(); }
       else if (c.name === 'play_youtube'){
         if (cfg.kidSafe && cfg.ytOff) res = { ok:false, error:'YouTube band hai (Settings)' };
-        else { try { res = await playYouTube(a); } catch(e){ showSub('YouTube: ' + e.message, 6000); res = { ok:false, error: e.message, salah: a.video_id ? 'radio (play_music) chala do' : 'googleSearch se "youtube.com/watch?v=" wala link dhoondh ke video_id ke saath dobara play_youtube bulao, ya play_music se radio chalao' }; } }
+        else { try { const lib = a.query ? (await findSongs(a.query))[0] : null;
+          if (lib && lib.sc >= 1){ await playSongId(lib.id); res = { ok:true, chal_raha: lib.name, note:'Apni library mein mil gaya, wahin se chala diya.' }; } else res = await playYouTube(a); } catch(e){ showSub('YouTube: ' + e.message, 6000); res = { ok:false, error: e.message, salah: a.video_id ? 'radio (play_music) chala do' : 'googleSearch se "youtube.com/watch?v=" wala link dhoondh ke video_id ke saath dobara play_youtube bulao, ya play_music se radio chalao' }; } }
       }
+      else if (c.name === 'read_page') res = await readPage(a);
+      else if (c.name === 'page_nav') res = pageNav(a);
+      else if (c.name === 'explain_word'){ if (!PX.open && S.mode !== 'tutor') setMode('tutor'); pxWord({ word:a.word, arth:a.arth, english:a.english, udaharan:a.udaharan }, false); res = { ok:true }; }
+      else if (c.name === 'set_student_level') res = setLevel(a.level);
+      else if (c.name === 'play_my_song') res = await playMySong(a);
       else if (c.name === 'learn_face'){ try { res = await learnFace(a); } catch(e){ res = { ok:false, error: e.message }; } }
       else if (c.name === 'show_picture'){ showPicture(a.title, a.svg); }
       else if (c.name === 'show_photo') res = await showPhoto(String(a.query || ''), a.caption ? String(a.caption).slice(0, 60) : '');
@@ -2654,14 +2729,14 @@ async function playStation(){
       }
       if (!real){ music.volume = 0.9; await playOn(music, st.url_resolved); }
       MUS.el = real ? musicC : music; SPEC.real = real; SPEC.checkT = performance.now() + 3500;
-      MUS.playing = true; MUS.heard = ''; showMusic(st); S.base = 'khush'; setMood('hasna', 2000);
+      MUS.playing = true; MUS.heard = ''; MUS.lib = false; showMusic(st); S.base = 'khush'; setMood('hasna', 2000);
       return { ok:true, station: st.name, tags: (st.tags || '').slice(0, 60) };
     } catch(_){ MUS.idx++; }
   }
   throw new Error('station chal nahi paaya (Start JINI dobara dabao)');
 }
 function stopEls(){ [music, musicC].forEach(el => { try { el.pause(); el.removeAttribute('src'); el.load(); } catch(_){} }); }
-function stopMusic(){ stopEls(); if (MUS.el === 'yt' || !document.getElementById('ytCard').hidden) ytStop(); MUS.playing = false; MUS.el = null; document.getElementById('musicCard').hidden = true; }
+function stopMusic(){ MUS.lib = false; stopEls(); if (MUS.el === 'yt' || !document.getElementById('ytCard').hidden) ytStop(); MUS.playing = false; MUS.el = null; document.getElementById('musicCard').hidden = true; }
 function showMusic(st){
   const card = document.getElementById('musicCard'); card.hidden = false;
   document.getElementById('mName').textContent = st.name.trim().slice(0, 60);
@@ -2670,7 +2745,9 @@ function showMusic(st){
     yt.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); playYouTube({ query: MUS.song }).catch(err => showSub(err.message, 4000)); }; }
 }
 document.getElementById('mStop').onclick = e => { e.stopPropagation(); stopMusic(); };
-document.getElementById('mNext').onclick = e => { e.stopPropagation(); MUS.idx++; playStation().catch(err => showSub(err.message, 3000)); };
+document.getElementById('mNext').onclick = async e => { e.stopPropagation();
+  if (MUS.lib){ const all = await songMeta(); const k = all.findIndex(s => s.id === MUS.libId); if (all.length) playSongId(all[(k + 1) % all.length].id); return; }
+  MUS.idx++; playStation().catch(err => showSub(err.message, 3000)); };
 [music, musicC].forEach(el => el.addEventListener('error', () => { if (MUS.playing && MUS.el === el){ MUS.idx++; playStation().catch(() => stopMusic()); } }));
 setInterval(() => {                                       // JINI bole to gaana dheema (Web Audio wale pe iPad mein bhi chalta hai)
   if (!MUS.playing) return;
@@ -4355,7 +4432,7 @@ function ytLoad(){
   card.hidden = false; card.classList.toggle('big', YT.big);
   document.getElementById('ytTitle').textContent = decodeHtml(v.title || '').slice(0, 80);
   document.getElementById('ytHint').hidden = true;
-  MUS.playing = true; MUS.el = 'yt'; SPEC.real = false; S.base = 'khush'; setMood('hasna', 2000);
+  MUS.playing = true; MUS.el = 'yt'; MUS.lib = false; SPEC.real = false; S.base = 'khush'; setMood('hasna', 2000);
   if (YT.player && YT.player.loadVideoById){ YT.player.loadVideoById(v.id); }
   else {
     // iPad (Safari) pe YouTube "error 153" deta hai agar player ko hamari website ki pehchaan (referrer) na mile.
@@ -4387,7 +4464,8 @@ function ytLoad(){
 }
 // saare video ne bahar chalne se mana kiya (aksar badi music company ke): lyrical/audio/cover version dhoondho, phir radio
 async function ytAllFailed(){
-  const tries = ['lyrical', 'audio', 'cover'];
+  if (YT.q){ const lib = (await findSongs(YT.q))[0]; if (lib){ showSub('YouTube ne roka, apni library se chala raha hoon 🎵', 4000); return playSongId(lib.id).catch(() => {}); } }
+  const tries = ['lyrical'];
   const next = tries[YT.retry || 0];
   if (next && YT.q){
     YT.retry = (YT.retry || 0) + 1;
@@ -4422,6 +4500,278 @@ document.getElementById('ytSize').onclick = e => { e.stopPropagation(); YT.big =
 document.getElementById('ytHint').onclick = e => { e.stopPropagation(); try { YT.player.playVideo(); } catch(_){} document.getElementById('ytHint').hidden = true; };
 document.getElementById('ytCard').addEventListener('pointerdown', e => e.stopPropagation());
 
+/* =========================================================
+   PAGE TEACHER: kitaab/copy ka page "line-by-line" samjhana (LKG se college tak)
+   Photo badi resolution mein -> Gemini (generateContent, JSON) se page ko sahi-sahi padhna + har line ka matlab + kathin shabd
+   -> board pe ek-ek line, JINI bolkar samjhata hai, bachcha "aage" bole to agli line.
+   ========================================================= */
+const LEVELS = ['LKG','UKG','Class 1','Class 2','Class 3','Class 4','Class 5','Class 6','Class 7','Class 8','Class 9','Class 10','Class 11','Class 12','College'];
+function levelGuide(l){
+  const i = LEVELS.indexOf(l);
+  if (i < 0) return 'Level pata nahi: aasaan bhasha, phir zaroorat ho to gehra.';
+  if (i <= 1) return 'Bahut chhota bachcha (LKG/UKG): ekdum chhote, pyaare shabd; har mushkil shabd ka matlab; ghar, khilone, janwar, khane ke udaharan; ek baar mein ek hi baat.';
+  if (i <= 6) return 'Primary (Class 1-5): aasaan chhote vakya, roz ki zindagi ke udaharan, kathin shabd ka seedha matlab, kahani jaisa samjhao.';
+  if (i <= 9) return 'Middle (Class 6-8): concept saaf karo, kyun aur kaise, ek achha udaharan, zaroori shabdon ke English/Hindi dono naam.';
+  if (i <= 13) return 'High school (Class 9-12): sahi vigyanik/sahityik shabd, concept ki gehrai, exam ke hisaab se zaroori point, formula/tithi/naam dhyan se.';
+  return 'College: technical shabd, gehra vishleshan, sandarbh aur jude hue concept, par saaf aur seedha.';
+}
+const PX = { open:false, data:null, i:0, img:'', navAt:0 };
+const GEN_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+async function geminiGen(body){
+  let lastErr = '';
+  for (const m of GEN_MODELS){
+    let r, j;
+    if (cfg.key){
+      r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', { method:'POST', headers:{ 'content-type':'application/json', 'x-goog-api-key': cfg.key }, body: JSON.stringify(body) });
+    } else if (cfg.tokenUrl){
+      r = await fetch(cfg.tokenUrl, { method:'POST', headers:{ 'content-type':'application/json', 'x-jini-secret': cfg.tokenSecret || '' }, body: JSON.stringify({ gen:{ model:m, body } }) });
+    } else throw new Error('Gemini key ya token server chahiye');
+    j = await r.json().catch(() => ({}));
+    if (r.ok && j.candidates){
+      const t = (((j.candidates[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
+      return t;
+    }
+    if (j.token || j.name) throw new Error('worker purana hai: naya worker code deploy karo');   // purana worker token de deta hai
+    lastErr = (j.error && (j.error.message || j.error)) || ('HTTP ' + r.status);
+    if (!/not found|404|not supported|unavailable|overloaded|503|429/i.test(String(lastErr) + r.status)) break;
+  }
+  throw new Error(String(lastErr).slice(0, 160));
+}
+// page ki photo: zyada resolution, peeche wala camera ho to wahi
+async function snapPage(){
+  const wasWatching = CAM.watching;
+  // badi resolution ke liye camera dobara kholo
+  camStop(true);
+  try {
+    CAM.stream = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode: PX.back ? 'environment' : 'user', width:{ ideal:1920 }, height:{ ideal:1440 } } });
+    CAM.facing = PX.back ? 'environment' : 'user'; camv.srcObject = CAM.stream; await camv.play();
+  } catch(e){ blockedHelp(); throw new Error('camera permission nahi mili'); }
+  shot.classList.remove('peek'); shot.classList.toggle('mirror', !PX.back);
+  document.getElementById('shotMsg').textContent = 'Page ko camera ke paas, seedha aur roshni mein rakho 📖';
+  shot.classList.add('show');
+  const cnt = document.getElementById('shotCount'); CAM.cancel = false;
+  for (let n = 4; n > 0 && !CAM.cancel; n--){ cnt.textContent = n; await sleep(1000); }
+  cnt.textContent = '';
+  const restore = async () => { shot.classList.remove('show'); camStop(true); if (wasWatching){ try { await camOpen('user'); peek(); } catch(_){} } };
+  if (CAM.cancel){ await restore(); throw new Error('photo radd'); }
+  const w0 = camv.videoWidth || 1280, h0 = camv.videoHeight || 960, sc = Math.min(1, 2048 / Math.max(w0, h0));
+  const c = document.createElement('canvas'); c.width = Math.round(w0 * sc); c.height = Math.round(h0 * sc);
+  const x = c.getContext('2d'); x.filter = 'contrast(1.15) brightness(1.05)';            // likhawat thodi saaf
+  x.drawImage(camv, 0, 0, c.width, c.height);
+  const url = c.toDataURL('image/jpeg', 0.9);
+  shot.classList.add('flash'); await sleep(220); shot.classList.remove('flash');
+  await restore();
+  return url;
+}
+const PX_SCHEMA = { type:'OBJECT', properties:{
+  padha_gaya:{ type:'BOOLEAN' }, galti:{ type:'STRING' }, title:{ type:'STRING' }, vishay:{ type:'STRING' }, bhasha:{ type:'STRING' },
+  lines:{ type:'ARRAY', items:{ type:'OBJECT', properties:{
+    text:{ type:'STRING' }, matlab:{ type:'STRING' },
+    shabd:{ type:'ARRAY', items:{ type:'OBJECT', properties:{ word:{ type:'STRING' }, arth:{ type:'STRING' }, english:{ type:'STRING' } }, required:['word','arth'] } } }, required:['text','matlab'] } },
+  saar:{ type:'STRING' }, sawal:{ type:'ARRAY', items:{ type:'STRING' } } }, required:['padha_gaya','lines'] };
+async function readPage(a = {}){
+  if (PX.busy) return { ok:false, error:'page pehle se padh raha hoon' };
+  PX.busy = true; PX.back = !!a.back_camera;
+  try {
+    const url = a._img || await snapPage();
+    pxOpen(); pxLoading(url);
+    const lang = { hindi:'saral Hindi (Devanagari lipi)', english:'simple English', hinglish:'aasaan Hinglish (Roman lipi mein Hindi)' }[cfg.explainLang] || 'aasaan Hinglish (Roman lipi mein Hindi)';
+    const prompt = `Tum ek dhairyavaan Indian teacher ho. Student: ${cfg.level || 'level pata nahi'}. ${levelGuide(cfg.level)}
+Is photo mein kitaab/copy ka page hai. Kaam:
+1) Page ko BILKUL waisa hi padho jaisa likha hai (Hindi, English, Sanskrit, Urdu, ganit - jo bhi ho). Andaza mat lagao; jo hissa saaf na ho wahan [?] likho. Heading, kavita ki panktiyan, sawal - sab apni jagah.
+2) Use chhote hisson ("lines") mein baanto: har vakya/kavita ki pankti/sawal ek line (zyada se zyada 40). Chitra ho to "[Chitra: ...]" line.
+3) Har line ke liye "matlab": ${lang} mein, student ke level ke hisaab se 1-3 vakya. Ganit ho to tareeka. Kavita ho to bhaav.
+4) Har line ke 0-3 kathin shabd: word (jaise likha hai), arth (${lang}), english (agar shabd Hindi/Sanskrit ho) ya Hindi (agar English ho).
+5) saar: poore page ka 2-3 line saar. sawal: samajh check karne ke 2-3 chhote sawal.
+Photo dhundhli/tedi ho ya page na dikhe to padha_gaya=false aur galti mein batao kya theek karein.`;
+    const body = { contents:[{ role:'user', parts:[{ text: prompt }, { inline_data:{ mime_type:'image/jpeg', data: url.split(',')[1] } }] }],
+      generationConfig:{ temperature:0.2, responseMimeType:'application/json', responseSchema: PX_SCHEMA, maxOutputTokens: 8192 } };
+    let txt = await geminiGen(body), d;
+    try { d = JSON.parse(txt); } catch(_){ d = JSON.parse(txt.replace(/^[^{]*/, '').replace(/[^}]*$/, '')); }
+    if (!d.padha_gaya || !Array.isArray(d.lines) || !d.lines.length){
+      pxClose(); showSub('📖 ' + (d.galti || 'Page saaf nahi padh paaya'), 6000);
+      return { ok:false, error: d.galti || 'page saaf nahi dikha', salah:'Pyaar se batao: page seedha, camera ke paas (15-20 cm), achhi roshni mein rakho, phir dobara read_page.' };
+    }
+    d.lines = d.lines.filter(l => l && l.text).slice(0, 40);
+    PX.data = d; PX.img = url; PX.i = 0; logStudy('read', d.title || 'Kitaab ka page');
+    pxRender();
+    if (a.kaise === 'saar') return { ok:true, title:d.title, kul_lines:d.lines.length, saar:d.saar, note:'Pehle saar 3-4 line mein samjhao, phir poochho line-by-line chalein? Haan kahein to page_nav line 1.' };
+    pxSpeakLine();
+    return { ok:true, title:d.title, vishay:d.vishay, kul_lines:d.lines.length, note:'Board pe page khul gaya, line 1 ka sandesh aa raha hai. Usi ke hisaab se samjhao.' };
+  } catch(e){
+    pxClose(); showSub('📖 ' + e.message, 6000);
+    return { ok:false, error:e.message, salah: /worker|token|key/i.test(e.message) ? 'Batao ki Settings/worker update chahiye; tab tak look_with_camera purpose kitaab se photo dekh ke samjha do.' : 'Dobara koshish karo.' };
+  } finally { PX.busy = false; }
+}
+function pxOpen(){ PX.open = true; if (S.mode !== 'tutor') setMode('tutor'); document.getElementById('pageT').hidden = false; }
+function pxClose(){ PX.open = false; document.getElementById('pageT').hidden = true; document.getElementById('pxWord').hidden = true; }
+function pxLoading(url){
+  const $ = id => document.getElementById(id);
+  $('pxTitle').textContent = '📖 Page padh raha hoon…'; $('pxThumb').src = url; $('pxCount').textContent = '';
+  $('pxLine').innerHTML = '<div class="reading"><span></span><span></span><span></span></div>'; $('pxMatlab').textContent = 'Har line dhyan se padh raha hoon, 10-20 second lagenge…';
+  $('pxWords').textContent = ''; $('pxAll').hidden = true; $('pxMain').hidden = false; setMood('sochna', 15000);
+}
+function pxRender(){
+  const d = PX.data, $ = id => document.getElementById(id); if (!d) return;
+  $('pxTitle').textContent = '📖 ' + (d.title || 'Kitaab ka page') + (cfg.level ? ' · ' + cfg.level : '');
+  $('pxThumb').src = PX.img; $('pxAll').hidden = true; $('pxMain').hidden = false;
+  if (PX.i >= d.lines.length){                                    // aakhri: saar + sawal
+    $('pxCount').textContent = '✓ Page poora';
+    $('pxLine').textContent = '🌟 Saar'; $('pxMatlab').textContent = d.saar || '';
+    const w = $('pxWords'); w.textContent = '';
+    (d.sawal || []).forEach((q, k) => { const b = document.createElement('div'); b.className = 'pxQ'; b.textContent = (k + 1) + '. ' + q; w.appendChild(b); });
+    $('pxBar').style.width = '100%'; return;
+  }
+  const L = d.lines[PX.i];
+  $('pxCount').textContent = 'Line ' + (PX.i + 1) + ' / ' + d.lines.length;
+  $('pxBar').style.width = Math.round((PX.i + 1) / d.lines.length * 100) + '%';
+  // line mein kathin shabd ko highlight karo
+  const line = $('pxLine'); line.textContent = '';
+  let rest = L.text; const ws = (L.shabd || []).filter(s => s.word && L.text.includes(s.word));
+  while (rest){
+    let best = null, at = Infinity;
+    ws.forEach(s => { const k = rest.indexOf(s.word); if (k >= 0 && k < at){ at = k; best = s; } });
+    if (!best){ line.appendChild(document.createTextNode(rest)); break; }
+    line.appendChild(document.createTextNode(rest.slice(0, at)));
+    const m = document.createElement('mark'); m.textContent = best.word; m.onclick = () => pxWord(best); line.appendChild(m);
+    rest = rest.slice(at + best.word.length);
+  }
+  $('pxMatlab').textContent = L.matlab || '';
+  const w = $('pxWords'); w.textContent = '';
+  (L.shabd || []).forEach(s => { const b = document.createElement('button'); b.className = 'pxChip'; b.textContent = s.word; b.onclick = () => pxWord(s); w.appendChild(b); });
+}
+function pxWord(s, speak = true){
+  const $ = id => document.getElementById(id);
+  $('pxwW').textContent = s.word; $('pxwA').textContent = s.arth || ''; $('pxwE').textContent = s.english ? '↔ ' + s.english : '';
+  $('pxwU').textContent = s.udaharan ? 'Jaise: ' + s.udaharan : ''; $('pxWord').hidden = false;
+  clearTimeout(pxWord._t); pxWord._t = setTimeout(() => { $('pxWord').hidden = true; }, 20000);
+  if (speak && G.ready) sendText(`[Shabd] Bachche ne "${s.word}" dabaya. Matlab: ${s.arth}${s.english ? ' (' + s.english + ')' : ''}. ${cfg.level || ''} ke hisaab se 1-2 line mein ek pyaare udaharan ke saath samjhao.`);
+}
+function pxSpeakLine(){
+  const d = PX.data; if (!d || !G.ready) return;
+  if (PX.i >= d.lines.length) return sendText(`[Page poora] Saar: ${d.saar || ''}. Sawal: ${(d.sawal || []).join(' | ')}. Shabaashi do, saar 2 line mein bolo, phir pehla sawal poochho aur jawab ka intezaar karo.`);
+  const L = d.lines[PX.i];
+  sendText(`[Page line ${PX.i + 1}/${d.lines.length}] Likha hai: "${L.text}". Matlab: ${L.matlab}. Kathin shabd: ${(L.shabd || []).map(s => s.word + ' = ' + s.arth).join('; ') || 'koi nahi'}.
+Student: ${cfg.level || 'pata nahi'} (${levelGuide(cfg.level)}).
+Pehle line ko dheere, saaf padho (jis bhasha mein likhi hai). Phir apne shabdon mein samjhao, kathin shabd ka matlab batao, chhota udaharan do. Phir poochho "samajh aaya? aage chalein?". Bachcha haan/aage kahe to page_nav aage; na samjhe to aur aasaan karke dobara samjhao.`);
+}
+function pxGo(n){
+  const d = PX.data; if (!d) return { ok:false, error:'koi page khula nahi' };
+  PX.navAt = Date.now();
+  PX.i = Math.max(0, Math.min(d.lines.length, n)); pxRender(); pxSpeakLine();
+  return { ok:true, line: PX.i + 1, kul: d.lines.length };
+}
+function pageNav(a){
+  if (Date.now() - PX.navAt < 2500 && a.action !== 'line') return { ok:true, note:'ho gaya' };   // local "aage" se pehle hi chal chuka
+  const act = a.action;
+  if (act === 'aage') return pxGo(PX.i + 1);
+  if (act === 'peeche') return pxGo(PX.i - 1);
+  if (act === 'phir') return pxGo(PX.i);
+  if (act === 'line') return pxGo((parseInt(a.number, 10) || 1) - 1);
+  if (act === 'band'){ pxClose(); return { ok:true }; }
+  return { ok:false };
+}
+function setLevel(l){
+  const k = LEVELS.find(x => x.toLowerCase() === String(l || '').toLowerCase()) || (/^\d+$/.test(String(l)) ? 'Class ' + l : null);
+  if (!k || !LEVELS.includes(k)) return { ok:false, error:'level: LKG, UKG, Class 1-12, College' };
+  cfg.level = k; LS.set('jini_level', k); return { ok:true, level:k };
+}
+document.getElementById('pxClose').onclick = () => pxClose();
+document.getElementById('pxNext').onclick = () => pxGo(PX.i + 1);
+document.getElementById('pxPrev').onclick = () => pxGo(PX.i - 1);
+document.getElementById('pxAgain').onclick = () => pxGo(PX.i);
+document.getElementById('pxWord').onclick = () => { document.getElementById('pxWord').hidden = true; };
+document.getElementById('pxThumb').onclick = () => {
+  if (!PX.img) return;
+  document.getElementById('picT').textContent = 'Page ki photo';
+  const im = document.createElement('img'); im.className = 'wphoto'; im.alt = 'Page'; im.src = PX.img;
+  const box = document.getElementById('picI'); box.textContent = ''; box.appendChild(im); document.getElementById('picCard').hidden = false;
+};
+document.getElementById('pxListBtn').onclick = () => {
+  const d = PX.data; if (!d) return; const box = document.getElementById('pxAll'); box.textContent = '';
+  d.lines.forEach((L, k) => { const r = document.createElement('button'); r.className = 'pxRow' + (k === PX.i ? ' on' : ''); r.textContent = (k + 1) + '. ' + L.text; r.onclick = () => pxGo(k); box.appendChild(r); });
+  box.hidden = false; document.getElementById('pxMain').hidden = true;
+};
+document.getElementById('tPage').onclick = () => readPage({}).then(r => { if (r && r.ok === false && G.ready) sendText('[Page] ' + r.error); });
+
+/* =========================================================
+   MERE GAANE: apne MP3 gaane iPad mein (bina internet, asli spectrum)
+   ========================================================= */
+const SDB = { db:null };
+function sdb(){ if (SDB.db) return Promise.resolve(SDB.db);
+  return new Promise((res, rej) => { const r = indexedDB.open('jini_songs', 1); r.onupgradeneeded = () => r.result.createObjectStore('s', { keyPath:'id' }); r.onsuccess = () => res(SDB.db = r.result); r.onerror = () => rej(r.error); }); }
+const songsAll = () => sdb().then(db => new Promise(res => { const r = db.transaction('s').objectStore('s').getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => res([]); }));
+const songMeta = () => songsAll().then(a => a.map(s => ({ id:s.id, name:s.name, size:s.size })).sort((x, y) => x.name.localeCompare(y.name)));
+const prettyName = f => f.replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[_]+/g, ' ').replace(/\s*[\(\[]?(official|lyrical|full|video|song|audio|hd|320kbps|128kbps)[\)\]]?/gi, ' ').replace(/\s+/g, ' ').trim();
+async function addSongs(files){
+  try { navigator.storage && navigator.storage.persist && await navigator.storage.persist(); } catch(_){}
+  const db = await sdb(); let n = 0;
+  for (const f of files){
+    if (!/^audio\//.test(f.type) && !/\.(mp3|m4a|aac|wav|ogg)$/i.test(f.name)) continue;
+    await new Promise((res, rej) => { const t = db.transaction('s', 'readwrite'); t.objectStore('s').put({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: prettyName(f.name), size: f.size, type: f.type || 'audio/mpeg', blob: f, at: Date.now() }); t.oncomplete = res; t.onerror = () => rej(t.error); });
+    n++;
+  }
+  return n;
+}
+const normS = t => String(t || '').toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+async function findSongs(q){
+  const list = await songMeta(), qn = normS(q); if (!qn) return [];
+  const qw = qn.split(' ').filter(w => w.length > 1 && !/^(gaana|gana|song|chalao|bajao|play|ka|ki|ke|wala|wali)$/.test(w));
+  return list.map(s => { const n = normS(s.name); let sc = n.includes(qn) ? 5 : 0; qw.forEach(w => { if (n.includes(w)) sc += 1; }); return { ...s, sc: qw.length ? sc / Math.max(1, qw.length) + (n.includes(qn) ? 1 : 0) : 0 }; })
+    .filter(s => s.sc >= 0.5).sort((a, b) => b.sc - a.sc);
+}
+async function playMySong(a = {}){
+  const all = await songMeta();
+  if (!all.length) return { ok:false, error:'library khaali hai', note:'Settings → "🎵 Mere gaane" se MP3 daal sakte ho.' };
+  let pick;
+  if (a.shuffle || !a.query){ pick = all[Math.floor(Math.random() * all.length)]; }
+  else { const f = await findSongs(a.query); if (!f.length) return { ok:false, error:'library mein nahi mila', milte_julte: all.slice(0, 30).map(s => s.name) }; pick = f[0]; }
+  await playSongId(pick.id);
+  return { ok:true, chal_raha: pick.name, note:'Apni library se chal raha hai. Ek chhoti line bolo.' };
+}
+async function playSongId(id){
+  const db = await sdb();
+  const s = await new Promise(res => { const r = db.transaction('s').objectStore('s').get(id); r.onsuccess = () => res(r.result); r.onerror = () => res(null); });
+  if (!s) throw new Error('gaana nahi mila');
+  stopMusic(); specGraph(); sndCtx();
+  if (MUS.libUrl) URL.revokeObjectURL(MUS.libUrl);
+  MUS.libUrl = URL.createObjectURL(s.blob); MUS.libId = id;
+  musicC.src = MUS.libUrl; await musicC.play();
+  MUS.el = musicC; SPEC.real = true; SPEC.checkT = 0; MUS.playing = true; MUS.heard = ''; MUS.lib = true; MUS.song = '';
+  showMusic({ name: '🎵 ' + s.name }); S.base = 'khush'; setMood('hasna', 2000);
+}
+musicC.addEventListener('ended', async () => {                // library: agla gaana apne aap
+  if (!MUS.lib || !MUS.playing) return;
+  const all = await songMeta(); if (!all.length) return stopMusic();
+  const k = all.findIndex(s => s.id === MUS.libId); playSongId(all[(k + 1) % all.length].id).catch(() => stopMusic());
+});
+async function renderSongs(){
+  const box = document.getElementById('sgList'), q = normS(document.getElementById('sgFind').value);
+  const all = (await songMeta()).filter(s => !q || normS(s.name).includes(q));
+  box.textContent = '';
+  if (!all.length){ const p = document.createElement('p'); p.className = 'lpEmpty'; p.textContent = q ? 'Koi gaana nahi mila' : 'Abhi koi gaana nahi. "➕ Gaane daalo" dabao aur Files se MP3 chuno.'; box.appendChild(p); }
+  all.forEach(s => { const r = document.createElement('div'); r.className = 'lpRow';
+    const p = document.createElement('button'); p.textContent = '▶'; p.setAttribute('aria-label', 'Chalao'); p.onclick = () => playSongId(s.id).catch(e => showSub(e.message, 3000));
+    const sp = document.createElement('span'); sp.textContent = s.name; const sm = document.createElement('small'); sm.textContent = (s.size / 1048576).toFixed(1) + ' MB';
+    const d = document.createElement('button'); d.textContent = '🗑'; d.setAttribute('aria-label', 'Hatao');
+    d.onclick = async () => { if (!confirmTwice(d)) return; const db = await sdb(); await new Promise(res => { const t = db.transaction('s', 'readwrite'); t.objectStore('s').delete(s.id); t.oncomplete = res; }); renderSongs(); };
+    r.append(p, sp, sm, d); box.appendChild(r); });
+  const total = (await songMeta()).reduce((n, s) => n + s.size, 0), count = (await songMeta()).length;
+  let est = ''; try { const e = await navigator.storage.estimate(); est = ` · iPad mein ~${((e.quota - e.usage) / 1073741824).toFixed(1)} GB aur jagah`; } catch(_){}
+  document.getElementById('sgMeter').textContent = `${count} gaane · ${(total / 1048576).toFixed(0)} MB${est}`;
+}
+function confirmTwice(btn){ if (btn.dataset.arm && Date.now() - btn.dataset.arm < 3000) return true; btn.dataset.arm = Date.now(); btn.textContent = 'Pakka?'; setTimeout(() => { btn.textContent = '🗑'; delete btn.dataset.arm; }, 3000); return false; }
+document.getElementById('gSongs').onclick = () => { renderSongs(); document.getElementById('songPanel').hidden = false; };
+document.getElementById('sgClose').onclick = () => { document.getElementById('songPanel').hidden = true; };
+document.getElementById('sgFind').oninput = () => renderSongs();
+document.getElementById('sgAdd').onclick = () => document.getElementById('sgFile').click();
+document.getElementById('sgFile').onchange = async e => {
+  const files = [...e.target.files]; if (!files.length) return;
+  document.getElementById('sgMeter').textContent = files.length + ' gaane daal raha hoon…';
+  try { const n = await addSongs(files); showSub('🎵 ' + n + ' gaane library mein aa gaye!', 3000); } catch(err){ showSub('Gaane nahi daal paaya: ' + err.message, 5000); }
+  e.target.value = ''; renderSongs();
+};
+
 /* settings panel */
 const gset = document.getElementById('gset');
 function openSettings(msg){ withPin(() => openSettingsRaw(msg)); }
@@ -4438,6 +4788,8 @@ function openSettingsRaw(msg){
   document.getElementById('gKid').checked = cfg.kidSafe;
   document.getElementById('gChatty').value = cfg.chatty;
   document.getElementById('gStyle').value = cfg.style;
+  document.getElementById('gLevel').value = cfg.level;
+  document.getElementById('gExLang').value = cfg.explainLang;
   document.getElementById('gYtOff').checked = cfg.ytOff;
   document.getElementById('gPin').value = ''; document.getElementById('gPinOff').checked = false;
   document.getElementById('gTokUrl').value = cfg.tokenUrl; document.getElementById('gTokSec').value = cfg.tokenSecret;
@@ -4468,6 +4820,8 @@ document.getElementById('gSave').onclick = () => {
   cfg.kidSafe = document.getElementById('gKid').checked; LS.set('jini_kid', cfg.kidSafe ? '1' : '0');
   cfg.chatty = document.getElementById('gChatty').value; LS.set('jini_chatty', cfg.chatty);
   cfg.style = document.getElementById('gStyle').value; LS.set('jini_style', cfg.style);
+  cfg.level = document.getElementById('gLevel').value; LS.set('jini_level', cfg.level);
+  cfg.explainLang = document.getElementById('gExLang').value; LS.set('jini_exlang', cfg.explainLang);
   cfg.ytOff = document.getElementById('gYtOff').checked; LS.set('jini_ytoff', cfg.ytOff ? '1' : '0'); CHAT.quietUntil = 0; CHAT.ignored = 0;
   cfg.tokenUrl = document.getElementById('gTokUrl').value.trim(); LS.set('jini_tok_url', cfg.tokenUrl);
   cfg.tokenSecret = document.getElementById('gTokSec').value; LS.set('jini_tok_sec', cfg.tokenSecret);
@@ -4520,7 +4874,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
+window.__JINI = {PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
 requestAnimationFrame(frame);
 })();
 </script>
