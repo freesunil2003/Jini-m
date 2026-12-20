@@ -224,9 +224,10 @@
   #bImg{align-self:flex-end;width:30%;max-height:22%;object-fit:cover;border-radius:6px;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25);transform:rotate(2deg);margin-bottom:-6px}
   #bImg[hidden],#bEx[hidden]{display:none}
   #trow{display:flex;gap:8px;align-items:center;flex:none;min-width:0}
+  #tPage{flex:none;font:inherit;font-size:15px;font-weight:600;padding:9px 14px;border-radius:999px;border:1px solid var(--c-dim);background:transparent;color:var(--c);min-height:40px}
   #tNew{flex:none;font:inherit;font-size:15px;font-weight:600;padding:9px 14px;border-radius:999px;border:0;background:var(--c);color:#1a1300;min-height:40px}
   #subjects.only button:not(.keep){display:none}
-  @media (max-width:520px){ #tNew .lg{display:none} #tNew,#tExit{padding:9px 11px} }
+  @media (max-width:520px){ #tNew .lg,#tPage .lg{display:none} #tNew,#tExit,#tPage{padding:9px 11px} }
   #subjects .keep{border-color:var(--c-dim)}
   #board.welcome #bEx{display:none}
   .steps{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:.45em}
@@ -380,6 +381,13 @@
   #tapFix[hidden]{display:none}
   #tapFix b{font-size:26px;color:var(--c)}#tapFix small{font-size:15px;opacity:.75;max-width:80vw;text-align:center}
   #ytCard.ytWait{opacity:0;pointer-events:none}
+  #ytOpen{position:absolute;inset:0;z-index:2;border:0;font:inherit;font-weight:800;font-size:20px;color:#fff;background:linear-gradient(135deg,#E62117,#A3120C);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  #ytOpen[hidden]{display:none}#ytOpen small{font-weight:500;font-size:13px;opacity:.85}
+  #ytCard.outside{width:min(70vw,420px)}
+  #clState{position:absolute;right:14px;top:58px;z-index:4;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.45);color:#9BE59B;pointer-events:none}
+  #clState.paused{color:#FFE08A}#clState[hidden]{display:none}
+  #bBody li.talk{position:relative;text-shadow:0 0 calc(var(--lv,0) * 14px) rgba(255,224,138,.9)}
+  #bBody li.talk::before{content:'👉';position:absolute;left:-1.7em;top:.05em;transform:translateX(calc(var(--lv,0) * -6px));transition:transform .08s}
   #partyBanner{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9;font-family:Sora,system-ui,sans-serif;font-weight:800;font-size:clamp(20px,4.6vmin,40px);
     color:#1a1300;background:linear-gradient(90deg,#FFC24A,#FF8FA3,#FFC24A);background-size:200% 100%;padding:10px 26px;border-radius:999px;box-shadow:0 8px 30px rgba(255,194,74,.35);animation:shine 3s linear infinite;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
   #partyBanner[hidden],#daysPanel[hidden]{display:none}
@@ -483,6 +491,7 @@
     <div class="pxNav"><button id="pxPrev">◀ Peeche</button><button id="pxAgain">🔊 Phir se</button><button id="pxListBtn">📃 Poora page</button><button id="pxNext" class="main">Aage ▶</button></div>
     <div id="pxWord" hidden><b id="pxwW"></b><p id="pxwA"></p><small id="pxwE"></small><small id="pxwU"></small></div>
   </div>
+  <div id="clState" hidden></div>
   <article id="board">
     <div class="bhead"><div class="tag" id="bTag"></div><div id="bDate"></div></div>
     <div id="bPic" role="img" aria-label="Example ka chitra" hidden></div>
@@ -542,7 +551,7 @@
 <div id="partyBanner" hidden></div>
 <button id="tapFix" hidden>👆 <b>Ek baar screen chhoo do</b><small>iPad ne JINI ki awaaz/mic rok diya tha, chhoote hi wapas chalu</small></button>
 <div id="ytCard" hidden>
-  <div id="ytBox"><div id="ytFrame"></div><button id="ytHint">▶ Tap karke chalao</button></div>
+  <div id="ytBox"><div id="ytFrame"></div><button id="ytHint">▶ Tap karke chalao</button><button id="ytOpen" hidden>▶ YouTube pe chalao<small>Ye gaana sirf YouTube pe chalta hai</small></button></div>
   <div class="ytBar"><span class="yi">▶</span><b id="ytTitle"></b><button id="ytSize" aria-label="Bada/chhota">⤢</button><button id="ytNext" aria-label="Agla">⏭</button><button id="ytStop" aria-label="Band karo">⏹</button></div>
 </div>
 <div id="faceLearn" hidden><div class="flBox"><div id="flRing"><span>🙂</span></div><p id="flMsg">Seedha mere taraf dekho</p><small>Chehre ka naksha sirf isi iPad pe rehta hai</small></div></div>
@@ -717,7 +726,7 @@
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v40 · 19 Dec 2026';
+const JINI_VERSION = 'v43 · 20 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -1122,7 +1131,7 @@ let custom = null, stepIdx = 0;          // a photographed question solved step 
 const sawalBtn = document.createElement('button'); sawalBtn.textContent = '📷 Sawal'; sawalBtn.hidden = true; sawalBtn.className = 'keep';
 sawalBtn.onclick = () => { if (custom){ curSub = '📷 Sawal'; renderLesson(); } };
 const vishayBtn = document.createElement('button'); vishayBtn.textContent = '📚 Vishay'; vishayBtn.className = 'keep'; vishayBtn.hidden = true;
-vishayBtn.onclick = () => { custom = null; boardPic = null; if (G.teach) G.teach.active = false; curSub = ''; renderLesson(); };   // sawal hatao, subject list dikhao
+vishayBtn.onclick = () => { clStop(); custom = null; boardPic = null; if (G.teach) G.teach.active = false; curSub = ''; renderLesson(); };   // sawal hatao, subject list dikhao
 subjWrap.prepend(sawalBtn, vishayBtn);
 document.getElementById('tNew').onclick = () => {
   if (G.ready){ sendText('[Note] User board pe naya sawal dikhana chahta hai. look_with_camera purpose sawal bulao.'); return; }
@@ -1157,13 +1166,13 @@ function renderLesson(){
     if (custom.fresh){ custom.fresh = false; const bd = $('board'); bd.classList.remove('fresh'); void bd.offsetWidth; bd.classList.add('fresh'); bd.scrollTop = 0; }
     custom.upto = Math.max(custom.upto || 0, stepIdx);                    // teacher jitna likh chuka, utna board pe rehta hai
     const lastStep = custom.upto === n - 1;
-    $('bTag').textContent = `STEP ${stepIdx+1}/${n}`;
+    $('bTag').textContent = custom.hideAll ? `${n} STEPS` : `STEP ${stepIdx+1}/${n}`;
     $('bDate').textContent = 'Dinank: ' + new Date().toLocaleDateString('hi-IN', { day:'numeric', month:'short', year:'numeric' });
     $('bTitle').textContent = custom.title;
     const esc = t => String(t).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[ch]);
     const mark = t => esc(t).replace(/\*([^*]{1,40})\*/g, '<span class="mk">$1</span>');      // *zaroori shabd* laal marker se
     const ol = document.createElement('ol'); ol.className = 'steps';
-    custom.steps.slice(0, custom.upto + 1).forEach((st, k) => {
+    custom.steps.slice(0, custom.hideAll ? 0 : custom.upto + 1).forEach((st, k) => {
       const li = document.createElement('li'); li.className = k === stepIdx ? 'now' : 'done';
       if (k === custom.upto && custom.written !== k){ li.dataset.write = st; li.dataset.html = mark(st); }   // naya step: likhte hue dikhao
       else li.innerHTML = mark(st);
@@ -1213,7 +1222,7 @@ function writeLine(li, done){                       // marker se ek-ek akshar li
   const chars = [...txt]; let i = 0;
   const pen = document.createElement('span'); pen.className = 'pen';
   const span = document.createElement('span'); li.append(span, pen);
-  const step = Math.max(1, Math.round(chars.length / 45));
+  const step = Math.max(1, Math.round(chars.length / Math.min(110, Math.max(45, chars.length * 1.6))));   // teacher ki raftaar: lambi line dheere, ~2-3 sec
   const tick = () => {
     if (!li.isConnected) return;
     i += step; span.textContent = chars.slice(0, i).join('').replace(/\*/g, '');
@@ -1230,9 +1239,112 @@ function boardLoading(url){
   if (S.mode !== 'tutor') setMode('tutor'); else renderLesson();
   setMood('sochna', 6000);
 }
+/* =========================================================
+   CLASS CONDUCTOR: board aur awaaz ek saath (sync)
+   App khud class chalata hai: step likhna TABHI shuru jab JINI us step pe bolna shuru kare,
+   ek step = ek chhoti baat, awaaz khatam -> chhota viraam -> agla step. Bachcha bole/rokne ko kahe to ruk jaata hai.
+   ========================================================= */
+const CL = { on:false, i:0, phase:'idle', gen:0, waitAudio:false, writeT:0, sentAt:0, retry:0, heardQ:false };
+function clStart(){
+  CL.on = true; CL.i = 0; CL.gen++; CL.phase = 'intro'; CL.heardQ = false;
+  if (G.teach) G.teach.active = false;
+  clBadge();
+}
+function clStop(){ CL.on = false; CL.phase = 'idle'; CL.gen++; CL.waitAudio = false; clearTimeout(CL.writeT); clBadge(); document.querySelectorAll('#bBody li.talk').forEach(l => l.classList.remove('talk')); }
+function clBadge(){
+  const b = document.getElementById('clState'); if (!b) return;
+  b.hidden = !CL.on; b.textContent = CL.phase === 'paused' ? '⏸ Ruka hua · "aage" bolo' : CL.phase === 'wait' ? '🙋 Tumhara jawab…' : CL.phase === 'done' ? '✓ Poora hua' : '🔊 Class chal rahi hai';
+  b.classList.toggle('paused', CL.phase === 'paused');
+}
+function clStep(i, why){
+  if (!custom || !CL.on) return;
+  const n = custom.steps.length;
+  CL.i = Math.max(0, Math.min(n, i)); CL.gen++; const g = CL.gen;
+  if (CL.i >= n) return clFinish();
+  CL.phase = 'speak'; CL.waitAudio = true; CL.sentAt = Date.now(); CL.retry = 0; clBadge();
+  const st = custom.steps[CL.i];
+  sendText(`[Board step ${CL.i + 1}/${n}${why ? ' · ' + why : ''}] Board pe ABHI ye likha ja raha hai: "${st.replace(/\*/g, '')}".
+SIRF isi step ko teacher ki tarah 2-3 chhoti line mein samjhao (${cfg.level || 'student'}: ${levelGuide(cfg.level)}). Roz ki zindagi ki ek misaal do.
+Agle step ki baat mat karo, go_to_step mat bulao, board khud aage badhega.${(CL.i + 1) % 3 === 0 && CL.i < n - 1 ? ' Is step ke baad ek chhota sawaal poochho ("?" pe khatam karo).' : ''}`);
+  // awaaz shuru na ho to bhi 2.5 sec baad likhna shuru (taaki board khaali na rahe)
+  clearTimeout(CL.writeT); CL.writeT = setTimeout(() => { if (g === CL.gen && CL.waitAudio){ CL.waitAudio = false; clReveal(); } }, 2500);
+}
+function clReveal(){                         // board pe step likho (JINI ke bolne ke saath)
+  if (custom) custom.hideAll = false;
+  stepIdx = CL.i; curSub = '📷 Sawal'; boardPic = null;
+  if (S.mode !== 'tutor') setMode('tutor'); else renderLesson();
+  S.tLookX = 0.7; S.tLookY = 0.4;
+  const li = document.querySelector('#bBody li.now'); if (li) li.classList.add('talk');
+}
+// playPCM se: is turn ki pehli awaaz aayi
+function clAudioStart(){ if (CL.on && CL.waitAudio){ CL.waitAudio = false; clearTimeout(CL.writeT); clReveal(); } }
+// har turn ke aakhir mein: awaaz poori bajne do, phir agla kadam
+function clTurnDone(askedQ, jiniSpoke){
+  if (!CL.on) return;
+  const g = CL.gen;
+  if (CL.phase === 'intro'){ waitDrain(g, () => clStep(0)); return; }
+  if (CL.phase === 'paused' || CL.phase === 'done') return;
+  if (CL.phase === 'wait'){                                              // bachche ne jawab diya aur JINI ne us pe bol diya: aage
+    if (jiniSpoke && (CL.lastHeard || 0) > CL.waitAt && !askedQ) waitDrain(g, () => { if (CL.phase === 'wait') clStep(CL.i + 1); }, 1200);
+    return;
+  }
+  if (CL.phase === 'speak'){
+    if (CL.userCut){ CL.userCut = false; CL.phase = 'wait'; CL.waitAt = 0; clBadge(); return; }   // bachche ne beech mein poochha: pehle jawab
+    if (askedQ){ CL.phase = 'wait'; CL.waitAt = Date.now(); clBadge(); return; }                 // sawaal poochha: jawab ka intezaar
+    if (!jiniSpoke) return;
+    waitDrain(g, () => clStep(CL.i + 1), 900);
+  }
+}
+function waitDrain(g, fn, gap = 700){
+  const t0 = Date.now();
+  const tick = () => {
+    if (g !== CL.gen || !CL.on) return;
+    if (isPlaying(0.05) && Date.now() - t0 < 30000) return setTimeout(tick, 150);
+    setTimeout(() => { if (g === CL.gen && CL.on && !S.talking) fn(); else if (g === CL.gen && CL.on) setTimeout(tick, 400); }, gap);
+  };
+  tick();
+}
+function clFinish(){
+  CL.phase = 'done'; clBadge();
+  stepIdx = custom.steps.length - 1; custom.upto = stepIdx; renderLesson();
+  document.querySelectorAll('#bBody li.talk').forEach(l => l.classList.remove('talk'));
+  const isSawal = !!custom.img || /[=\d]/.test(custom.title);
+  sendText(`[Board poora] ${isSawal ? 'Jawab' : 'Saar'}: ${custom.answer || '-'}.${custom.homework ? ' Homework: ' + custom.homework + '.' : ''} Ek line mein saar bolo, shabaashi do, aur samajh check karne ke liye EK chhota sawaal poochho.`);
+  setTimeout(() => { if (CL.phase === 'done') clStop(); }, 4000);
+}
+// bachche ke bol: ruko / aage / phir se / peeche (turant)
+function clHear(txt){
+  if (!CL.on) return;
+  if (String(txt).trim()) CL.lastHeard = Date.now();
+  CL.heard = ((CL.heard || '') + ' ' + txt).toLowerCase().slice(-60);
+  const h = ' ' + CL.heard.replace(/[.,!?।]/g, ' ') + ' ';
+  const hit = re => re.test(h) && ((CL.heard = ''), true);
+  if (hit(/\s(ruko|rukiye|ruk|रुको|रुकिए|pause|wait|ek minute)\s/)){ CL.phase = 'paused'; CL.gen++; clBadge(); return; }
+  if (hit(/\s(phir se|fir se|dobara|repeat|फिर से|दोबारा)\s/)){ clStep(CL.i, 'dobara, aur aasaan karke'); return; }
+  if (hit(/\s(peeche|piche|pichla|back|पीछे|पिछला)\s/)){ clStep(CL.i - 1); return; }
+  if (CL.phase === 'paused' && hit(/\s(aage|chalo|continue|shuru|आगे|चलो)\s/)){ clStep(CL.i + 1); return; }
+  if (CL.phase === 'speak') CL.userCut = true;                            // beech mein kuch poochha: JINI jawab dega, phir aage
+}
+// bolte waqt board ki line JINI ki awaaz ke saath "chamakti" hai
+(function clPulse(){
+  const li = CL.on && document.querySelector('#bBody li.talk');
+  if (li){ let lv = 0; try { const d = new Uint8Array(64); G.analyser.getByteTimeDomainData(d); for (const v of d) lv = Math.max(lv, Math.abs(v - 128)); } catch(_){}
+    li.style.setProperty('--lv', Math.min(1, lv / 40).toFixed(2)); }
+  requestAnimationFrame(clPulse);
+})();
+// awaaz shuru na hui to ek baar dobara bolo, phir chupchaap aage
+setInterval(() => {
+  if (!CL.on || CL.phase !== 'speak' || !CL.waitAudio && Date.now() - CL.sentAt < 20000) return;
+  if (CL.waitAudio && Date.now() - CL.sentAt > 9000){
+    if (CL.retry++ < 1 && G.ready){ CL.sentAt = Date.now(); clStep(CL.i, 'dobara'); }
+    else { CL.waitAudio = false; clReveal(); waitDrain(CL.gen, () => clStep(CL.i + 1), 3000); }
+  }
+}, 1000);
+
 const onSteps = () => curSub === '📷 Sawal' && custom;
 const onWelcome = () => !onSteps() && !LESSONS[curSub];
 document.getElementById('tPrev').onclick = () => {
+  if (CL.on && onSteps()){ clStep(CL.i - 1); return; }
   if (onWelcome()) return;
   if (!onSteps()) boardPic = null;
   if (onSteps()) stepIdx = Math.max(0, stepIdx - 1);
@@ -1240,6 +1352,7 @@ document.getElementById('tPrev').onclick = () => {
   renderLesson(); S.tLookX = -1;
 };
 document.getElementById('tNext').onclick = () => {
+  if (CL.on && onSteps()){ clStep(CL.i + 1); return; }
   if (onWelcome()) return;
   if (!onSteps()) boardPic = null;
   if (onSteps()) stepIdx = Math.min(custom.steps.length - 1, stepIdx + 1);
@@ -1250,6 +1363,7 @@ document.getElementById('tSpeak').onclick = () => {
   if (onWelcome()){ if (G.ready) sendText('User class mein hai. Pyaar se poochho aaj kya padhna hai, ya kehna ki sawal ki photo dikhaye.'); else speak('Bolo, aaj kya padhna hai?', 'khush'); return; }
   if (onSteps()){
     const st = custom.steps[stepIdx];
+    if (G.ready && custom){ if (!CL.on) clStart(); CL.phase = 'speak'; clStep(stepIdx, 'dobara'); return; }
     if (G.ready){
       G.teach = { active:true, visited:new Set([...Array(stepIdx + 1).keys()]), nudges:0 };
       sendText(`Board pe "${custom.title}" ka step ${stepIdx+1} khula hai: ${st}. Ise aasaan bhasha mein 2-3 line mein samjhao, phir aage ke saare steps ek-ek karke go_to_step ke saath samjhao.`);
@@ -1263,7 +1377,7 @@ document.getElementById('tSpeak').onclick = () => {
 };
 
 document.getElementById('tExit').onclick = () => {
-  if (G.teach) G.teach.active = false; try { pxClose(); } catch(_){}
+  if (G.teach) G.teach.active = false; try { pxClose(); } catch(_){} clStop();
   setMode('face');
   if (G.ready) sendText('[Note] User ne class band kar di. Ek line mein bye bolo, aur poochho aur kuch chahiye.');
 };
@@ -1890,15 +2004,16 @@ COMMANDS
 - "padhai" ya "tutor": set_mode tutor, aur poochho kya padhna hai. Tum Maths, Science, Social Studies, English, Hindi aur Sanskrit padhate ho.
 - Padhai ka koi bhi NAYA sawal (bolke poochha ho ya photo se), hamesha show_steps se board pe likho; purane lesson board pe mat chhodo.
   TUM SCHOOL KE TEACHER HO aur board pe class le rahe ho. Tareeka:
-  1) Pehle ek line mein batao aaj kya padhenge, aur show_steps se poora topic board pe likho (zaroori shabd *star* mein, jaise *90°*).
-  2) Har step pe go_to_step bulao (board pe wahi line likhi jaati hai), use teacher ki tarah 2-3 line mein samjhao, roz ki zindagi ki misaal do.
+  1) Sabse pehle show_steps se poora topic board pe do (3-8 chhote steps, zaroori shabd *star* mein, jaise *90°*). Uske baad sirf EK line bolo.
+  2) Board KHUD chalta hai: har "[Board step k/n]" sandesh pe sirf USI step ko 2-3 chhoti line mein samjhao, misaal do, aur ruk jao.
+     Agla step tum shuru mat karo, go_to_step mat bulao; board tumhari awaaz khatam hote hi agla step bhejega. Isse likhna aur bolna saath chalte hain.
+     Bachcha beech mein kuch poochhe to pehle uska jawab do; "ruko" bole to ruk jao.
   3) Example ko dikhao, ZYADATAR show_photo se asli rangeen photo (jaanwar, paudha, phal, sharir ka ang, jagah, machine, roz ki cheezein jaise ghadi ki suiyon se angle, pizza se fraction).
      show_picture sirf tab jab asli photo se baat na samjhe (geometry ki naap, graph, hisaab ka diagram) — tab bade labels, 3-6 cheezein, bheed nahi.
   4) 2-3 step ke baad ek chhota sawaal poochho (sawaal "?" pe khatam karo) aur jawab ka intezaar karo. Sahi ho to shabaashi, galat ho to pyaar se sudharo, phir agla step.
   5) Aakhir mein saar batao aur homework do (show_steps ke homework field mein).
   Koi topic poochhe (jaise "types of angles samjhao") to bhi PEHLE show_steps se board pe likho, phir bolna shuru karo.
-  "Ready?" ya "shuru karein?" mat poochho. Step 1 se aakhri step tak bina ruke ek-ek karke samjhao (har step se pehle go_to_step),
-  aur aakhri step ke baad hi chhota sawaal poochho. Jahan chitra madad kare wahan show_picture bhi bulao.
+  "Ready?" ya "shuru karein?" mat poochho. Jahan chitra madad kare wahan show_picture bhi bulao.
 - "ye sawal samjhao" / "is sawal ko dekho": look_with_camera purpose sawal. Photo milne par sawal dhyan se padho.
   show_steps se board pe steps likho (har step ek chhoti line, 3 se 8 steps, answer alag). Phir step 1 se shuru karke
   har step par go_to_step bulao aur use 1-2 line mein bolke samjhao. End mein jawab batao aur poochho samajh aaya ya nahi.
@@ -1930,7 +2045,7 @@ COMMANDS
   Text ho to padh ke matlab batao; padhai ka sawal ho to show_steps ki peshkash.
   "photo kheecho" / "selfie lo" -> take_photo; "smile pe photo lo" -> take_photo smile true; "photos dikhao" -> open_gallery.
   "camera band karo" -> ai_camera on false. AI camera khula ho to look_with_camera mat bulao, live tasveer hi kaafi hai.
-- GAANE: koi bhi gaana maange -> PEHLE play_my_song (user ki apni library). Na mile to: filmi/Bollywood gaana -> play_music (radio, kyunki YouTube filmi gaane app mein chalne nahi deta); bachchon ki poem, kahani, cartoon gaana, bhajan, padhaai ka video -> play_youtube. Sirf mood/genre -> play_music. "band karo"/"agla" app khud turant kar deta hai.
+- GAANE: koi bhi gaana maange -> PEHLE play_my_song (user ki apni library). Na mile aur user ne KHAAS gaana maanga ho -> play_youtube. Agar YouTube app ke andar na chale to screen pe "▶ YouTube pe chalao" button aata hai: user ko use dabane ko kaho (gaana YouTube pe poora chalega). Radio tabhi jab user mood/singer ka radio maange. Kabhi mat kaho ki wahi gaana chal raha hai jab radio chal raha ho; bachchon ki poem, kahani, cartoon gaana, bhajan, padhaai ka video -> play_youtube. Sirf mood/genre -> play_music. "band karo"/"agla" app khud turant kar deta hai.
 - PAGE SAMJHANA: "ye page/paragraph/kavita samjhao", "line by line samjhao" -> read_page (look_with_camera nahi). Har "[Page line ...]" sandesh pe: pehle line padho, phir student ki class ke hisaab se samjhao, kathin shabd batao, poochho "aage chalein?". "aage/haan" -> page_nav aage, "peeche" -> peeche, "phir se" -> phir, "line 5" -> line 5. Kisi shabd ka matlab poochhe -> explain_word aur bolkar samjhao. Class pata na ho to pehli baar poochh lo (set_student_level).
   Abhi student ki class: ${cfg.level || 'pata nahi'}. ${levelGuide(cfg.level)}
 - RAAT: Good night ke baad bhi user soye JINI ko bol sakta hai "JINI, subah 6 baje ka alarm lagao" (alarm lag jaata hai, JINI nahi jaagta). Poochhe to ye bata do.
@@ -1982,7 +2097,7 @@ const TOOLS = [{ functionDeclarations: [
     parameters:{ type:'OBJECT', properties:{ fact:{ type:'STRING' } }, required:['fact'] } },
   { name:'get_weather', description:'Mausam laao: abhi ka temperature, haal, aur 5 din ka forecast. Mausam ke har sawaal pe pehle ye bulao.',
     parameters:{ type:'OBJECT', properties:{ city:{ type:'STRING', description:'Sirf tab jab user kisi aur shahar ka mausam poochhe' } } } },
-  { name:'play_music', description:'Internet radio pe gaane chalao. query = gaayak, mood ya genre (jaise "arijit", "bhajan", "lofi", "bollywood"). Kisi khaas gaane ka naam ho to song mein do, uske liye YouTube ka button bhi dikhega.',
+  { name:'play_music', description:'Internet RADIO (live station, koi khaas gaana nahi chuna ja sakta). query = gaayak, mood ya genre ("arijit", "bhajan", "lofi", "bollywood"). Khaas gaana maanga ho to song mein naam do, par radio wahi gaana nahi bajata.',
     parameters:{ type:'OBJECT', properties:{ query:{ type:'STRING' }, song:{ type:'STRING' } } } },
   { name:'read_page', description:'Kitaab/copy ka PAGE line-by-line samjhao ("ye page samjhao", "is page ko line by line samjhao", "ye paragraph/kavita samjhao"). Photo leke page sahi-sahi padhta hai aur board pe ek-ek line dikhata hai.',
     parameters:{ type:'OBJECT', properties:{ kaise:{ type:'STRING', enum:['line','saar'], description:'line = ek-ek line (default), saar = pehle poore page ka saar' }, back_camera:{ type:'BOOLEAN' } } } },
@@ -2219,6 +2334,7 @@ function stopAudio(){
 }
 function playPCM(data){
   if (!G.outCtx) return;
+  clAudioStart();
   const bin = atob(data), n = bin.length >> 1, f = new Float32Array(n);
   for (let i = 0; i < n; i++){ let v = bin.charCodeAt(2*i) | (bin.charCodeAt(2*i+1) << 8); if (v >= 32768) v -= 65536; f[i] = v / 32768; }
   const buf = G.outCtx.createBuffer(1, n, 24000); buf.copyToChannel(f, 0);
@@ -2410,6 +2526,7 @@ function onServer(m){
     if (sc.inputTranscription.text.trim()){ G.awaiting = Date.now(); G.userTalked = true; G.lastTalk = Date.now(); S.lastAct = performance.now(); }
     if (G.teach && /ruko|ruk jao|bas karo|stop|band karo|रुको|बस/i.test(G.inText + sc.inputTranscription.text)) G.teach.active = false;
     if (!G.inText.trim() && sc.inputTranscription.text.trim() && !S.asleep) emoContextOnSpeak();
+    if (CL.on) clHear(sc.inputTranscription.text);
     if (PX.open && PX.data){                            // page: "aage/peeche/phir se" turant
       PX.heard = ((PX.heard || '') + ' ' + sc.inputTranscription.text).toLowerCase().slice(-60);
       const h = ' ' + PX.heard.replace(/[.,!?।]/g, ' ') + ' ';
@@ -2444,13 +2561,14 @@ function onServer(m){
   }
   if (sc.turnComplete){
     const askedQ = /\?\s*$/.test(G.outText.trim());          // teacher ne sawaal poochha: jawab ka intezaar
-    if (S.mode === 'tutor' && G.outText.length > 110 && (!custom || Date.now() - custom.at > 90000) && Date.now() - (G.boardNudge || 0) > 60000){
+    if (S.mode === 'tutor' && !CL.on && G.outText.length > 110 && (!custom || Date.now() - custom.at > 90000) && Date.now() - (G.boardNudge || 0) > 60000){
       G.boardNudge = Date.now();                    // class mein bol raha hai par board khaali/purana hai
       setTimeout(() => sendText('[Note] Board pe abhi tumhara topic nahi likha hai. Jo samjha rahe ho use turant show_steps se board pe likho, phir step 1 se aakhri step tak go_to_step ke saath samjhao.'), 500);
     }
+    clTurnDone(askedQ, G.outText.trim().length > 0);
     G.inText = ''; G.outText = ''; G.userTalked = false;
     const T = G.teach;
-    if (T && T.active && custom){
+    if (T && T.active && custom && !CL.on){
       const n = custom.steps.length, next = [...Array(n).keys()].find(i => !T.visited.has(i));
       if (next === undefined) T.active = false;
       else if (!askedQ && !(T.lastN === next && Date.now() - T.lastAt < 9000) && T.nudges++ < n + 4 && (T.lastN = next, T.lastAt = Date.now())) setTimeout(() => { if (T.active && G.teach === T && !T.visited.has(next)) sendText('[Note] Step ' + (next+1) + ' abhi baaki hai: "' + custom.steps[next] + '". go_to_step ' + (next+1) + ' bulao aur ise 1-2 line mein samjhao.'); }, 700);
@@ -2482,10 +2600,12 @@ async function handleTools(calls){
           if (G.teach) G.teach.active = false;                                          // purane topic ki yaad-dihaani band
           document.getElementById('quizCard').hidden = true; document.getElementById('hwCard').hidden = true;
           custom = { title:String(a.title || 'Sawal'), steps, answer:String(a.answer || ''), homework:String(a.homework || '').slice(0, 160), img, at:Date.now(), upto:0, written:-1, fresh:true }; stepIdx = 0; curSub = '📷 Sawal'; boardPic = null; boardCap = '';
-          G.teach = { active:true, visited:new Set([0]), nudges:0 }; logStudy('topic', custom.title); if (S.mode !== 'tutor') setMode('tutor'); else renderLesson(); res = { ok:true, total_steps:steps.length }; }
+          custom.upto = 0; custom.written = -1; custom.hideAll = true; logStudy('topic', custom.title); if (S.mode !== 'tutor') setMode('tutor'); else renderLesson(); clStart();
+          res = { ok:true, total_steps:steps.length, note:'Board taiyaar. Abhi SIRF ek chhoti line bolo ("Chalo, aaj ' + custom.title + ' samajhte hain!"). Steps mat samjhao: board khud "[Board step ...]" sandesh bhejega, har sandesh pe sirf wahi step samjhana.' }; }
       }
       else if (c.name === 'go_to_step'){
         if (!custom) res = { ok:false, error:'pehle show_steps' };
+        else if (CL.on){ const k = (parseInt(a.step, 10) || 1) - 1; if (k !== CL.i) clStep(k); res = { ok:true, note:'Board khud chal raha hai; [Board step] sandesh ka intezaar karo.' }; }
         else { stepIdx = Math.max(0, Math.min(custom.steps.length - 1, (parseInt(a.step, 10) || 1) - 1)); curSub = '📷 Sawal'; if (G.teach) G.teach.visited.add(stepIdx); if (S.mode !== 'tutor') setMode('tutor'); else renderLesson(); S.tLookX = 0.6; }
       }
       else if (c.name === 'set_user_name' && a.name){ MEM.name = String(a.name).trim().slice(0, 40); saveMem(); setMood('hasna', 2000); }
@@ -2543,7 +2663,7 @@ async function handleTools(calls){
       else if (c.name === 'list_alarms') res = { ok:true, ...alarmsForGemini() };
       else if (c.name === 'delete_alarm'){ const x = delAlarm(a.which); res = x ? { ok:true, hataya:x.label } : { ok:false, error:'aisa alarm nahi mila', ...alarmsForGemini() }; }
       else if (c.name === 'get_weather'){ const w = await fetchWeather(!!a.city, a.city); res = { ok:true, ...w, chaand: moonInfo() }; delete res.chaand.phase; if (S.mode === 'night') renderNight(); }
-      else if (c.name === 'play_music') res = { ...(await playMusic(a.query, a.song)), note:'Gaana chal raha hai. Bas ek chhoti line bolo. Gaane ke beech user bole to dhyan se suno.' };
+      else if (c.name === 'play_music') res = { ...(await playMusic(a.query, a.song)), note: a.song ? `Radio LIVE hai: "${a.song}" hi bajega ye pakka nahi, us station pe jo chal raha hai wahi bajega. User ko saaf ek line mein batao ("ye gaana seedha nahi chala sakta, ${a.query || 'isi tarah'} ka radio chala diya"), aur kaho ki exact gaana chahiye to MP3 Settings → Mere gaane mein daal dein. Jhooth mat bolo ki wahi gaana chal raha hai.` : 'Radio chal raha hai. Ek chhoti line bolo. Gaane ke beech user bole to dhyan se suno.' };
       else if (c.name === 'stop_music'){ stopMusic(); }
       else if (c.name === 'play_youtube'){
         if (cfg.kidSafe && cfg.ytOff) res = { ok:false, error:'YouTube band hai (Settings)' };
@@ -4465,7 +4585,8 @@ async function playYouTube(a){
   if (a.video_id && /^[\w-]{11}$/.test(a.video_id)) list = [{ id: a.video_id, title: a.title || q || 'YouTube', channel:'' }];
   else { if (!q) throw new Error('kya chalana hai?'); list = await ytSearch(q); }
   if (!list.length) throw new Error('YouTube pe kuch nahi mila');
-  stopMusic(); YT.list = list; YT.idx = 0; YT.q = q; YT.retry = 0; MUS.heard = '';
+  stopMusic(); YT.list = list; YT.idx = 0; YT.q = q; YT.retry = 0; MUS.heard = ''; YT.first = list[0];
+  document.getElementById('ytCard').classList.remove('outside'); document.getElementById('ytOpen').hidden = true;
   await ytApi();
   ytLoad();
   return { ok:true, chal_raha: decodeHtml(list[0].title), channel: list[0].channel, note:'YouTube app ke andar chal raha hai. Ek chhoti line bolo.' };
@@ -4495,9 +4616,9 @@ function ytLoad(){
         onError: e => {
           const code = YT.lastErr = e && e.data;
           if (code === 152 || code === 153){                    // pehchaan wali dikkat: har video pe hogi, baar-baar mat aazmao
-            stopMusic(); showSub('YouTube ne is iPad pe player rok diya (error ' + code + '). Safari se JINI khol ke dekho, ya radio chala deta hoon.', 8000);
-            if (YT.q) playMusic(YT.q, '').catch(() => {}); return;
+            ytOutside(code); return;
           }
+          if ((code === 101 || code === 150) && YT.idx === 0){ ytAllFailed(); return; }   // sabse sahi gaana hi rukaa: seedha YouTube pe chalane ka button
           YT.idx++; if (YT.idx < YT.list.length) ytLoad(); else ytAllFailed();
         }
       } });
@@ -4508,21 +4629,21 @@ function ytLoad(){
 // saare video ne bahar chalne se mana kiya (aksar badi music company ke): lyrical/audio/cover version dhoondho, phir radio
 async function ytAllFailed(){
   if (YT.q){ const lib = (await findSongs(YT.q))[0]; if (lib){ showSub('YouTube ne roka, apni library se chala raha hoon 🎵', 4000); return playSongId(lib.id).catch(() => {}); } }
-  const tries = ['lyrical'];
-  const next = tries[YT.retry || 0];
-  if (next && YT.q){
-    YT.retry = (YT.retry || 0) + 1;
-    document.getElementById('ytTitle').textContent = 'Dusra version dhoondh raha hoon…';
-    try { const l = await ytSearch(YT.q + ' ' + next); if (l.length){ YT.list = l; YT.idx = 0; ytLoad(); return; } } catch(_){}
-    return ytAllFailed();
-  }
-  const code = YT.lastErr;
-  stopMusic();
-  if (G.ready) sendText(`[YouTube] "${YT.q}" YouTube ne app ke andar chalne nahi diya (error ${code}, gaane ke maalik ki rok). Radio chala raha hoon. User ko ek line mein batao, aur kaho ki ye gaana MP3 ke roop mein Settings → "Mere gaane" mein daal dein to hamesha chalega.`);
-  showSub(code === 101 || code === 150 ? 'Is gaane ke saare video YouTube ne bahar chalane se rok rakhe hain (error ' + code + ') 😕 Radio chala deta hoon.' : 'YouTube video nahi chala (error ' + code + '). Radio chala deta hoon.', 8000);
-  if (YT.q) playMusic(YT.q, '').catch(() => {});
+  ytOutside(YT.lastErr);
 }
-function ytStop(){ try { YT.player && YT.player.stopVideo && YT.player.stopVideo(); } catch(_){} document.getElementById('ytCard').hidden = true; }
+// Desktop JINI jaisa: gaana poori YouTube website/app pe (wahan maalik ki rok nahi lagti). iPad naya page sirf TAP se kholne deta hai.
+function ytOutside(code){
+  const v = YT.first || YT.list[0]; if (!v) return stopMusic();
+  stopEls(); MUS.playing = false; MUS.el = null; document.getElementById('musicCard').hidden = true;
+  const card = document.getElementById('ytCard'); card.hidden = false; card.classList.remove('ytWait'); card.classList.add('outside');
+  document.getElementById('ytTitle').textContent = decodeHtml(v.title || YT.q).slice(0, 80);
+  const go = document.getElementById('ytOpen'); go.hidden = false;
+  go.onclick = e => { e.stopPropagation(); window.open('https://www.youtube.com/watch?v=' + encodeURIComponent(v.id), '_blank'); ytStop(); showSub('YouTube pe chal raha hai. Wapas aane ke liye JINI app kholo 🙂', 5000); };
+  try { YT.player && YT.player.stopVideo && YT.player.stopVideo(); } catch(_){}
+  if (G.ready) sendText(`[YouTube] "${decodeHtml(v.title || YT.q)}" JINI ke andar nahi chal sakta (gaane ke maalik ki rok, error ${code}). Screen pe bada button "▶ YouTube pe chalao" aa gaya hai: user use ek baar dabaye to gaana YouTube pe poora chalega. Ek line mein yahi batao.`);
+  clearTimeout(ytOutside._t); ytOutside._t = setTimeout(() => { if (card.classList.contains('outside')) ytStop(); }, 60000);
+}
+function ytStop(){ document.getElementById('ytCard').classList.remove('outside'); document.getElementById('ytOpen').hidden = true; try { YT.player && YT.player.stopVideo && YT.player.stopVideo(); } catch(_){} document.getElementById('ytCard').hidden = true; }
 document.getElementById('gYtTest').onclick = async () => {        // Settings: YouTube sahi juda hai ya nahi, saaf wajah ke saath
   const m = document.getElementById('gYtMsg'); m.textContent = 'Check kar raha hoon…';
   const u = document.getElementById('gTokUrl'), sc = document.getElementById('gTokSec');
@@ -4919,7 +5040,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {tapFix, onLiveClose, PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
+window.__JINI = {CL, clStep, clTurnDone, clAudioStart, clHear, tapFix, onLiveClose, PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
 requestAnimationFrame(frame);
 })();
 </script>
