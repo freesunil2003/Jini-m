@@ -726,7 +726,7 @@
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v43 · 20 Dec 2026';
+const JINI_VERSION = 'v44 · 20 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -776,6 +776,47 @@ function setMood(m, holdMs){
   S.hold = holdMs ? performance.now() + holdMs : 0;
   S.base = holdMs ? (S.base || 'khush') : m;
   S.lastActive = performance.now();
+}
+/* =========================================================
+   GAANE PE NAACH: gaana chale to JINI beat pe sir hilata, jhoomta, chehre badalta; gaana band to dheere se normal
+   ========================================================= */
+const GROOVE = { on:0, beatAt:0, iv:520, lastBeat:0, side:1, moodIdx:0, beats:0, notes:[], energy:0 };
+const GROOVE_MOODS = [['hasna','cool'], ['khush','excited'], ['cool','hasna'], ['pyaar','calm'], ['excited','hasna']];
+function grooveStep(now, dt){
+  const active = MUS.playing && S.mode === 'face' && !isPlaying() && !S.talking && !(S.hold && now < S.hold && S.mood === 'sun');
+  GROOVE.on = Math.max(0, Math.min(1, GROOVE.on + (active ? dt * 2 : -dt * 1.5)));     // dheere se shuru/band
+  if (GROOVE.on <= 0){ S.rot = 0; S.swayX = 0; S.squash = 0; return null; }
+  // beat: spectrum se (SPEC.beat), na mile to andaaz se
+  if (SPEC.beat && SPEC.beat !== GROOVE.lastBeat){
+    const d = SPEC.beat - GROOVE.lastBeat;
+    if (GROOVE.lastBeat && d > 280 && d < 1100) GROOVE.iv = GROOVE.iv * 0.8 + d * 0.2;   // raftaar seekho
+    GROOVE.lastBeat = SPEC.beat; GROOVE.beatAt = now; GROOVE.side *= -1; GROOVE.beats++;
+    if (GROOVE.beats % 8 === 0) GROOVE.moodIdx = (GROOVE.moodIdx + 1) % GROOVE_MOODS.length;
+    if (Math.random() < 0.5 && S.mode === 'face') GROOVE.notes.push({ x: (Math.random() < 0.5 ? 0.2 : 0.8) * W, y: H * (0.35 + Math.random() * 0.2), vy: 40 + Math.random() * 40, life: 1, h: Math.random() * 360, ch: Math.random() < 0.5 ? '♪' : '♫' });
+  } else if (now - GROOVE.beatAt > GROOVE.iv * 1.6){ GROOVE.beatAt = now; GROOVE.side *= -1; GROOVE.beats++; }
+  let en = 0; for (let i = 0; i < 4; i++) en += SPEC.bars[i] || 0; GROOVE.energy = GROOVE.energy * 0.9 + (en / 4) * 0.1;
+  const ph = Math.min(1, (now - GROOVE.beatAt) / GROOVE.iv), k = GROOVE.on;
+  const swing = Math.cos(ph * Math.PI) * GROOVE.side;                     // ek beat mein ek taraf se doosri taraf
+  S.rot = lerp(S.rot || 0, swing * 0.11 * k, Math.min(1, dt * 10));        // ~6° sir jhukana
+  S.swayX = lerp(S.swayX || 0, swing * 9 * k, Math.min(1, dt * 8));
+  S.squash = Math.max(0, 1 - ph * 3) * 0.05 * k;                          // beat pe halka daba
+  S.bounce = Math.max(S.bounce, Math.max(0, 1 - ph * 2.5) * 0.5 * k);
+  S.tLookX = swing * 0.8; S.tLookY = -0.2;
+  const pair = GROOVE_MOODS[GROOVE.moodIdx];
+  const calmSong = GROOVE.energy < 0.25;                                  // dheema gaana: aankhein moond ke jhoomna
+  return k > 0.5 ? (calmSong ? (GROOVE.beats % 4 < 2 ? 'calm' : 'pyaar') : pair[Math.floor(GROOVE.beats / 2) % 2]) : null;
+}
+function drawNotes(dt){
+  const N = GROOVE.notes; if (!N.length) return;
+  ctx.save(); ctx.textAlign = 'center'; ctx.font = `700 ${Math.round(Math.min(W, H) * 0.06)}px system-ui`;
+  for (let i = N.length - 1; i >= 0; i--){
+    const n = N[i]; n.y -= n.vy * dt; n.x += Math.sin(S.t * 3 + i) * 0.5; n.life -= dt * 0.45;
+    if (n.life <= 0){ N.splice(i, 1); continue; }
+    ctx.globalAlpha = n.life * GROOVE.on * (S.mode === 'face' ? 0.9 : 0); ctx.fillStyle = `hsl(${(n.h + S.t * 60) % 360},95%,65%)`;
+    ctx.fillText(n.ch, n.x, n.y);
+  }
+  if (N.length > 16) N.splice(0, N.length - 16);
+  ctx.restore();
 }
 function baseMood(){ return S.mode === 'night' ? 'so' : (S.base || 'khush'); }
 
@@ -931,8 +972,9 @@ function drawFaceOn(ctx, glow){
   const acc = cfg.accent;
   ctx.save();
   const shk = S.shakeUntil && performance.now() < S.shakeUntil ? Math.sin(performance.now() / 28) * 5 * s * ((S.shakeUntil - performance.now()) / 2000) : 0;
-  ctx.translate(fx + fw/2 + shk, fy + fh*0.5 - S.bounce*4*s/3);
-  ctx.scale(s, s);
+  ctx.translate(fx + fw/2 + shk + (S.swayX || 0) * s, fy + fh*0.5 - S.bounce*4*s/3);
+  if (S.rot) ctx.rotate(S.rot);
+  ctx.scale(s, s * (1 + (S.squash || 0)));
   ctx.translate(-100, -104);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   if (glow === 'big'){ ctx.shadowColor = acc; ctx.shadowBlur = 9 * s * (S.mode === 'night' ? 0.4 : 1); }
@@ -962,7 +1004,9 @@ function frame(now){
   const hearing = G.ready && !isPlaying(0.2) && now < (S.hearUntil || 0);
   S.listen = lerp(S.listen, hearing ? 1 : 0, k);
   let want;
-  if (S.danceUntil && now < S.danceUntil){ want = Math.floor(now / 600) % 2 ? 'hasna' : 'cool'; S.tLookX = Math.sin(now / 250) * 0.9; S.bounce = Math.abs(Math.sin(now / 160)); }   // inaam ka naach
+  const grooving = grooveStep(now, dt);
+  if (grooving) want = grooving;
+  else if (S.danceUntil && now < S.danceUntil){ want = Math.floor(now / 600) % 2 ? 'hasna' : 'cool'; S.tLookX = Math.sin(now / 250) * 0.9; S.bounce = Math.abs(Math.sin(now / 160)); }   // inaam ka naach
   else if (S.hold && now < S.hold) want = S.mood;
   else if (S.mode !== 'night' && hearing) want = 'sun';
   else if (S.mode !== 'night' && G.awaiting && !isPlaying() && Date.now() - G.awaiting > 900 && Date.now() - G.awaiting < 8000) want = 'sochna';   // jawab soch raha hai
@@ -1008,6 +1052,7 @@ function frame(now){
   drawNightLight();
   drawParty(dt);
   drawFace();
+  drawNotes(dt);
   specStep(dt); drawSpectrum();
   requestAnimationFrame(frame);
 }
@@ -2899,7 +2944,7 @@ async function playStation(){
   throw new Error('station chal nahi paaya (Start JINI dobara dabao)');
 }
 function stopEls(){ [music, musicC].forEach(el => { try { el.pause(); el.removeAttribute('src'); el.load(); } catch(_){} }); }
-function stopMusic(){ MUS.lib = false; stopEls(); if (MUS.el === 'yt' || !document.getElementById('ytCard').hidden) ytStop(); MUS.playing = false; MUS.el = null; document.getElementById('musicCard').hidden = true; }
+function stopMusic(){ MUS.lib = false; if (S.base === 'khush' || !S.base) S.base = ''; GROOVE.beats = 0; stopEls(); if (MUS.el === 'yt' || !document.getElementById('ytCard').hidden) ytStop(); MUS.playing = false; MUS.el = null; document.getElementById('musicCard').hidden = true; }
 function showMusic(st){
   const card = document.getElementById('musicCard'); card.hidden = false;
   document.getElementById('mName').textContent = st.name.trim().slice(0, 60);
@@ -5040,7 +5085,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {CL, clStep, clTurnDone, clAudioStart, clHear, tapFix, onLiveClose, PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
+window.__JINI = {GROOVE, CL, clStep, clTurnDone, clAudioStart, clHear, tapFix, onLiveClose, PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
 requestAnimationFrame(frame);
 })();
 </script>
