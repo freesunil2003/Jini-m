@@ -726,7 +726,7 @@
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v46 · 20 Dec 2026';
+const JINI_VERSION = 'v47 · 22 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -2303,7 +2303,7 @@ const WORKLET = `class P extends AudioWorkletProcessor{
   process(inputs){const ch=inputs[0]&&inputs[0][0];if(!ch)return true;
     for(let n=0;n<ch.length;n++){this.acc+=ch[n];this.cnt++;this.pos++;
       if(this.pos>=this.r){this.pos-=this.r;this.buf.push(this.acc/this.cnt);this.acc=0;this.cnt=0;}}
-    if(this.buf.length>=1600){const o=new Int16Array(this.buf.length);let e=0;
+    if(this.buf.length>=800){const o=new Int16Array(this.buf.length);let e=0;
       for(let k=0;k<o.length;k++){const s=Math.max(-1,Math.min(1,this.buf[k]));e+=s*s;o[k]=s<0?s*0x8000:s*0x7fff;}
       this.port.postMessage({b:o.buffer,rms:Math.sqrt(e/o.length)},[o.buffer]);this.buf=[];}
     return true;}}
@@ -2380,14 +2380,19 @@ function onMicChunk(e){
   if (rms < G.nf * 1.6) G.nf = G.nf * 0.95 + rms * 0.05; else G.nf = Math.min(0.03, G.nf * 1.004);
   const gate = Math.max(0.005, G.nf * 1.8);         // halka gate: dheemi awaaz bhi nikal jaaye
   const voice = rms > gate;
-  if (voice) G.voiceUntil = now + 800;                // shabdon ke beech ka gap na kate
+  if (voice) G.voiceUntil = now + 380;                // shabdon ke beech chhota gap na kate, par baat khatam hote hi Gemini ko pata chale
   const open = now < G.voiceUntil;
   G.micLevel = open && !MUS.playing ? rms : 0;        // gaana chal raha ho to sunne wali lehrein nahi (spectrum dikhta hai)
   if (!G.ready || !G.ws || G.ws.readyState !== 1) return;
-  if (cfg.half && isPlaying(0.35)) return;            // half-duplex: don't hear own voice
+  if (cfg.half && isPlaying(0.35)){                   // JINI bol raha hai: apni awaaz na sune, par user tez bole to (beech mein tokna) jaane do
+    if (rms > Math.max(0.03, G.nf * 4)) G.barge = now + 600;
+    if (now > (G.barge || 0)) return;
+  }
   if (G.muted) return;
-  if (MUS.playing){                                   // gaana chal raha: sirf saaf/tez awaaz (aapki) Gemini tak, gaane ki halki awaaz nahi
-    if (rms > Math.max(0.012, G.nf * 2.5)) G.musVoice = now + 700;
+  if (MUS.playing){                                   // gaana chal raha: aapki awaaz pakdo, gaana turant dheema/ruko taaki "band karo" saaf sune
+    if (rms > Math.max(0.01, G.nf * 2)){ G.musVoiceRun = (G.musVoiceRun || 0) + 1; G.musVoice = now + 2500; }
+    else G.musVoiceRun = 0;
+    if (G.musVoiceRun >= 3) musicDuckForVoice();      // ~150ms lagaataar awaaz = koi bol raha hai
     if (now > (G.musVoice || 0)) return;
   }
   let pcm = e.data.b;
@@ -2457,10 +2462,10 @@ function playPCM(data){
   const buf = G.outCtx.createBuffer(1, n, 24000); buf.copyToChannel(f, 0);
   const s = G.outCtx.createBufferSource(); s.buffer = buf; s.connect(G.outGain);
   const now = G.outCtx.currentTime;
-  if (!G.jb) G.jb = 0.16;
+  if (!G.jb) G.jb = 0.1;
   // beech mein awaaz ruki (internet dheema) -> agli baar thoda zyada buffer, taaki atak-atak ke na bole
   if (G.nextT > 0 && G.nextT <= now + 0.02 && now - G.nextT < 0.6){ G.jb = Math.min(0.4, G.jb + 0.06); G.underruns = (G.underruns || 0) + 1; }
-  else if (G.nextT > now + 0.3) G.jb = Math.max(0.16, G.jb - 0.002);   // sab theek: dheere-dheere wapas kam
+  else if (G.nextT > now + 0.3) G.jb = Math.max(0.1, G.jb - 0.002);   // sab theek: dheere-dheere wapas kam
   const t = G.nextT > now + 0.02 ? G.nextT : now + G.jb;
   s.start(t); G.nextT = t + buf.duration;
   G.sources.add(s); s.onended = () => G.sources.delete(s);
@@ -2510,7 +2515,9 @@ function setupMsg(model){
     tools: G.noSearch ? TOOLS : TOOLS.concat([{ googleSearch:{} }]),
     inputAudioTranscription:{}, outputAudioTranscription:{},
     sessionResumption: G.resumeHandle ? { handle: G.resumeHandle } : {},   // connection toote to baat wahin se
-    contextWindowCompression:{ slidingWindow:{} }                         // lambi class mein purani baatein chhoti ho jaati hain
+    contextWindowCompression:{ slidingWindow:{} },                        // lambi class mein purani baatein chhoti ho jaati hain
+    // jaldi jawab: baat khatam hote hi (0.5 sec chup) Gemini bolna shuru kare
+    ...(G.noRIC ? {} : { realtimeInputConfig:{ automaticActivityDetection:{ endOfSpeechSensitivity:'END_SENSITIVITY_HIGH', silenceDurationMs: 500, prefixPaddingMs: 150 } } })
   }});
 }
 function closeProbes(keep){
@@ -2588,6 +2595,7 @@ function connect(){
       if (ok.size && !list.some(b => !ok.has(b) && !gone.has(b) && list.indexOf(b) < list.indexOf([...ok.keys()][0]))) pick();
       if (gone.size === list.length){
         chosen = true; closeProbes();
+        if (!G.noRIC){ G.noRIC = true; G.bad.clear(); setTimeout(() => G.want && connect(), 500); return; }   // tez-jawab wali setting kisi model ko pasand nahi: uske bina dobara
         if (++G.fails > 2){ liveStop(); showSub('Gemini nahi juda: ' + G.lastWhy, 8000); setMood('udaas', 3000); }
         else { G.bad.clear(); setTimeout(() => G.want && connect(), 1500); }
       }
@@ -2653,7 +2661,7 @@ function onServer(m){
     if (MUS.playing){                                   // gaane ke commands turant, Gemini ka intezaar nahi
       MUS.heard = ((MUS.heard || '') + ' ' + sc.inputTranscription.text).toLowerCase().slice(-120);   // sirf gaana shuru hone ke BAAD ki baat
       const said = ' ' + MUS.heard.replace(/[.,!?।]/g, ' ') + ' ';
-      if (/\s(band|बंद|stop|स्टॉप|ruko|रुको|ruk|रुक|bas|बस|chup|चुप|pause)\s/.test(said)){ stopMusic(); setMood('khush', 1500); showSub('⏹ Gaana band', 2000); }
+      if (/\s(band|बंद|bandh|stop|स्टॉप|ruko|रुको|ruk|रुक|bas|बस|chup|चुप|pause|off|hatao|हटाओ)\s/.test(said) || /(gaana|gana|गाना|music|song)\s*(band|बंद|stop|hatao)/.test(said)){ stopMusic(); setMood('khush', 1500); showSub('⏹ Gaana band', 2000); }
       else if (/\s(agla|अगला|next|नेक्स्ट|dusra|doosra|दूसरा|badlo|बदलो)\s/.test(said) && Date.now() - (MUS.nextAt || 0) > 4000){ MUS.nextAt = Date.now(); if (MUS.el === 'yt'){ YT.idx++; ytLoad(); } else { MUS.idx++; playStation().catch(() => {}); } showSub('⏭ Agla', 2000); }
     }
     G.inText += sc.inputTranscription.text; showSub('🗣 ' + G.inText.slice(-120), 3000);
@@ -3029,8 +3037,24 @@ document.getElementById('mNext').onclick = async e => { e.stopPropagation();
   if (MUS.lib){ const all = await songMeta(); const k = all.findIndex(s => s.id === MUS.libId); if (all.length) playSongId(all[(k + 1) % all.length].id); return; }
   MUS.idx++; playStation().catch(err => showSub(err.message, 3000)); };
 [music, musicC].forEach(el => el.addEventListener('error', () => { if (MUS.playing && MUS.el === el){ MUS.idx++; playStation().catch(() => stopMusic()); } }));
+// user bolna shuru kare to gaana 2.5 sec ke liye bahut dheema (ya radio/YouTube pe ruk), taaki Gemini saaf sune
+function musicDuckForVoice(){
+  if (!MUS.playing) return;
+  const fresh = Date.now() > (MUS.voiceDuckUntil || 0); MUS.voiceDuckUntil = Date.now() + 2500;
+  if (!fresh) return;
+  if (MUS.el === musicC && SPEC.gain){ const ac = SPEC.gain.context; SPEC.gain.gain.setTargetAtTime(0.08, ac.currentTime, 0.03); }
+  else if (MUS.el === 'yt'){ try { YT.player.pauseVideo(); MUS.ytPaused = true; } catch(_){} }
+  else if (MUS.el === music){ try { music.pause(); MUS.radioPaused = true; } catch(_){} }
+  clearTimeout(musicDuckForVoice._t);
+  const back = () => { if (Date.now() < MUS.voiceDuckUntil) return (musicDuckForVoice._t = setTimeout(back, 300));
+    if (!MUS.playing) return;
+    if (MUS.ytPaused){ MUS.ytPaused = false; try { YT.player.playVideo(); } catch(_){} }
+    if (MUS.radioPaused){ MUS.radioPaused = false; music.play().catch(() => {}); } };
+  musicDuckForVoice._t = setTimeout(back, 2600);
+}
 setInterval(() => {                                       // JINI bole to gaana dheema (Web Audio wale pe iPad mein bhi chalta hai)
   if (!MUS.playing) return;
+  if (Date.now() < (MUS.voiceDuckUntil || 0)) return;     // user bol raha hai: dheema hi rehne do
   const v = isPlaying() || S.talking ? 0.18 : 0.9;
   if (MUS.el === 'yt'){ try { YT.player.setVolume(v < 0.5 ? 20 : 100); } catch(_){} }
   else if (MUS.el === musicC && SPEC.gain){ const ac = SPEC.gain.context; SPEC.gain.gain.setTargetAtTime(v / 0.9, ac.currentTime, 0.08); }
@@ -4233,7 +4257,8 @@ async function takePhoto({ seconds = 3, by = 'user' } = {}){
 function smileUI(){ const b = document.getElementById('acSmile'); b.classList.toggle('on', AC.smile); b.textContent = AC.smile ? '😊 Smile karo…' : '😊 Smile-click'; }
 async function smileMode(on){
   AC.smile = !!on; AC.smileSince = 0; smileUI();
-  if (on && !CAM.lm){ try { await faceWatch(true); if (AC.open) { acv.srcObject = CAM.stream; acv.play().catch(() => {}); } } catch(_){ AC.smile = false; smileUI(); return { ok:false, error:'face model load nahi hua' }; } }
+  if (on && !CAM.watching) AC.smileRestore = true;     // camera dost band tha: sirf photo ke liye chalu
+  if (on && (!CAM.lm || !CAM.watching)){ try { await faceWatch(true); if (AC.open) { acv.srcObject = CAM.stream; acv.play().catch(() => {}); } } catch(_){ AC.smile = false; smileUI(); return { ok:false, error:'face model load nahi hua' }; } }
   if (on) showSub('Muskuraao, main apne aap photo le lunga 😊', 3000);
   return { ok:true, smile_click: AC.smile };
 }
@@ -4241,8 +4266,12 @@ function smileTick(cats, looking){                    // watchStep se: muskaan 0
   if (!AC.smile || AC.busy || !AC.open || AC.back) return;
   let sm = 0; for (const c of cats) if (c.categoryName === 'mouthSmileLeft' || c.categoryName === 'mouthSmileRight') sm += c.score / 2;
   const now = performance.now();
-  if (sm > 0.5 && looking){ if (!AC.smileSince) AC.smileSince = now; else if (now - AC.smileSince > 600){ AC.smileSince = 0; AC.smile = false; smileUI(); takePhoto({ seconds:0, by:'button' }); } }
-  else AC.smileSince = 0;
+  const b = document.getElementById('acSmile'); if (b) b.textContent = '😊 Smile karo… ' + Math.round(Math.min(1, sm / 0.4) * 100) + '%';
+  if (sm > 0.4 && (looking || sm > 0.6)){                 // bachchon ki halki muskaan bhi chalegi
+    if (!AC.smileSince) AC.smileSince = now;
+    else if (now - AC.smileSince > 450){ AC.smileSince = 0; AC.smile = false; smileUI(); takePhoto({ seconds:0, by:'button' });
+      if (AC.smileRestore){ AC.smileRestore = false; setTimeout(() => { if (!AC.open) faceWatch(false).catch(() => {}); }, 4000); } }
+  } else AC.smileSince = 0;
 }
 async function openGallery(){
   const grid = document.getElementById('galGrid'); grid.textContent = '';
