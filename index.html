@@ -22,7 +22,7 @@
   html,body{width:100%;height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:none;
     font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;color:var(--ink);
     touch-action:manipulation;user-select:none;-webkit-user-select:none}
-  #face{position:fixed;inset:0;width:100vw;height:100dvh;display:block}
+  #face{touch-action:none;position:fixed;inset:0;width:100vw;height:100dvh;display:block}
 
   /* ---------- start overlay ---------- */
   #start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
@@ -454,6 +454,54 @@
   .rrow{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:#0A0B0D}
   .rrow small{opacity:.6;white-space:nowrap}
   .card .wide{font:inherit;font-size:16px;font-weight:700;min-height:48px;border-radius:14px;border:0;background:var(--c);color:#1a1300}
+  #kidCard{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:24;width:min(96vw,640px);max-height:64dvh;overflow:auto;border-radius:22px}
+  body.land #kidCard{left:auto;right:12px;transform:none;top:50%;bottom:auto;transform:translateY(-50%);width:min(56vw,720px);max-height:calc(100dvh - 24px)}
+  #kidCard[hidden]{display:none}
+  .tfx{position:fixed;z-index:30;pointer-events:none;font-size:34px;font-weight:800;color:#FF8FA3;transform:translate(-50%,-50%);animation:tfx 1.5s ease-out forwards}
+  @keyframes tfx{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}15%{opacity:1;transform:translate(-50%,-70%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-260%) scale(.9)}}
+  #kidCard .qc{background:#141518;border:2px solid var(--c);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.5);box-sizing:border-box}
+  #kidCard .qh{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--c);font-size:18px}
+  #kidCard #kidS{margin-left:auto;color:var(--ink)}
+  #kidX{font:inherit;width:40px;height:40px;border-radius:50%;border:0;background:#24272c;color:var(--ink)}
+  #kidB{display:flex;flex-direction:column;gap:12px;color:var(--ink)}
+  .mrq{font-family:Kalam,cursive;font-weight:700;font-size:clamp(40px,10vmin,76px);text-align:center;color:#FFE07A;line-height:1.1}
+  .mrq b{color:#9BE59B}
+  .mrbar{height:10px;border-radius:6px;background:#2a2c31;overflow:hidden}
+  .mrbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#FF8FA3,#FFE07A,#9BE59B)}
+  .mrch{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .mrch button{font:inherit;font-size:clamp(22px,5vmin,34px);font-weight:700;min-width:96px;padding:12px 18px;border-radius:16px;border:2px solid #34373e;background:#1f2126;color:var(--ink)}
+  .mrch button.ok{background:#1f5a32;border-color:#9BE59B}
+  .mrch button.no{background:#5a1f2a;border-color:#FF8FA3}
+  .stch button{font-size:clamp(17px,3.8vmin,22px);flex:1 1 40%}
+  .ttg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,46dvh,380px);margin:0 auto;aspect-ratio:1}
+  .ttg button{font-size:clamp(34px,9vmin,60px);border-radius:14px;border:2px solid #34373e;background:#1f2126;color:var(--ink);position:relative;padding:0}
+  .ttg .tx,#kidS .tx{color:#4FC3F7;font-family:Kalam,cursive;font-weight:700;text-shadow:0 0 12px rgba(79,195,247,.6)}
+  .ttg .to,#kidS .to{color:#FFB547;font-family:Kalam,cursive;font-weight:700;text-shadow:0 0 12px rgba(255,181,71,.6)}
+  .ttg .tx,.ttg .to{font-size:clamp(46px,12vmin,84px);line-height:1}
+  .ttg button.win{background:#24402c;border-color:#9BE59B;animation:ttwin .6s ease 3}
+  @keyframes ttwin{50%{transform:scale(1.08)}}
+  .ttg button small{position:absolute;left:8px;top:4px;font-size:14px;color:#777}
+  .tth{text-align:center;color:#aaa;margin:0}
+  .phq{font-family:Kalam,cursive;font-size:clamp(22px,5vmin,32px);color:#FFE07A;text-align:center;line-height:1.35}
+  .pha{text-align:center;font-size:22px;min-height:1.2em}
+  .stpic{background:#10243a;border-radius:16px;display:flex;justify-content:center;align-items:center;min-height:140px;font-size:80px}
+  .stpic svg{width:100%;max-height:34dvh;height:auto}
+  body.land .stpic svg{max-height:46dvh}
+  .sttx{font-family:Kalam,cursive;font-size:clamp(19px,4.2vmin,26px);line-height:1.45;margin:0}
+  .wrimg{position:relative;border-radius:12px;overflow:hidden}
+  .wrimg img{display:block;width:100%}
+  .wrimg svg{position:absolute;inset:0;width:100%;height:100%}
+  .wrimg ellipse.hot{stroke:#FFE07A}
+  .wrtr{margin:0;font-size:18px;color:#9BE59B}
+  .wrlist{display:flex;flex-direction:column;gap:8px}
+  .wrrow{display:grid;grid-template-columns:30px auto 24px 110px 1fr;align-items:center;gap:8px;background:#1f2126;border-radius:12px;padding:6px 10px;cursor:pointer}
+  .wrrow b{color:#FF4D6D;font-size:22px}
+  .wrrow .wl{font-size:24px;color:#FF8FA3;text-decoration:line-through}
+  .wrrow svg{width:110px;height:44px}
+  .wrrow svg text{font-family:Kalam,cursive;font-size:56px;font-weight:700;fill:transparent;stroke:#9BE59B;stroke-width:2;stroke-dasharray:600;stroke-dashoffset:600}
+  .wrrow svg text.wrw{animation:wrw 1.6s ease forwards}
+  @keyframes wrw{70%{stroke-dashoffset:0;fill:transparent}100%{stroke-dashoffset:0;fill:#9BE59B}}
+  .wrrow small{color:#ccc;font-size:14px;line-height:1.3}
   #hwCard{position:fixed;left:50%;transform:translateX(-50%);top:calc(10% + env(safe-area-inset-top));z-index:23;width:min(94vw,620px);max-height:80dvh;overflow:auto}
   #hwCard .qc{background:#141518;border:2px solid var(--c);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
   #hwCard .qh{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--c)}
@@ -489,7 +537,7 @@
 
 <!-- Tutor view -->
 <section id="tutor">
-  <div id="trow"><button id="tExit" aria-label="Class band karo">✕ Band</button><div id="subjects"></div><button id="tPage" aria-label="Page samjho">📖<span class="lg"> Page</span></button><button id="tNew" aria-label="Naya sawal">📷<span class="lg"> Naya</span> sawal</button></div>
+  <div id="trow"><button id="tExit" aria-label="Class band karo">✕ Band</button><div id="subjects"></div><button id="tWrite" aria-label="Likhavat sudhaar">✍️<span class="lg"> Likhavat</span></button><button id="tPage" aria-label="Page samjho">📖<span class="lg"> Page</span></button><button id="tNew" aria-label="Naya sawal">📷<span class="lg"> Naya</span> sawal</button></div>
   <div id="pageT" hidden>
     <div class="pxHead"><img id="pxThumb" alt="Page ki photo"><div class="pxT"><b id="pxTitle"></b><small id="pxCount"></small><div class="pxProg"><i id="pxBar"></i></div></div><button id="pxClose" aria-label="Band karo">✕</button></div>
     <div id="pxMain"><div id="pxLine"></div><div class="pxM"><span>Matlab</span><p id="pxMatlab"></p></div><div id="pxWords"></div></div>
@@ -610,6 +658,7 @@
   <div id="rpList"></div>
   <button id="rpSay" class="wide">🔊 JINI se report suno</button>
 </div></div>
+<div id="kidCard" hidden><div class="qc"><div class="qh"><span id="kidT"></span><b id="kidS"></b><button id="kidX" aria-label="Band karo">✕</button></div><div id="kidB"></div></div></div>
 <div id="hwCard" hidden><div class="qc"><div class="qh"><span>✍️ <span id="hwTitle">Homework check</span></span><b id="hwScore"></b><button id="hwX" aria-label="Band karo">✕</button></div><div id="hwList"></div></div></div>
 <div id="starPanel" hidden><div class="card">
   <div class="ah"><h3>⭐ Aaj ke kaam</h3><button id="stClose" aria-label="Band karo">✕</button></div>
@@ -732,7 +781,7 @@
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v49 · 25 Dec 2026';
+const JINI_VERSION = 'v53 · 25 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -874,6 +923,7 @@ function setMode(m){
   else if (m === 'tutor'){ S.tDim = 1; S.base = 'khush'; setMood('excited', 1500); renderLesson(); }
   else if (m === 'night'){ S.tDim = 0.5; S.base = 'so'; setMood('calm', 2500); tickClock(); renderNight(); setTimeout(fitNight, 50); setTimeout(fitNight, 1500); }
   if (m === 'night'){ try { if (AC.open) acClose(); } catch(_){} sleepStart(); } else if (S.asleep) sleepEnd();
+  if (m === 'night'){ try { kidClose(); } catch(_){} }
   if (m === 'night' || m === 'face'){ const hw = document.getElementById('hwCard'); if (hw) hw.hidden = true; }   // purana homework card hatao
 }
 
@@ -1514,23 +1564,102 @@ let dockTimer;
 function showDock(){ dock.classList.add('show'); clearTimeout(dockTimer); dockTimer = setTimeout(()=>dock.classList.remove('show'), 4500); }
 dock.addEventListener('pointerdown', e => { e.stopPropagation(); showDock(); });
 
-let lastTap = 0, pressT;
+/* ---- CHHOONE PE REACTION: sehlana (pyaar), gudgudi (hasi), zor se thapthapana (gussa), aankh mein ungli (🙈), thappad (udaas) ---- */
+let lastTap = 0, pressT, dockT;
+const TCH = { down:false, x0:0, y0:0, lx:0, ly:0, t0:0, path:0, strokeLen:0, sign:0, seg:0, flips:[], taps:[], did:false, last:{}, lastSay:-1e9, count:{} };
+function faceGeo(){
+  const r = S.reg, fx = r.x*W, fy = r.y*H, fw = r.w*W, fh = r.h*H;
+  const s = Math.min(fw/108, fh/(S.mode === 'tutor' ? 104 : 118)) * (S.mode === 'night' ? 0.62 : 1);
+  const cx = fx + fw/2, cy = fy + fh*0.5;
+  return { s, cx, cy, eyes:[[cx - 24*s, cy - 10*s], [cx + 24*s, cy - 10*s]], top: cy - 40*s, bottom: cy + 45*s, left: cx - 60*s, right: cx + 60*s };
+}
+function floatFx(x, y, ch, n = 3){
+  for (let i = 0; i < n; i++){
+    const e = document.createElement('span'); e.className = 'tfx'; e.textContent = Array.isArray(ch) ? ch[i % ch.length] : ch;
+    e.style.left = (x + (Math.random() - 0.5) * 80) + 'px'; e.style.top = (y + (Math.random() - 0.5) * 30) + 'px'; e.style.animationDelay = (i * 120) + 'ms';
+    document.body.appendChild(e); setTimeout(() => e.remove(), 1600 + i * 120);
+  }
+}
+function touchSound(kind){
+  try {
+    const ac = sndCtx(), t = ac.currentTime, g = ac.createGain(); g.connect(ac.destination);
+    const tone = (f0, f1, at, dur, type = 'sine', vol = 0.18) => { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t + at); o.frequency.exponentialRampToValueAtTime(f1, t + at + dur);
+      const gg = ac.createGain(); gg.gain.setValueAtTime(0.0001, t + at); gg.gain.exponentialRampToValueAtTime(vol, t + at + 0.02); gg.gain.exponentialRampToValueAtTime(0.0001, t + at + dur); o.connect(gg).connect(g); o.start(t + at); o.stop(t + at + dur + 0.02); };
+    if (kind === 'sehla'){ for (let i = 0; i < 6; i++) tone(170 + (i % 2) * 25, 150, i * 0.09, 0.09, 'triangle', 0.12); tone(660, 880, 0.55, 0.25, 'sine', 0.1); }   // ghur-ghur
+    else if (kind === 'gudgudi'){ for (let i = 0; i < 7; i++) tone(900 + Math.random() * 400, 1500 + Math.random() * 500, i * 0.075, 0.06, 'sine', 0.14); }   // khi-khi
+    else if (kind === 'thapthapa'){ tone(140, 60, 0, 0.18, 'square', 0.12); tone(300, 180, 0.2, 0.25, 'sawtooth', 0.08); }   // dhap + hunh
+    else if (kind === 'aankh'){ tone(1200, 500, 0, 0.18, 'sine', 0.14); }
+    else if (kind === 'thappad'){ tone(500, 220, 0, 0.5, 'sine', 0.12); tone(420, 200, 0.45, 0.6, 'sine', 0.1); }
+  } catch(_){}
+}
+const TCH_LINES = {
+  sehla:['Aahaa… bahut achha lag raha hai 🥰', 'Aur sehlao na!', 'Tum kitne pyaare ho'],
+  gudgudi:['Hi hi hi! Gudgudi ho rahi hai! 😂', 'Bas karo, hans hans ke pet dukh gaya!', 'Haha, main haar gaya!'],
+  thapthapa:['Aaram se dost! 😣', 'Arre, itni zor se nahi!', 'Hunh! Dheere se chhoona'],
+  aankh:['Arre! Aankh mein ungli? 🙈', 'Oye, meri aankh!', 'Dikh nahi raha ab!'],
+  thappad:['Aisa mat karo, mujhe bura laga 🥺', 'Main to tumhara dost hoon…', 'Oww… dard hua']
+};
+const TCH_DESC = { sehla:'pyaar se tumhara sir sehlaya', gudgudi:'tumhe gudgudi ki', thapthapa:'tumhe zor-zor se thapthapaya', aankh:'tumhari aankh mein ungli ki', thappad:'tumhe zor se maara' };
+function touchReact(kind, x, y){
+  const now = performance.now();
+  if (now - (TCH.last[kind] || 0) < 900) return; TCH.last[kind] = now;
+  TCH.count[kind] = (TCH.count[kind] || 0) + 1;
+  if (kind === 'sehla'){ setMood('pyaar', 3200); S.tLookY = 0.3; floatFx(x, y, ['❤️', '💕', '✨']); }
+  else if (kind === 'gudgudi'){ setMood('hasna', 2600); S.bounce = 1; S.shakeUntil = now + 900; floatFx(x, y, ['😂', 'hi', 'hi', '🤣'], 4); }
+  else if (kind === 'thapthapa'){ setMood('gussa', 2600); S.shakeUntil = now + 700; floatFx(x, y, '💢', 2); if (navigator.vibrate) navigator.vibrate(60); }
+  else if (kind === 'aankh'){ setMood('confused', 2200); S.nextBlink = 0; floatFx(x, y, '🙈', 1); }
+  else if (kind === 'thappad'){ setMood('udaas', 3500); S.shakeUntil = now + 500; floatFx(x, y, ['💧', '🥺'], 2); }
+  touchSound(kind);
+  try { if (typeof LRN !== 'undefined' && LRN.touch) LRN.touch[kind] = (LRN.touch[kind] || 0) + 1; } catch(_){}
+  // bolna: kam-kam, taaki chidchida na lage
+  if (now - TCH.lastSay < 9000 || S.talking || CL.on || (kind === 'sehla' && TCH.count.sehla % 2)) return;
+  TCH.lastSay = now;
+  const ln = TCH_LINES[kind][Math.floor(Math.random() * TCH_LINES[kind].length)];
+  if (G.ready && !G.muted) sendText(`[Touch] User ne abhi screen pe ${TCH_DESC[kind]}. Bilkul chhoti, mazedaar line (5-10 shabd) mein react karo, jaise "${ln}". Kuch aur mat bolo.`);
+  else { showSub(ln, 2200); if (S.mode !== 'night') speak(ln.replace(/\p{Extended_Pictographic}/gu, ''), 'khush'); }
+}
 cv.addEventListener('pointerdown', e => {
   const now = performance.now();
   if (MUS.playing){ stopMusic(); showSub('Gaana band. Ab main sun raha hoon.', 2500); return; }
-  // look toward the finger
   S.tLookX = (e.clientX / W)*2 - 1; S.tLookY = (e.clientY / H)*2 - 1; S.nextSaccade = 1.5;
-  if (e.clientY > H - 70 || now - lastTap < 320){ showDock(); lastTap = 0; return; }
+  if (e.clientY > H - 70){ showDock(); return; }
+  try { cv.setPointerCapture(e.pointerId); } catch(_){}
+  Object.assign(TCH, { down:true, sx:e.clientX, sy:e.clientY, x0:e.clientX, y0:e.clientY, lx:e.clientX, ly:e.clientY, t0:now, path:0, strokeLen:0, sign:0, seg:0, flips:[], did:false, big: (e.width || 0) > 60 || (e.height || 0) > 60 });
+  TCH.taps = TCH.taps.filter(t => now - t < 1500); TCH.taps.push(now);
+  if (S.mode !== 'night' && TCH.taps.length >= 4){ clearTimeout(dockT); dock.classList.remove('show'); TCH.taps = []; TCH.did = true; touchReact('thapthapa', e.clientX, e.clientY); return; }
+  if (now - lastTap < 320){ clearTimeout(dockT); dockT = setTimeout(showDock, 340); lastTap = 0; TCH.did = true; return; }   // double tap = dock (3-4 jaldi tap ho to gussa)
   lastTap = now;
-  pressT = setTimeout(() => { cycleMood(); pressT = null; }, 650);
+  pressT = setTimeout(() => { if (TCH.path < 14){ cycleMood(); TCH.did = true; } pressT = null; }, 650);
 });
-cv.addEventListener('pointerup', () => {
+cv.addEventListener('pointermove', e => {
+  if (!TCH.down || S.mode === 'night') return;
+  const dx = e.clientX - TCH.lx, dy = e.clientY - TCH.ly, d = Math.hypot(dx, dy); if (d < 2) return;
+  TCH.lx = e.clientX; TCH.ly = e.clientY; TCH.path += d; TCH.strokeLen += d;
+  if (TCH.path > 14 && pressT){ clearTimeout(pressT); pressT = null; }
+  if ((e.width || 0) > 60) TCH.big = true;
+  const sg = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) * 1 : Math.sign(dy) * 2, now = performance.now();   // disha badli = gudgudi ki nishani
+  if (sg === TCH.sign) TCH.seg += d; else { if (TCH.seg > 10 && TCH.sign){ TCH.flips.push(now); TCH.sx = TCH.lx; TCH.sy = TCH.ly; TCH.strokeLen = 0; TCH.t0 = now; } TCH.sign = sg; TCH.seg = d; }
+  TCH.flips = TCH.flips.filter(t => now - t < 1200);
+  if (TCH.flips.length >= 5){ TCH.flips = []; TCH.did = true; touchReact('gudgudi', e.clientX, e.clientY); return; }
+  const speed = TCH.strokeLen / Math.max(1, now - TCH.t0);
+  const net = Math.hypot(e.clientX - TCH.sx, e.clientY - TCH.sy);                 // sehlana = ek taraf lambi, chikni chaal
+  if (TCH.strokeLen > 130 && net > TCH.strokeLen * 0.7 && TCH.flips.length < 2 && speed < 2.2){ TCH.strokeLen = 0; TCH.t0 = now; TCH.sx = e.clientX; TCH.sy = e.clientY; TCH.did = true; touchReact('sehla', e.clientX, e.clientY); }
+  else if (net < TCH.strokeLen * 0.5 && TCH.strokeLen > 160){ TCH.sx = e.clientX; TCH.sy = e.clientY; TCH.strokeLen = 0; TCH.t0 = now; }
+});
+function tchEnd(e){
+  if (!TCH.down) return; TCH.down = false;
   if (pressT){
     clearTimeout(pressT); pressT = null;
     if (S.mode === 'night'){ noteTapWake(); wake(); return; }
-    S.bounce = 1; setMood('hasna', 1200);   // poke = giggle
+    if (TCH.did || TCH.path > 30) return;
+    const gF = faceGeo(), x = e.clientX, y = e.clientY;
+    if (TCH.big){ touchReact('thappad', x, y); return; }
+    if (S.mode === 'face' && gF.eyes.some(([ex, ey]) => Math.hypot(x - ex, y - ey) < 22 * gF.s)){ touchReact('aankh', x, y); return; }
+    S.bounce = 1; setMood('hasna', 1200);   // halka chhoona = khilkhilana
   }
-});
+}
+cv.addEventListener('pointerup', tchEnd);
+cv.addEventListener('pointercancel', () => { TCH.down = false; if (pressT){ clearTimeout(pressT); pressT = null; } });
 document.getElementById('hint').addEventListener('pointerdown', showDock);
 
 function cycleMood(){
@@ -2177,6 +2306,13 @@ COMMANDS
   "English practice" -> aasaan English mein baat karo, chhote sawaal poochho; galti ho to pyaar se sahi sentence bolke dohrane ko kaho;
      beech-beech mein Hindi mein madad. End mein log_study type english.
   "meri report" / "is hafte kya padha" -> get_report, 3-4 line mein: kya achha hua, kahan mehnat chahiye, shabaashi.
+- [Touch] sandesh: user ne screen chhui (sehlaya, gudgudi, zor se thapthapaya, aankh mein ungli, maara). Sirf ek chhoti line, mood ke hisaab se; gussa ho to bhi pyaar bhara.
+- BACHCHON KE KHEL: "game khelo" / "maths race" / "pahade ki race" -> start_game maths_race (umar se level). "tic tac toe" -> start_game tictactoe.
+     "paheli poochho" -> start_game paheli, phir har paheli show_paheli se. "antakshari" -> start_game antakshari.
+     Game chalte waqt app [Game] sandesh bhejta hai: unme jo likha hai bas wahi bolo, chhota. Bachcha jawab bole to khud mat jaancho, chup raho.
+- KAHANI: "kahani sunao" -> story_scene se 4-6 scene ki chitron wali kahani (jaanwar, jaadu, dosti; seekh wali, darawni nahi). Har scene ke baad
+     dono raste bolke poochho; bachcha jo chune usi se agla scene. Aakhri scene end:true aur ek line ki seekh.
+- LIKHAVAT: "meri likhavat dekho" / "ye akshar sahi hai?" -> check_writing. Pehle taareef, phir har galti ek-ek karke, hawa me ungli se likhwao.
 - INAAM: bachcha bataye ki usne brush, homework, padhaai, bag, paani ya time pe sona kiya -> give_star, phir khushi se taareef.
   Har 10 star pe inaam (result mein aata hai) ki badhai do. Jhooth lage to bhi daanto mat, pyaar se poochho.
 - SANDESH: "Papa ko bolna ..." -> leave_message (to mein rishta ya naam, jaise bola gaya). Pehchaan: kisi ko yaad karana ho to woh camera ke saamne seedha dekhein aur bolein "JINI, ye Papa hain" -> remember_person (naam + rishta). Chehre ki pehchaan sirf andaza hai, isliye sandesh sunane se pehle hamesha poochh ke pakka karo. Koi poochhe "mere liye koi sandesh?" -> get_messages unke naam se, aur sandesh suna do.
@@ -2268,6 +2404,16 @@ const TOOLS = [{ functionDeclarations: [
   { name:'learn_face', description:'Kisi ka chehra achhe se yaad karo (8-10 second, alag angle). "Mera chehra yaad karo" ya "ye Papa hain, inka chehra yaad karo". Woh akele camera ke saamne hon.',
     parameters:{ type:'OBJECT', properties:{ kaun:{ type:'STRING', description:'naam; user khud ho to unka naam' }, rishta:{ type:'STRING' } }, required:['kaun'] } },
   { name:'stop_music', description:'Gaana band karo.', parameters:{ type:'OBJECT', properties:{} } },
+  { name:'start_game', description:'Bachche ke saath bolke khelne wala game kholo: maths_race (10 sawal, 10 second har ek), tictactoe, paheli, antakshari.',
+    parameters:{ type:'OBJECT', properties:{ game:{ type:'STRING', description:'maths_race | tictactoe | paheli | antakshari' }, level:{ type:'STRING', description:'aasaan | beech | mushkil (umar ke hisaab se: LKG-2 aasaan, 3-6 beech, 7+ mushkil)' }, table:{ type:'INTEGER', description:'Sirf ek pahade ki race chahiye to (jaise 7)' } }, required:['game'] } },
+  { name:'show_paheli', description:'Ek paheli card pe dikhao (hint aur jawab button ke saath). Har nayi paheli pe bulao.',
+    parameters:{ type:'OBJECT', properties:{ paheli:{ type:'STRING' }, hint:{ type:'STRING' }, answer:{ type:'STRING' } }, required:['paheli','answer'] } },
+  { name:'story_scene', description:'Chitron wali kahani ka EK scene dikhao. Kahani 4-6 scene ki ho; har scene pe 2 raste (choices) do, bachcha chunega aur kahani mudegi. Aakhri scene pe end:true.',
+    parameters:{ type:'OBJECT', properties:{ title:{ type:'STRING', description:'Kahani ka naam (sirf pehle scene pe zaroori)' }, text:{ type:'STRING', description:'Is scene ki 2-4 chhoti lines, bachche ki bhasha me' },
+      svg:{ type:'STRING', description:'Rangeen <svg viewBox="0 0 400 300">: is scene ka saaf cartoon chitra (gol-matol kirdaar, ped, suraj, ghar). Gehra neela background chalega. Sirf basic shapes aur text, koi image/script nahi. Kam detail, bade aakaar.' },
+      choices:{ type:'ARRAY', items:{ type:'STRING' }, description:'2 raste, har ek 2-6 shabd (jaise "Jungle ke andar jao", "Nadi paar karo")' }, end:{ type:'BOOLEAN' } }, required:['text'] } },
+  { name:'check_writing', description:'Bachche ki copy ki likhavat (akshar, ank, spelling) camera se dekho: galtiyon pe laal gola aur sahi akshar banake dikhata hai.',
+    parameters:{ type:'OBJECT', properties:{ back_camera:{ type:'BOOLEAN' } } } },
   { name:'show_picture', description:'Example samjhane ke liye screen pe ek saaf chitra (SVG) dikhao. Tutor mode mein board pe aata hai.',
     parameters:{ type:'OBJECT', properties:{
       title:{ type:'STRING' },
@@ -2664,8 +2810,18 @@ function onLiveClose(ws, ev){
 function sendText(t){
   if (G.ready && G.ws && G.ws.readyState === 1) G.ws.send(JSON.stringify({ realtimeInput:{ text: t } }));
 }
+// Gemini kabhi andar ke token (<ctrl46>, <ctrl100>…) jawab me chhod deta hai: board/caption/aawaz tak pahunchne se pehle hata do
+const CTRL_RE = /<\s*\/?\s*ctrl\s*\d{1,4}\s*>|&lt;\/?ctrl\d{1,4}&gt;|\bctrl\s?\d{1,4}\b|[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFD]/gi;
+function cleanTok(x, d = 0){
+  if (typeof x === 'string') return x.replace(CTRL_RE, '').replace(/ {2,}/g, ' ');
+  if (d > 8 || !x || typeof x !== 'object') return x;
+  if (Array.isArray(x)) return x.map(v => cleanTok(v, d + 1));
+  for (const k in x){ if (k === 'data' && x.mimeType) continue; x[k] = cleanTok(x[k], d + 1); }   // audio data ko mat chhuo
+  return x;
+}
 function onServer(m){
   G.lastSrv = Date.now();
+  try { if (!m.serverContent || !(m.serverContent.modelTurn && (m.serverContent.modelTurn.parts || []).every(p => p.inlineData))) m = cleanTok(m); } catch(_){}
   if (m.setupComplete){
     G.ready = true; G.fails = 0; setLiveUI('on'); G.muted = false; micBtn(); if (G.model) LS.set('jini_model_ok', G.model);
     if (G.wakeGreet){ const t = G.wakeGreet; G.wakeGreet = ''; sendText(t); }
@@ -2689,6 +2845,7 @@ function onServer(m){
     if (G.teach && /ruko|ruk jao|bas karo|stop|band karo|रुको|बस/i.test(G.inText + sc.inputTranscription.text)) G.teach.active = false;
     if (!G.inText.trim() && sc.inputTranscription.text.trim() && !S.asleep) emoContextOnSpeak();
     if (CL.on) clHear(sc.inputTranscription.text);
+    if (KID.on) kidHear(sc.inputTranscription.text);
     if (PX.open && PX.data){                            // page: "aage/peeche/phir se" turant
       PX.heard = ((PX.heard || '') + ' ' + sc.inputTranscription.text).toLowerCase().slice(-60);
       const h = ' ' + PX.heard.replace(/[.,!?।]/g, ' ') + ' ';
@@ -2839,6 +2996,15 @@ async function handleTools(calls){
       else if (c.name === 'set_student_level') res = setLevel(a.level);
       else if (c.name === 'play_my_song') res = await playMySong(a);
       else if (c.name === 'learn_face'){ try { res = await learnFace(a); } catch(e){ res = { ok:false, error: e.message }; } }
+      else if (c.name === 'start_game'){ const gm = String(a.game || '').toLowerCase();
+        if (/race|maths|math/.test(gm)) res = startRace(String(a.level || ''), a.table ? Math.max(2, Math.min(20, parseInt(a.table, 10) || 0)) || 0 : 0);
+        else if (/tic|tac|ttt/.test(gm)) res = startTTT(String(a.level || ''));
+        else if (/paheli|riddle/.test(gm)){ kidClose(); res = { ok:true, note:'Paheli game: har paheli ke liye show_paheli bulao (umar ke hisaab se aasaan), phir bolke poochho. 3 sahi par give_star task "Paheli".' }; }
+        else if (/antakshari|shabd|word/.test(gm)){ kidClose(); res = { ok:true, note:'Shabd antakshari: tum ek shabd bolo, bachcha us shabd ke aakhri akshar se naya shabd bolega, phir tum. Galat ho to pyaar se madad. 10 baari ke baad give_star task "Antakshari".' }; }
+        else res = { ok:false, error:'game ka naam samajh nahi aaya' }; logStudy('game', gm); }
+      else if (c.name === 'show_paheli') res = showPaheli(a);
+      else if (c.name === 'story_scene') res = storyScene(a);
+      else if (c.name === 'check_writing') res = await checkWriting(a);
       else if (c.name === 'show_picture'){ showPicture(a.title, a.svg); }
       else if (c.name === 'show_photo') res = await showPhoto(String(a.query || ''), a.caption ? String(a.caption).slice(0, 60) : '');
       else res = { ok:false, error:'unknown tool or bad argument' };
@@ -5028,7 +5194,7 @@ async function geminiGen(body){
     j = await r.json().catch(() => ({}));
     if (r.ok && j.candidates){
       const t = (((j.candidates[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
-      return t;
+      return cleanTok(t);
     }
     if (j.token || j.name) throw new Error('worker purana hai: naya worker code deploy karo');   // purana worker token de deta hai
     lastErr = (j.error && (j.error.message || j.error)) || ('HTTP ' + r.status);
@@ -5037,7 +5203,263 @@ async function geminiGen(body){
   throw new Error(String(lastErr).slice(0, 160));
 }
 // page ki photo: zyada resolution, peeche wala camera ho to wahi
-async function snapPage(){
+/* =========================================================
+   BACHCHON KA KONA: Maths race, Tic-tac-toe, Paheli, Kahani (chitron wali), Likhavat sudhaar
+   Ek hi card (#kidCard). Game ka hisaab app rakhta hai, JINI sirf bolta / shabaashi deta hai.
+   ========================================================= */
+const KID = { on:false, kind:'', heard:'', t:0 };
+const kc = id => document.getElementById(id);
+function kidOpen(kind, title){
+  KID.on = kind !== 'story' && kind !== 'write' && kind !== 'paheli'; KID.kind = kind; KID.heard = '';
+  kc('kidT').textContent = title; kc('kidS').textContent = ''; kc('kidB').textContent = '';
+  const card = kc('kidCard'); card.className = 'k-' + kind; card.hidden = false;
+}
+function kidClose(){
+  KID.on = false; KID.kind = ''; clearTimeout(KID.t); clearInterval(MR.tick); MR.on = false; TT.on = false;
+  kc('kidCard').hidden = true;
+}
+kc('kidX').onclick = () => { const k = KID.kind; kidClose(); if (G.ready && (k === 'race' || k === 'ttt')) sendText('[Game] Bachche ne game band kar diya. Ek line mein bye bolo.'); };
+const esc2 = t => String(t).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[ch]);
+
+// ---- bole gaye number samjho (digits, ०-९, English/Hindi shabd) ----
+const NUMW = { zero:0, one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, eleven:11, twelve:12, thirteen:13, fourteen:14, fifteen:15, sixteen:16, seventeen:17, eighteen:18, nineteen:19,
+  twenty:20, thirty:30, forty:40, fifty:50, sixty:60, seventy:70, eighty:80, ninety:90, hundred:100,
+  shunya:0, ek:1, char:4, chaar:4, paanch:5, panch:5, chhe:6, chhah:6, che:6, aath:8, nau:9, das:10, dus:10, gyarah:11, barah:12, baarah:12, terah:13, chaudah:14, pandrah:15, solah:16, satrah:17, atharah:18, unnis:19, bees:20, tees:30, chalis:40, chaalis:40, pachaas:50, pachas:50, sau:100,
+  'शून्य':0, 'एक':1, 'दो':2, 'तीन':3, 'चार':4, 'पाँच':5, 'पांच':5, 'छह':6, 'छः':6, 'सात':7, 'आठ':8, 'नौ':9, 'दस':10, 'ग्यारह':11, 'बारह':12, 'तेरह':13, 'चौदह':14, 'पंद्रह':15, 'सोलह':16, 'सत्रह':17, 'अठारह':18, 'उन्नीस':19, 'बीस':20,
+  'इक्कीस':21, 'बाईस':22, 'तेईस':23, 'चौबीस':24, 'पच्चीस':25, 'छब्बीस':26, 'सत्ताईस':27, 'अट्ठाईस':28, 'उनतीस':29, 'तीस':30, 'बत्तीस':32, 'पैंतीस':35, 'छत्तीस':36, 'चालीस':40, 'बयालीस':42, 'पैंतालीस':45, 'अड़तालीस':48, 'उनचास':49,
+  'पचास':50, 'चौवन':54, 'छप्पन':56, 'साठ':60, 'तिरसठ':63, 'चौंसठ':64, 'सत्तर':70, 'बहत्तर':72, 'अस्सी':80, 'इक्यासी':81, 'नब्बे':90, 'सौ':100,
+  ikkis:21, bais:22, teis:23, chaubis:24, pachchis:25, pachis:25, chhabbis:26, sattais:27, atthais:28, battis:32, paintis:35, chhattis:36, bayalis:42, paintalis:45, adtalis:48, unchas:49, chauvan:54, chhappan:56, tirsath:63, chaunsath:64, sattar:70, bahattar:72, assi:80, ikyasi:81, nabbe:90 };
+function heardNums(txt){
+  const t = String(txt).replace(/[०-९]/g, d => '०१२३४५६७८९'.indexOf(d)).toLowerCase();
+  const out = (t.match(/\d+/g) || []).map(Number);
+  const words = t.split(/[^\p{L}\p{M}]+/u).filter(Boolean);
+  const short = words.length <= 4;                      // "do", "saath" jaise aam shabd sirf chhote jawab mein ginti maane jaayein
+  let acc = null;
+  words.forEach(w => {
+    let v = NUMW[w];
+    if (v == null && short){ if (w === 'do') v = 2; else if (w === 'teen') v = 3; else if (w === 'saat') v = 7; else if (w === 'saath') v = 60; }
+    if (v == null){ if (acc != null){ out.push(acc); acc = null; } return; }
+    if (acc != null && acc >= 20 && acc % 10 === 0 && v < 10) acc += v; else { if (acc != null) out.push(acc); acc = v; }
+  });
+  if (acc != null) out.push(acc);
+  return out;
+}
+function kidHear(t){
+  KID.heard = (KID.heard + ' ' + t).slice(-80);
+  if (KID.kind === 'race') mrHear();
+  else if (KID.kind === 'ttt') ttHear();
+}
+
+/* ---------- MATHS RACE ---------- */
+const MR = { on:false, q:[], i:0, score:0, left:0, tick:0, level:'beech', wrongT:0, locked:false };
+function mrMake(level, table){
+  const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), qs = [];
+  for (let k = 0; k < 10; k++){
+    let a, b, op;
+    if (table){ a = +table; b = r(1, 10); op = '×'; if (Math.random() < 0.5) [a, b] = [b, a]; }
+    else if (level === 'aasaan'){ op = Math.random() < 0.6 ? '+' : '−'; a = r(1, 10); b = r(1, 9); if (op === '−' && b > a) [a, b] = [b, a]; }
+    else if (level === 'mushkil'){ op = ['×', '×', '÷', '+'][r(0, 3)]; if (op === '×'){ a = r(6, 15); b = r(3, 12); } else if (op === '÷'){ b = r(2, 12); a = b * r(2, 12); } else { a = r(25, 99); b = r(12, 99); } }
+    else { op = ['×', '×', '+', '−'][r(0, 3)]; if (op === '×'){ a = r(2, 10); b = r(2, 10); } else { a = r(10, 60); b = r(5, 39); if (op === '−' && b > a) [a, b] = [b, a]; } }
+    const ans = op === '+' ? a + b : op === '−' ? a - b : op === '×' ? a * b : a / b;
+    const ch = new Set([ans]); while (ch.size < 4){ const d = ans + r(-6, 6) * (op === '×' ? (Math.random() < 0.5 ? 1 : b) : 1); if (d >= 0 && d !== ans) ch.add(d); }
+    qs.push({ a, b, op, ans, ch:[...ch].sort(() => Math.random() - 0.5) });
+  }
+  return qs;
+}
+const opWord = op => ({ '+':'plus', '−':'minus', '×':'guna', '÷':'bhaag' })[op];
+function startRace(level, table){
+  MR.level = ['aasaan', 'beech', 'mushkil'].includes(level) ? level : 'beech';
+  MR.q = mrMake(MR.level, table); MR.i = 0; MR.score = 0; MR.on = true;
+  kidOpen('race', '🏁 Maths race' + (table ? ` · ${table} ka pahada` : ''));
+  setTimeout(() => mrShow(true), 2600);
+  return { ok:true, sawal:10, note:'Card khul gaya. Abhi SIRF ek josheeli line bolo ("Ready? 10 sawal, har ek ke 10 second!"). Phir app [Game] sandesh bhejega: har sandesh pe sirf wahi bolo jo likha ho. Bachcha jawab bole to TUM KUCH MAT BOLO, app khud jaanchega.' };
+}
+function mrShow(first){
+  const q = MR.q[MR.i]; if (!q) return mrEnd();
+  MR.locked = false; KID.heard = ''; MR.left = 10;
+  kc('kidS').textContent = `${MR.i + 1}/10 · ⭐ ${MR.score}`;
+  const B = kc('kidB'); B.innerHTML = `<div class="mrq">${q.a} ${q.op} ${q.b} = <b>?</b></div><div class="mrbar"><i></i></div><div class="mrch"></div>`;
+  q.ch.forEach(v => { const b = document.createElement('button'); b.textContent = v; b.onclick = () => mrJudge(v); B.querySelector('.mrch').appendChild(b); });
+  const bar = B.querySelector('.mrbar i'); requestAnimationFrame(() => { bar.style.transition = 'width 10s linear'; bar.style.width = '0%'; });
+  clearInterval(MR.tick); MR.tick = setInterval(() => { if (--MR.left <= 0){ clearInterval(MR.tick); mrJudge(null); } }, 1000);
+  if (first) sendText(`[Game] Sawal 1: ${q.a} ${opWord(q.op)} ${q.b}? Sirf sawal bolo, aur kuch nahi.`);
+}
+function mrHear(){
+  if (!MR.on || MR.locked) return;
+  const q = MR.q[MR.i], nums = heardNums(KID.heard).filter(n => !(n === q.a || n === q.b) || n === q.ans);
+  if (nums.includes(q.ans)) return mrJudge(q.ans);
+  if (nums.length){ clearTimeout(MR.wrongT); MR.wrongT = setTimeout(() => { if (!MR.locked && MR.q[MR.i] === q) mrJudge(nums[nums.length - 1]); }, 1300); }
+}
+function mrJudge(v){
+  if (!MR.on || MR.locked) return; MR.locked = true; clearInterval(MR.tick); clearTimeout(MR.wrongT);
+  const q = MR.q[MR.i], ok = v === q.ans;
+  if (ok){ MR.score++; setMood('hasna', 1200); S.bounce = 0.8; }
+  else setMood(v == null ? 'sochna' : 'udaas', 1200);
+  kc('kidB').querySelectorAll('.mrch button').forEach(b => { if (+b.textContent === q.ans) b.className = 'ok'; else if (+b.textContent === v) b.className = 'no'; b.disabled = true; });
+  kc('kidB').querySelector('.mrq b').textContent = q.ans;
+  kc('kidS').textContent = `${MR.i + 1}/10 · ⭐ ${MR.score}`;
+  MR.i++;
+  const nx = MR.q[MR.i];
+  const head = ok ? `Sahi! ${q.ans}. 2-3 shabd ki shabaashi do` : v == null ? `Time khatam, jawab ${q.ans} tha. Pyaar se ek line` : `Galat (bola ${v}), sahi jawab ${q.ans}. Pyaar se ek line`;
+  if (nx){ sendText(`[Game] ${head}, phir agla sawal bolo: ${nx.a} ${opWord(nx.op)} ${nx.b}? Bas itna.`); setTimeout(() => { if (MR.on) mrShow(false); }, 1600); }
+  else setTimeout(() => mrEnd(head), 900);
+}
+function mrEnd(head){
+  MR.on = false; KID.on = false;
+  const s = MR.score, star = s >= 7 ? giveStar('Maths race') : null;
+  kc('kidS').textContent = `⭐ ${s}/10`;
+  kc('kidB').innerHTML = `<div class="mrq">${s >= 9 ? '🏆' : s >= 7 ? '🥇' : s >= 4 ? '👍' : '💪'} ${s}/10</div><div class="mrch"><button id="mrAgain">🔁 Phir se</button></div>`;
+  kc('mrAgain').onclick = () => { startRace(MR.level); sendText('[Game] Bachcha phir se maths race khel raha hai. Ek line josh mein.'); };
+  if (s >= 7){ dance(4000); confetti(); }
+  logStudy('game', 'Maths race ' + s + '/10');
+  sendText(`[Game] ${head ? head + '. ' : ''}Race khatam: score ${s}/10.${star ? ' Star mila!' : ''} 1-2 line mein taareef karo${s < 5 ? ' aur himmat badhao' : ''}, phir poochho phir se khelna hai?`);
+}
+
+/* ---------- TIC-TAC-TOE ---------- */
+const TT = { on:false, b:[], level:'beech', busy:false };
+const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const ttWin = (b, p) => LINES.some(l => l.every(i => b[i] === p));
+function startTTT(level){
+  TT.level = ['aasaan', 'beech', 'mushkil'].includes(level) ? level : 'beech';
+  TT.b = Array(9).fill(''); TT.on = true; TT.busy = false;
+  kidOpen('ttt', 'Tic-tac-toe'); kc('kidS').innerHTML = 'Tum <span class="tx">X</span> · JINI <span class="to">O</span>';
+  const B = kc('kidB'); B.innerHTML = '<div class="ttg"></div><p class="tth">Dabao ya number bolo (1-9)</p>';
+  for (let i = 0; i < 9; i++){ const c = document.createElement('button'); c.dataset.i = i; c.innerHTML = `<small>${i + 1}</small>`; c.onclick = () => ttMove(i); B.querySelector('.ttg').appendChild(c); }
+  return { ok:true, note:'Board khul gaya, bachcha ❌ hai aur pehle chalega. Ek line bolo. Phir chup raho; app sirf khel khatam hone par [Game] sandesh bhejega.' };
+}
+function ttDraw(win){ kc('kidB').querySelectorAll('.ttg button').forEach((c, i) => { if (TT.b[i]){ c.innerHTML = TT.b[i] === 'X' ? '<span class="tx">X</span>' : '<span class="to">O</span>'; c.disabled = true; } c.classList.toggle('win', !!(win && win.includes(i))); }); }
+function ttHear(){
+  if (!TT.on || TT.busy) return;
+  const n = heardNums(KID.heard).filter(x => x >= 1 && x <= 9).pop();
+  if (n){ KID.heard = ''; ttMove(n - 1); }
+}
+function ttMove(i){
+  if (!TT.on || TT.busy || TT.b[i]) return;
+  TT.b[i] = 'X'; ttDraw();
+  if (ttCheck()) return;
+  TT.busy = true; setMood('sochna', 800);
+  setTimeout(() => { if (!TT.on) return; TT.b[ttAI()] = 'O'; TT.busy = false; ttDraw(); ttCheck(); }, 750);
+}
+function ttAI(){
+  const b = TT.b, free = b.map((v, i) => v ? -1 : i).filter(i => i >= 0), pick = a => a[Math.floor(Math.random() * a.length)];
+  const finish = p => free.find(i => { b[i] = p; const w = ttWin(b, p); b[i] = ''; return w; });
+  const rnd = TT.level === 'aasaan' ? 0.55 : TT.level === 'beech' ? 0.2 : 0;
+  let m = finish('O'); if (m != null) return m;
+  if (Math.random() >= rnd){ m = finish('X'); if (m != null) return m; }
+  if (Math.random() < rnd) return pick(free);
+  if (!b[4]) return 4;
+  const corners = [0, 2, 6, 8].filter(i => !b[i]); return corners.length ? pick(corners) : pick(free);
+}
+function ttCheck(){
+  const xw = ttWin(TT.b, 'X'), ow = ttWin(TT.b, 'O'), full = TT.b.every(Boolean);
+  if (!xw && !ow && !full) return false;
+  TT.on = false; KID.on = false;
+  ttDraw(LINES.find(l => l.every(i => TT.b[i] === (xw ? 'X' : 'O'))) || null);
+  const res = xw ? 'bachcha jeet gaya' : ow ? 'JINI jeet gaya' : 'barabar (draw)';
+  kc('kidS').textContent = xw ? '🏆 Tum jeete!' : ow ? '🤖 JINI jeeta' : '🤝 Barabar';
+  if (xw){ confetti(); dance(3500); giveStar('Tic-tac-toe jeeta'); } else setMood(ow ? 'masti' : 'khush', 2000);
+  const p = document.createElement('div'); p.className = 'mrch'; p.innerHTML = '<button>🔁 Phir se</button>'; p.firstChild.onclick = () => { startTTT(TT.level); sendText('[Game] Naya tic-tac-toe shuru. Ek chhoti line.'); };
+  kc('kidB').appendChild(p);
+  sendText(`[Game] Tic-tac-toe khatam: ${res}. 1 line bolo (${xw ? 'khushi se badhai' : ow ? 'mazaak mein, phir himmat do' : 'dono achhe khele'}), phir poochho ek aur?`);
+  return true;
+}
+
+/* ---------- PAHELI ---------- */
+function showPaheli(a){
+  kidOpen('paheli', '🧩 Paheli');
+  const B = kc('kidB');
+  B.innerHTML = `<div class="phq">${esc2(String(a.paheli || '').slice(0, 220))}</div><div class="mrch"><button id="phH">💡 Hint</button><button id="phA">👀 Jawab</button></div><div class="pha" id="phOut"></div>`;
+  kc('phH').onclick = () => { kc('phOut').textContent = '💡 ' + String(a.hint || 'Socho socho…'); sendText('[Paheli] Bachche ne hint dabaya. Hint bolo, jawab mat batao.'); };
+  kc('phA').onclick = () => { kc('phOut').textContent = '✅ ' + String(a.answer || ''); sendText('[Paheli] Bachche ne jawab dekh liya. Jawab mazedaar tareeke se samjhao, phir agli paheli?'); };
+  return { ok:true, note:'Paheli card pe hai. Ab paheli bolke sunao aur bachche ke jawab ka intezaar karo. Sahi ho to shabaashi aur paheli_sahi:true ke saath give_star (task "Paheli") har 3 sahi par.' };
+}
+
+/* ---------- KAHANI (chitron wali, bachcha mod chune) ---------- */
+const STORY = { n:0 };
+function storyScene(a){
+  if (KID.kind !== 'story'){ kidOpen('story', '📖 ' + String(a.title || 'Kahani').slice(0, 40)); STORY.n = 0; logStudy('story', a.title || 'Kahani'); }
+  STORY.n++;
+  kc('kidS').textContent = a.end ? 'The End 🌟' : 'Bhaag ' + STORY.n;
+  const B = kc('kidB'); B.textContent = '';
+  const pic = document.createElement('div'); pic.className = 'stpic';
+  if (a.svg){ try { const el = svgSafe(a.svg); pic.appendChild(el); drawIn(el); } catch(_){ pic.textContent = '🌈'; } } else pic.textContent = String(a.emoji || '🌈');
+  const tx = document.createElement('p'); tx.className = 'sttx'; tx.textContent = String(a.text || '').slice(0, 400);
+  B.append(pic, tx);
+  const ch = (Array.isArray(a.choices) ? a.choices : []).map(String).filter(Boolean).slice(0, 3);
+  if (ch.length && !a.end){
+    const row = document.createElement('div'); row.className = 'mrch stch';
+    ch.forEach(c => { const b = document.createElement('button'); b.textContent = c; b.onclick = () => { row.querySelectorAll('button').forEach(x => x.disabled = true); b.className = 'ok'; sendText(`[Kahani] Bachche ne chuna: "${c}". Kahani isi hisaab se aage badhao (story_scene).`); }; row.appendChild(b); });
+    B.appendChild(row);
+  }
+  if (a.end){ const row = document.createElement('div'); row.className = 'mrch'; row.innerHTML = '<button>📖 Nayi kahani</button>'; row.firstChild.onclick = () => sendText('[Kahani] Bachcha ek aur nayi kahani sunna chahta hai. Nayi kahani shuru karo.'); B.appendChild(row); }
+  setMood(a.end ? 'hasna' : 'excited', 1500);
+  return { ok:true, note: a.end ? 'Kahani ka ant dikha diya. Seekh 1 line mein batao.' : 'Scene board pe hai. Ab "text" ko kahani sunane wali awaaz mein bolo (alag-alag kirdaar ki awaaz), phir dono raste bolke poochho bachcha kya chunega. Bachcha bole ya button dabaye, tab agla story_scene.' };
+}
+
+/* ---------- LIKHAVAT SUDHAAR ---------- */
+const WR_SCHEMA = { type:'OBJECT', properties:{
+  padha_gaya:{ type:'BOOLEAN' }, galti:{ type:'STRING' }, kya_likha:{ type:'STRING' }, score:{ type:'INTEGER' }, taareef:{ type:'STRING' },
+  items:{ type:'ARRAY', items:{ type:'OBJECT', properties:{
+    box:{ type:'ARRAY', items:{ type:'INTEGER' } }, likha:{ type:'STRING' }, sahi:{ type:'STRING' }, tip:{ type:'STRING' } }, required:['box','likha','sahi','tip'] } } },
+  required:['padha_gaya','items'] };
+let WR_BUSY = false;
+async function checkWriting(a = {}){
+  if (WR_BUSY) return { ok:false, error:'pehle wali copy dekh raha hoon' };
+  WR_BUSY = true; PX.back = !!a.back_camera;
+  try {
+    const url = a._img || await snapPage('Copy ko camera ke paas, seedha aur roshni mein rakho ✍️');
+    kidOpen('write', '✍️ Likhavat sudhaar'); kc('kidB').innerHTML = '<div class="reading"><span></span><span></span><span></span></div><p class="tth">Har akshar dhyan se dekh raha hoon…</p>'; setMood('sochna', 15000);
+    const prompt = `Tum ek pyaari, dhairyavaan Indian teacher ho jo chhote bachchon (LKG se class 5) ki likhavat sudhaarti hai. Student: ${cfg.level || 'chhota bachcha'}.
+Photo mein bachche ki copy hai (Hindi, English akshar, ya ank). Kaam:
+1) kya_likha: jo likha hai woh waisa hi.
+2) items: 0 se 6 sabse zaroori galtiyan: ulta akshar (b/d, p/q, 3/E, 6/9), galat banawat (matra, shirorekha nahi), galat spelling, ank galat, ya bahut tedha/aapas mein chipka akshar. Har ek ka box = [ymin, xmin, ymax, xmax] photo pe 0-1000 ke paimane mein (sirf us akshar/shabd ke aas-paas), likha = jo bachche ne likha, sahi = sahi roop (1-12 akshar), tip = bachche ke liye 1 chhoti aasaan line (jaise "d ka pet aage, danda peeche").
+3) score 1-10 (saaf-safai aur sahi banawat). taareef: 1 line sachchi taareef jo achha hai.
+Andaza mat lagao: jo saaf na dikhe use galti mat maano. Photo me likhavat na dikhe to padha_gaya=false aur galti me batao kya theek karein.`;
+    const body = { contents:[{ role:'user', parts:[{ text: prompt }, { inline_data:{ mime_type:'image/jpeg', data: url.split(',')[1] } }] }],
+      generationConfig:{ temperature:0.2, responseMimeType:'application/json', responseSchema: WR_SCHEMA, maxOutputTokens: 4096 } };
+    const txt = await geminiGen(body); let d;
+    try { d = JSON.parse(txt); } catch(_){ d = JSON.parse(txt.replace(/^[^{]*/, '').replace(/[^}]*$/, '')); }
+    if (!d.padha_gaya){ kidClose(); showSub('✍️ ' + (d.galti || 'Likhavat saaf nahi dikhi'), 6000); return { ok:false, error: d.galti || 'likhavat nahi dikhi', salah:'Pyaar se kaho copy seedhi, paas (15-20 cm) aur roshni mein rakho, phir dobara check_writing.' }; }
+    const items = (d.items || []).filter(it => Array.isArray(it.box) && it.box.length === 4).slice(0, 6);
+    wrRender(url, items, d);
+    const sc = Math.max(1, Math.min(10, +d.score || 5));
+    const star = sc >= 8 ? giveStar('Saaf likhavat') : null;
+    logStudy('write', 'Likhavat ' + sc + '/10');
+    return { ok:true, score: sc, kya_likha: d.kya_likha, taareef: d.taareef, galtiyan: items.map((it, k) => `${k + 1}) "${it.likha}" -> "${it.sahi}": ${it.tip}`), star: !!star,
+      note: items.length ? 'Card pe laal gol ghere aur sahi akshar bante dikh rahe hain. Pehle taareef, phir galtiyan EK-EK karke pyaar se samjhao (har ek pe bolo "card pe number 1 dekho"), aur hawa mein ungli se likhwao. End mein ek line dobara likhne ko kaho.' : 'Koi galti nahi! Khoob taareef karo.' };
+  } catch(e){ kidClose(); showSub('✍️ ' + e.message, 6000); return { ok:false, error:e.message }; }
+  finally { WR_BUSY = false; }
+}
+function wrRender(url, items, d){
+  const B = kc('kidB'); B.textContent = '';
+  kc('kidS').textContent = `⭐ ${Math.max(1, Math.min(10, +d.score || 5))}/10`;
+  const wrap = document.createElement('div'); wrap.className = 'wrimg';
+  const img = new Image(); img.src = url; wrap.appendChild(img);
+  const sv = document.createElementNS(SVGNS, 'svg'); sv.setAttribute('viewBox', '0 0 1000 1000'); sv.setAttribute('preserveAspectRatio', 'none');
+  items.forEach((it, k) => {
+    const [y0, x0, y1, x1] = it.box.map(v => Math.max(0, Math.min(1000, +v || 0)));
+    const e = document.createElementNS(SVGNS, 'ellipse');
+    e.setAttribute('cx', (x0 + x1) / 2); e.setAttribute('cy', (y0 + y1) / 2); e.setAttribute('rx', Math.max(18, (x1 - x0) / 2 + 14)); e.setAttribute('ry', Math.max(18, (y1 - y0) / 2 + 14));
+    e.setAttribute('fill', 'none'); e.setAttribute('stroke', '#FF4D6D'); e.setAttribute('stroke-width', 7); e.setAttribute('vector-effect', 'non-scaling-stroke'); e.dataset.k = k;
+    const t = document.createElementNS(SVGNS, 'text'); t.setAttribute('x', Math.min(970, x1 + 12)); t.setAttribute('y', Math.max(30, y0)); t.setAttribute('fill', '#FF4D6D'); t.setAttribute('font-size', 46); t.setAttribute('font-weight', 700); t.textContent = k + 1;
+    sv.append(e, t);
+  });
+  wrap.appendChild(sv); B.appendChild(wrap); drawIn(sv);
+  if (d.taareef){ const p = document.createElement('p'); p.className = 'wrtr'; p.textContent = '🌟 ' + d.taareef; B.appendChild(p); }
+  const list = document.createElement('div'); list.className = 'wrlist';
+  items.forEach((it, k) => {
+    const row = document.createElement('div'); row.className = 'wrrow';
+    row.innerHTML = `<b>${k + 1}</b><span class="wl">${esc2(it.likha)}</span><span class="wa">➜</span><svg viewBox="0 0 200 80"><text x="100" y="58" text-anchor="middle">${esc2(String(it.sahi).slice(0, 12))}</text></svg><small>${esc2(String(it.tip).slice(0, 90))}</small>`;
+    row.onclick = () => { sv.querySelectorAll('ellipse').forEach(e => e.classList.toggle('hot', +e.dataset.k === k)); const tx = row.querySelector('svg text'); tx.classList.remove('wrw'); void tx.getBBox(); tx.classList.add('wrw'); };
+    list.appendChild(row);
+    setTimeout(() => row.querySelector('svg text').classList.add('wrw'), 600 + k * 700);
+  });
+  if (!items.length){ const p = document.createElement('p'); p.className = 'wrtr'; p.textContent = '✅ Bahut saaf likha hai!'; list.appendChild(p); }
+  B.appendChild(list);
+  setMood(items.length > 3 ? 'khush' : 'hasna', 2000);
+}
+
+async function snapPage(msg){
   const wasWatching = CAM.watching;
   // badi resolution ke liye camera dobara kholo
   camStop(true);
@@ -5046,7 +5468,7 @@ async function snapPage(){
     CAM.facing = PX.back ? 'environment' : 'user'; camv.srcObject = CAM.stream; await camv.play();
   } catch(e){ blockedHelp(); throw new Error('camera permission nahi mili'); }
   shot.classList.remove('peek'); shot.classList.toggle('mirror', !PX.back);
-  document.getElementById('shotMsg').textContent = 'Page ko camera ke paas, seedha aur roshni mein rakho 📖';
+  document.getElementById('shotMsg').textContent = msg || 'Page ko camera ke paas, seedha aur roshni mein rakho 📖';
   shot.classList.add('show');
   const cnt = document.getElementById('shotCount'); CAM.cancel = false;
   for (let n = 4; n > 0 && !CAM.cancel; n--){ cnt.textContent = n; await sleep(1000); }
@@ -5191,6 +5613,7 @@ document.getElementById('pxListBtn').onclick = () => {
   d.lines.forEach((L, k) => { const r = document.createElement('button'); r.className = 'pxRow' + (k === PX.i ? ' on' : ''); r.textContent = (k + 1) + '. ' + L.text; r.onclick = () => pxGo(k); box.appendChild(r); });
   box.hidden = false; document.getElementById('pxMain').hidden = true;
 };
+document.getElementById('tWrite').onclick = () => checkWriting({}).then(r => { if (G.ready) sendText(r && r.ok ? '[Likhavat] ' + JSON.stringify(r).slice(0, 1500) : '[Likhavat] ' + ((r && r.error) || 'nahi ho paya')); });
 document.getElementById('tPage').onclick = () => readPage({}).then(r => { if (r && r.ok === false && G.ready) sendText('[Page] ' + r.error); });
 
 /* =========================================================
@@ -5374,7 +5797,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {AWAKE, keepAwake, HG, watchGap, drawMood, GROOVE, CL, clStep, clTurnDone, clAudioStart, clHear, tapFix, onLiveClose, PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
+window.__JINI = {TCH, touchReact, faceGeo, KID, MR, TT, heardNums, startRace, startTTT, checkWriting, kidClose, AWAKE, keepAwake, HG, watchGap, drawMood, GROOVE, CL, clStep, clTurnDone, clAudioStart, clHear, tapFix, onLiveClose, PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
 requestAnimationFrame(frame);
 })();
 </script>
