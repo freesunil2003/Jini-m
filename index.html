@@ -146,6 +146,12 @@
   @keyframes fresh{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
   #bPic[hidden]{display:none}
+  #bPic svg.geo{background:rgba(255,255,255,.03);border-radius:10px}
+  body:not(.land) #board.geofig #bPic{order:-1;position:sticky;top:-4px;z-index:3;background:var(--board);padding:4px 0;margin:0;width:100%}
+  body:not(.land) #board.geofig #bPic svg.geo{width:100%;max-height:28dvh}
+  #bPic svg.geo g{transition:opacity .4s ease}
+  #bPic svg.geo g:not(.hot){opacity:.72}
+  #bPic svg.geo g.hot{opacity:1;filter:drop-shadow(0 0 5px rgba(255,224,138,.85))}
   #musicCard{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:21;display:flex;align-items:center;gap:10px;
     width:min(94vw,560px);padding:10px 12px;border-radius:20px;background:rgba(20,21,24,.92);border:1px solid var(--c-dim)}
   #musicCard[hidden]{display:none}
@@ -726,7 +732,7 @@
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v48 · 23 Dec 2026';
+const JINI_VERSION = 'v49 · 25 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -1289,6 +1295,7 @@ function renderLesson(){
     $('bEx').hidden = !(lastStep && custom.answer);
     $('bHw').hidden = !(lastStep && custom.homework); $('bHw').textContent = custom.homework ? '✍️ Homework: ' + custom.homework : '';
     img.hidden = !custom.img; if (custom.img) img.src = custom.img;
+    try { geoSync(); } catch(e){ console.warn('geo', e); }
     putPic();
     $('tcount').textContent = `${stepIdx+1}/${n}`;
     return;
@@ -1304,7 +1311,7 @@ function renderLesson(){
 }
 function putPic(){
   const box = document.getElementById('bPic'), bd = document.getElementById('board');
-  box.hidden = !boardPic; bd.classList.toggle('haspic', !!boardPic);
+  box.hidden = !boardPic; bd.classList.toggle('haspic', !!boardPic); bd.classList.toggle('geofig', !!(boardPic && boardPic.classList && boardPic.classList.contains('geo')));
   if (!boardPic){ box.textContent = ''; return; }
   if (box.firstChild !== boardPic){
     box.textContent = ''; box.appendChild(boardPic);
@@ -2141,7 +2148,7 @@ COMMANDS
 - "padhai" ya "tutor": set_mode tutor, aur poochho kya padhna hai. Tum Maths, Science, Social Studies, English, Hindi aur Sanskrit padhate ho.
 - Padhai ka koi bhi NAYA sawal (bolke poochha ho ya photo se), hamesha show_steps se board pe likho; purane lesson board pe mat chhodo.
   TUM SCHOOL KE TEACHER HO aur board pe class le rahe ho. Tareeka:
-  1) Sabse pehle show_steps se poora topic board pe do (3-8 chhote steps, zaroori shabd *star* mein, jaise *90°*). Uske baad sirf EK line bolo.
+  1) Sabse pehle show_steps se poora topic board pe do (topic: 3-8 steps; MATHS sawal: 6-15 bahut chhote steps, har step me sirf ek kaam; zaroori shabd *star* mein, jaise *90°*). Geometry, mensuration, kone, triangle, circle, area, volume ho to show_steps me figure ZAROOR do aur har hissa usi step se jodo jahan woh samjhaoge (jaise step 1: base, step 2: height, step 4: area ki chhaya). Bolte waqt chitra ka hissa dikhao: "dekho, ye peeli line height hai". Uske baad sirf EK line bolo.
   2) Board KHUD chalta hai: har "[Board step k/n]" sandesh pe sirf USI step ko 2-3 chhoti line mein samjhao, misaal do, aur ruk jao.
      Agla step tum shuru mat karo, go_to_step mat bulao; board tumhari awaaz khatam hote hi agla step bhejega. Isse likhna aur bolna saath chalte hain.
      Bachcha beech mein kuch poochhe to pehle uska jawab do; "ruko" bole to ruk jao.
@@ -2152,7 +2159,7 @@ COMMANDS
   Koi topic poochhe (jaise "types of angles samjhao") to bhi PEHLE show_steps se board pe likho, phir bolna shuru karo.
   "Ready?" ya "shuru karein?" mat poochho. Jahan chitra madad kare wahan show_picture bhi bulao.
 - "ye sawal samjhao" / "is sawal ko dekho": look_with_camera purpose sawal. Photo milne par sawal dhyan se padho.
-  show_steps se board pe steps likho (har step ek chhoti line, 3 se 8 steps, answer alag). Phir step 1 se shuru karke
+  show_steps se board pe steps likho (har step ek chhoti line; maths me 6-15 chhote steps, ek step = ek kaam; answer alag; geometry/mensuration me figure ke saath). Phir step 1 se shuru karke
   har step par go_to_step bulao aur use 1-2 line mein bolke samjhao. End mein jawab batao aur poochho samajh aaya ya nahi.
   Photo mein sawal saaf na dikhe to dobara dikhane ko kaho.
 - "ye dawai kis kaam aati hai": look_with_camera purpose dawai. Label se dawai ka naam aur strength padho, phir 2-3 line mein
@@ -2220,12 +2227,22 @@ const TOOLS = [{ functionDeclarations: [
     parameters:{ type:'OBJECT', properties:{
       purpose:{ type:'STRING', enum:['sawal','dawai','dekho','mood','homework','kitaab'], description:'sawal = padhai ka sawal, dawai = dawai ka label, dekho = jo saamne hai, mood = user ka chehra, homework = copy check, kitaab = page padhna' },
       back_camera:{ type:'BOOLEAN', description:'true sirf tab jab user peeche wala camera bole' } }, required:['purpose'] } },
-  { name:'show_steps', description:'Padhai ka KOI BHI topic ya sawal (jaise "Types of angles", "Photosynthesis", "2x + 6 = 14") board pe 3 se 8 steps mein likho aur class kholo. Topic ho to har step ek point (jaise "Acute angle: 90° se chhota"), sawal ho to hal ka ek kadam.',
+  { name:'show_steps', description:'Padhai ka KOI BHI topic ya sawal (jaise "Types of angles", "Photosynthesis", "2x + 6 = 14") board pe steps mein likho aur class kholo. Topic ho to 3-8 points (jaise "Acute angle: 90° se chhota"). MATHS ka sawal ho to 6 se 15 CHHOTE steps: har step me sirf EK kaam (diya kya hai → kya nikalna hai → formula → value daalo → ek-ek gunaa/jod → unit ke saath jawab). Geometry/mensuration me figure bhi do.',
     parameters:{ type:'OBJECT', properties:{
       title:{ type:'STRING', description:'Topic ya sawal chhote mein' },
       steps:{ type:'ARRAY', items:{ type:'STRING' }, description:'Har step ek chhoti line, board pe likhne layak' },
       answer:{ type:'STRING', description:'Sawal ho to aakhri jawab; topic ho to ek line ka saar' },
-      homework:{ type:'STRING', description:'Class ke end ka chhota homework (1-2 sawaal)' } }, required:['title','steps'] } },
+      homework:{ type:'STRING', description:'Class ke end ka chhota homework (1-2 sawaal)' },
+      figure:{ type:'OBJECT', description:'GEOMETRY / MENSURATION / angles / triangle / circle / area / volume ho to ZAROOR do: board pe sahi naap ka chitra banega. Har item ka "step" batata hai kis step pe woh hissa chalk se banega (1 se shuru), taaki chitra bolne ke saath-saath bane.',
+        properties:{
+          title:{ type:'STRING', description:'Chitra ka naam (jaise "Triangle ABC")' },
+          points:{ type:'ARRAY', description:'Bindu aur unke x,y (ganit wale, y upar). Asli naap rakho, jaise base 8 to B(0,0) C(8,0).', items:{ type:'OBJECT', properties:{ n:{ type:'STRING' }, x:{ type:'NUMBER' }, y:{ type:'NUMBER' } }, required:['n','x','y'] } },
+          items:{ type:'ARRAY', description:'t: seg(p=[A,B], label=naap), poly(p=[..], fill=y/p/g/b chhaya ke liye area), circle(p=[O] r ya p=[O,A]), radius(p=[O,A]), angle(p=[B,A,C] A pe kona, label "60°"), right(p=[B,A,C] A pe 90° nishaan), height(p=[C,A,B] C se AB par lamb, label "h=5"), dim(p=[A,B] naap wali teer, label), point(p=[A]), label(p=[A] ya x,y, text). 3D: cuboid(l,b,h), cube(a), cylinder(r,h), cone(r,h), sphere, hemisphere — label_l/label_b/label_h/label_r me "8 cm" jaisa naap. color: w/y/p/g/b/o. dash:true = dotted.',
+            items:{ type:'OBJECT', properties:{
+              t:{ type:'STRING' }, step:{ type:'INTEGER' }, p:{ type:'ARRAY', items:{ type:'STRING' } }, label:{ type:'STRING' }, text:{ type:'STRING' },
+              color:{ type:'STRING' }, fill:{ type:'STRING' }, dash:{ type:'BOOLEAN' }, r:{ type:'NUMBER' }, x:{ type:'NUMBER' }, y:{ type:'NUMBER' },
+              l:{ type:'NUMBER' }, b:{ type:'NUMBER' }, h:{ type:'NUMBER' }, a:{ type:'NUMBER' },
+              label_l:{ type:'STRING' }, label_b:{ type:'STRING' }, label_h:{ type:'STRING' }, label_r:{ type:'STRING' } }, required:['t','step'] } } } } }, required:['title','steps'] } },
   { name:'go_to_step', description:'Board pe step number dikhao (1 se shuru) jab tum woh step samjha rahe ho.',
     parameters:{ type:'OBJECT', properties:{ step:{ type:'INTEGER' } }, required:['step'] } },
   { name:'set_user_name', description:'User ka naam yaad rakho.',
@@ -2739,12 +2756,13 @@ async function handleTools(calls){
         if (purpose === 'mood' && CAM.watching) res.phone_ne_dekha_mood = CAM.emo;
       }
       else if (c.name === 'show_steps'){
-        const steps = (Array.isArray(a.steps) ? a.steps : []).map(x => String(x)).filter(Boolean).slice(0, 12);
+        const steps = (Array.isArray(a.steps) ? a.steps : []).map(x => String(x)).filter(Boolean).slice(0, 16);
         if (!steps.length) res = { ok:false, error:'steps khaali hain' };
         else { const img = CAM.lastImg && Date.now() - (CAM.lastImgAt || 0) < 4*60e3 ? CAM.lastImg : ''; CAM.lastImg = '';   // photo sirf usi sawal ki
           if (G.teach) G.teach.active = false;                                          // purane topic ki yaad-dihaani band
           document.getElementById('quizCard').hidden = true; document.getElementById('hwCard').hidden = true;
           custom = { title:String(a.title || 'Sawal'), steps, answer:String(a.answer || ''), homework:String(a.homework || '').slice(0, 160), img, at:Date.now(), upto:0, written:-1, fresh:true }; stepIdx = 0; curSub = '📷 Sawal'; boardPic = null; boardCap = '';
+          if (a.figure && typeof a.figure === 'object' && ((a.figure.items || []).length)) custom.figure = a.figure;
           custom.upto = 0; custom.written = -1; custom.hideAll = true; logStudy('topic', custom.title); if (S.mode !== 'tutor') setMode('tutor'); else renderLesson(); clStart();
           res = { ok:true, total_steps:steps.length, note:'Board taiyaar. Abhi SIRF ek chhoti line bolo ("Chalo, aaj ' + custom.title + ' samajhte hain!"). Steps mat samjhao: board khud "[Board step ...]" sandesh bhejega, har sandesh pe sirf wahi step samjhana.' }; }
       }
@@ -3172,6 +3190,157 @@ function svgSafe(svg){
   if (!out.getAttribute('viewBox')) out.setAttribute('viewBox', '0 0 400 300');
   return out;
 }
+/* =========================================================
+   GEOMETRY BOARD: sahi naap ke chitra (triangle, circle, angle, height, area shading, 3D solids)
+   Har cheez ek STEP se judi: jis step pe JINI samjhata hai, wahi hissa board pe chalk se banta aur chamakta hai.
+   ========================================================= */
+const GEO_COL = { w:'#F3F1ED', y:'#FFE08A', p:'#FF8FA3', g:'#9BE59B', b:'#8FD3FF', o:'#FFB067' };
+const SVGNS = 'http://www.w3.org/2000/svg';
+function geoBuild(fig){
+  const P = {}; (fig.points || []).forEach(p => { if (p && p.n != null) P[String(p.n)] = [+p.x || 0, +p.y || 0]; });
+  const items = (fig.items || []).filter(Boolean).slice(0, 60);
+  const solid = items.find(it => ['cuboid','cube','cylinder','cone','sphere','hemisphere'].includes(it.t));
+  // --- seema (bbox) ---
+  let xs = [], ys = [];
+  Object.values(P).forEach(([x, y]) => { xs.push(x); ys.push(y); });
+  items.forEach(it => { if (it.t === 'circle'){ const c = P[(it.p || [])[0]] || [it.x || 0, it.y || 0], r = +it.r || (it.p && P[it.p[1]] ? Math.hypot(P[it.p[1]][0] - c[0], P[it.p[1]][1] - c[1]) : 1); xs.push(c[0] - r, c[0] + r); ys.push(c[1] - r, c[1] + r); }
+    if (it.t === 'label' && it.x != null){ xs.push(+it.x); ys.push(+it.y); } });
+  const W0 = 400, H0 = 300, M = 46;
+  let sc = 1, ox = 0, oy = 0;
+  if (!solid && xs.length){
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    sc = Math.min((W0 - 2*M) / Math.max(1e-6, x1 - x0), (H0 - 2*M) / Math.max(1e-6, y1 - y0));
+    ox = (W0 - (x1 - x0) * sc) / 2 - x0 * sc; oy = (H0 + (y1 - y0) * sc) / 2 + y0 * sc;
+  }
+  const T = ([x, y]) => [ox + x * sc, oy - y * sc];                 // ganit wale (y upar) -> screen
+  const pt = n => P[n] ? T(P[n]) : null;
+  const cen = (() => { const v = Object.keys(P).map(pt); if (!v.length) return [W0/2, H0/2]; return [v.reduce((a, b) => a + b[0], 0) / v.length, v.reduce((a, b) => a + b[1], 0) / v.length]; })();
+  const svg = document.createElementNS(SVGNS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W0} ${H0}`); svg.setAttribute('class', 'geo');
+  const mk = (tag, at, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in at) e.setAttribute(k, at[k]); parent.appendChild(e); return e; };
+  const groups = {};
+  const G_ = step => { const k = Math.max(1, parseInt(step, 10) || 1); if (!groups[k]){ groups[k] = mk('g', { 'data-step': k }, svg); } return groups[k]; };
+  const col = c => GEO_COL[c] || (c && /^#[0-9a-f]{3,6}$/i.test(c) ? c : GEO_COL.w);
+  const line = (g, a, b, c, dash, w = 3) => mk('line', { x1:a[0], y1:a[1], x2:b[0], y2:b[1], stroke:c, 'stroke-width':w, 'stroke-linecap':'round', ...(dash ? { 'stroke-dasharray':'7 6' } : {}) }, g);
+  const text = (g, x, y, s, c, size = 17, anchor = 'middle') => { const t = mk('text', { x, y, fill:c, 'font-size':Math.round(size * 1.3), 'text-anchor':anchor, 'dominant-baseline':'middle', 'font-family':'Kalam, cursive', 'font-weight':700 }, g); t.textContent = String(s).slice(0, 24); return t; };
+  const away = (x, y, d = 16) => { const dx = x - cen[0], dy = y - cen[1], L = Math.hypot(dx, dy) || 1; return [x + dx / L * d, y + dy / L * d]; };
+  const named = new Set();
+  const nameP = (n, g) => { if (named.has(n) || !pt(n)) return; named.add(n); const [x, y] = pt(n); mk('circle', { cx:x, cy:y, r:3.5, fill:GEO_COL.w }, g); const [lx, ly] = away(x, y, 17); text(g, lx, ly, n, GEO_COL.w, 18); };
+  const angArc = (g, A, V, B, r, c) => {                      // V pe A aur B ke beech ka kona
+    const a1 = Math.atan2(A[1] - V[1], A[0] - V[0]), a2 = Math.atan2(B[1] - V[1], B[0] - V[0]);
+    let d = a2 - a1; while (d > Math.PI) d -= 2*Math.PI; while (d < -Math.PI) d += 2*Math.PI;
+    const p1 = [V[0] + r*Math.cos(a1), V[1] + r*Math.sin(a1)], p2 = [V[0] + r*Math.cos(a1 + d), V[1] + r*Math.sin(a1 + d)];
+    mk('path', { d:`M${p1[0]} ${p1[1]} A${r} ${r} 0 0 ${d > 0 ? 1 : 0} ${p2[0]} ${p2[1]}`, stroke:c, 'stroke-width':2.5, fill:'none' }, g);
+    return a1 + d / 2;
+  };
+  items.forEach(it => {
+    const g = G_(it.step), c = col(it.color), ps = (it.p || []).map(String);
+    try {
+      if (it.t === 'seg' && ps.length >= 2){
+        const a = pt(ps[0]), b = pt(ps[1]); if (!a || !b) return;
+        line(g, a, b, c, it.dash); nameP(ps[0], g); nameP(ps[1], g);
+        if (it.label){ const m = [(a[0]+b[0])/2, (a[1]+b[1])/2], [lx, ly] = away(m[0], m[1], 18); text(g, lx, ly, it.label, c === GEO_COL.w ? GEO_COL.y : c, 16); }
+      } else if (it.t === 'poly' && ps.length >= 3){
+        const v = ps.map(pt).filter(Boolean); if (v.length < 3) return;
+        mk('polygon', { points: v.map(q => q.join(',')).join(' '), fill: it.fill ? col(it.fill) : 'none', 'fill-opacity': it.fill ? 0.28 : 1, stroke:c, 'stroke-width':3, 'stroke-linejoin':'round' }, g);
+        ps.forEach(n => nameP(n, g));
+      } else if (it.t === 'circle'){
+        const C = pt(ps[0]) || T([+it.x || 0, +it.y || 0]); let r = (+it.r || 0) * sc;
+        if (!r && ps[1] && pt(ps[1])) r = Math.hypot(pt(ps[1])[0] - C[0], pt(ps[1])[1] - C[1]);
+        mk('circle', { cx:C[0], cy:C[1], r: r || 40, stroke:c, 'stroke-width':3, fill: it.fill ? col(it.fill) : 'none', 'fill-opacity': it.fill ? 0.2 : 1, ...(it.dash ? { 'stroke-dasharray':'7 6' } : {}) }, g);
+        if (ps[0]) nameP(ps[0], g);
+        if (it.label) text(g, C[0], C[1] - (r || 40) - 14, it.label, GEO_COL.y, 16);
+      } else if (it.t === 'radius' && ps.length >= 2){
+        const a = pt(ps[0]), b = pt(ps[1]); if (!a || !b) return;
+        line(g, a, b, c, false, 2.5); nameP(ps[0], g);
+        if (it.label) text(g, (a[0]+b[0])/2, (a[1]+b[1])/2 - 12, it.label, GEO_COL.y, 16);
+      } else if (it.t === 'angle' && ps.length === 3){
+        const A = pt(ps[0]), V = pt(ps[1]), B = pt(ps[2]); if (!A || !V || !B) return;
+        const mid = angArc(g, A, V, B, 26, c);
+        if (it.label) text(g, V[0] + 46*Math.cos(mid), V[1] + 46*Math.sin(mid), it.label, c === GEO_COL.w ? GEO_COL.y : c, 15);
+      } else if (it.t === 'right' && ps.length === 3){
+        const A = pt(ps[0]), V = pt(ps[1]), B = pt(ps[2]); if (!A || !V || !B) return;
+        const u = (P_, s) => { const L = Math.hypot(P_[0]-V[0], P_[1]-V[1]) || 1; return [(P_[0]-V[0])/L*s, (P_[1]-V[1])/L*s]; };
+        const a = u(A, 15), b = u(B, 15);
+        mk('path', { d:`M${V[0]+a[0]} ${V[1]+a[1]} L${V[0]+a[0]+b[0]} ${V[1]+a[1]+b[1]} L${V[0]+b[0]} ${V[1]+b[1]}`, stroke:c, 'stroke-width':2.5, fill:'none' }, g);
+      } else if (it.t === 'height' && ps.length >= 3){         // ps[0] se ps[1]-ps[2] par lamb
+        const Cn = P[ps[0]], A = P[ps[1]], B = P[ps[2]]; if (!Cn || !A || !B) return;
+        const dx = B[0]-A[0], dy = B[1]-A[1], k = ((Cn[0]-A[0])*dx + (Cn[1]-A[1])*dy) / (dx*dx + dy*dy || 1), F = [A[0]+k*dx, A[1]+k*dy];
+        const c1 = T(Cn), f1 = T(F); line(g, c1, f1, c, true, 2.5);
+        const u = (q, s) => { const L = Math.hypot(q[0]-f1[0], q[1]-f1[1]) || 1; return [(q[0]-f1[0])/L*s, (q[1]-f1[1])/L*s]; };
+        const a = u(c1, 13), b = u(T(B), 13);
+        mk('path', { d:`M${f1[0]+a[0]} ${f1[1]+a[1]} L${f1[0]+a[0]+b[0]} ${f1[1]+a[1]+b[1]} L${f1[0]+b[0]} ${f1[1]+b[1]}`, stroke:c, 'stroke-width':2, fill:'none' }, g);
+        if (it.label) text(g, (c1[0]+f1[0])/2 + 14, (c1[1]+f1[1])/2, it.label, c === GEO_COL.w ? GEO_COL.y : c, 16, 'start');
+      } else if (it.t === 'dim' && ps.length >= 2){             // naap ki teer wali line
+        const a = pt(ps[0]), b = pt(ps[1]); if (!a || !b) return;
+        const dx = b[0]-a[0], dy = b[1]-a[1], L = Math.hypot(dx, dy) || 1, nx = -dy/L, ny = dx/L;
+        const m = [(a[0]+b[0])/2, (a[1]+b[1])/2], s = ((m[0]+nx*20 - cen[0])**2 + (m[1]+ny*20 - cen[1])**2) > ((m[0]-nx*20 - cen[0])**2 + (m[1]-ny*20 - cen[1])**2) ? 22 : -22;
+        const a2 = [a[0]+nx*s, a[1]+ny*s], b2 = [b[0]+nx*s, b[1]+ny*s];
+        line(g, a2, b2, GEO_COL.b, false, 2); [[a2, 1], [b2, -1]].forEach(([q, dir]) => mk('path', { d:`M${q[0]} ${q[1]} l${(dx/L*9 + nx*5)*dir} ${(dy/L*9 + ny*5)*dir} M${q[0]} ${q[1]} l${(dx/L*9 - nx*5)*dir} ${(dy/L*9 - ny*5)*dir}`, stroke:GEO_COL.b, 'stroke-width':2, fill:'none' }, g));
+        if (it.label || it.text) text(g, (a2[0]+b2[0])/2 + nx*s*0.6, (a2[1]+b2[1])/2 + ny*s*0.6, it.label || it.text, GEO_COL.b, 16);
+      } else if (it.t === 'point' && ps[0]){ nameP(ps[0], g);
+      } else if (it.t === 'label'){
+        const q = ps[0] && pt(ps[0]) ? pt(ps[0]) : T([+it.x || 0, +it.y || 0]);
+        text(g, q[0], q[1], it.text || it.label || '', col(it.color || 'y'), +it.size || 17);
+      } else if (solid === it) drawSolid(g, it, c, mk, text, line);
+    } catch(_){}
+  });
+  return svg;
+}
+function drawSolid(g, it, c, mk, text, line){
+  const L = it.labels || {}, Y = GEO_COL.y, B = GEO_COL.b, dash = true;
+  const lab = (k, def) => L[k] || it['label_' + k] || def || '';
+  if (it.t === 'cuboid' || it.t === 'cube'){
+    const l = +it.l || +it.a || 6, b = +it.b || +it.a || 3, h = +it.h || +it.a || 4;
+    const s = Math.min(230 / (l + b * 0.6), 200 / (h + b * 0.4)), W = l*s, Hh = h*s, dx = b*s*0.55, dy = -b*s*0.4;
+    const x0 = 200 - (W + dx) / 2, y0 = 150 + (Hh - dy) / 2;      // aage ka neeche-baayan kona
+    const F = [[x0, y0], [x0+W, y0], [x0+W, y0-Hh], [x0, y0-Hh]], K = F.map(([x, y]) => [x+dx, y+dy]);
+    line(g, K[0], K[1], c, dash, 2); line(g, K[0], K[3], c, dash, 2); line(g, F[0], K[0], c, dash, 2);     // peeche chhupe kinaare
+    mk('polygon', { points: F.map(q => q.join(',')).join(' '), stroke:c, 'stroke-width':3, fill: it.fill ? GEO_COL[it.fill] || 'none' : 'none', 'fill-opacity':0.18 }, g);
+    line(g, F[1], K[1], c); line(g, F[2], K[2], c); line(g, F[3], K[3], c); line(g, K[1], K[2], c); line(g, K[2], K[3], c);
+    text(g, x0 + W/2, y0 + 18, lab('l', it.t === 'cube' ? 'a' : 'l'), Y); text(g, x0 + W + dx/2 + 18, y0 + dy/2 + 4, lab('b', it.t === 'cube' ? 'a' : 'b'), Y, 16, 'start'); text(g, x0 - 12, y0 - Hh/2, lab('h', it.t === 'cube' ? 'a' : 'h'), Y, 16, 'end');
+  } else if (it.t === 'cylinder' || it.t === 'cone'){
+    const r = +it.r || 3, h = +it.h || 6, s = Math.min(160 / (2*r), 190 / (h + r*0.6)), R = r*s, Hh = h*s, ry = R*0.3, cx = 200, yb = 150 + Hh/2;
+    mk('path', { d:`M${cx-R} ${yb} A${R} ${ry} 0 0 0 ${cx+R} ${yb}`, stroke:c, 'stroke-width':3, fill:'none' }, g);             // aage ka aadha
+    mk('path', { d:`M${cx-R} ${yb} A${R} ${ry} 0 0 1 ${cx+R} ${yb}`, stroke:c, 'stroke-width':2, fill:'none', 'stroke-dasharray':'7 6' }, g);   // peeche ka aadha
+    if (it.t === 'cylinder'){
+      mk('ellipse', { cx, cy: yb - Hh, rx:R, ry, stroke:c, 'stroke-width':3, fill:'none' }, g);
+      line(g, [cx-R, yb], [cx-R, yb-Hh], c); line(g, [cx+R, yb], [cx+R, yb-Hh], c);
+      line(g, [cx, yb-Hh], [cx+R, yb-Hh], B, false, 2.5); text(g, cx + R/2, yb - Hh - ry - 14, lab('r', 'r'), Y);
+      line(g, [cx+R+18, yb], [cx+R+18, yb-Hh], B, false, 2); text(g, cx + R + 28, yb - Hh/2, lab('h', 'h'), Y, 16, 'start');
+    } else {
+      line(g, [cx-R, yb], [cx, yb-Hh], c); line(g, [cx+R, yb], [cx, yb-Hh], c);
+      line(g, [cx, yb], [cx, yb-Hh], B, true, 2); line(g, [cx, yb], [cx+R, yb], B, false, 2.5);
+      text(g, cx + R/2, yb + 16, lab('r', 'r'), Y); text(g, cx + 8, yb - Hh/2, lab('h', 'h'), Y, 16, 'start');
+      text(g, cx + R/2 + 18, yb - Hh/2 - 10, lab('l', 'l'), GEO_COL.p, 16, 'start');
+    }
+  } else if (it.t === 'sphere' || it.t === 'hemisphere'){
+    const R = 105, cx = 200, cy = it.t === 'sphere' ? 150 : 190, ry = R*0.3;
+    if (it.t === 'sphere') mk('circle', { cx, cy, r:R, stroke:c, 'stroke-width':3, fill:'none' }, g);
+    else mk('path', { d:`M${cx-R} ${cy} A${R} ${R} 0 0 1 ${cx+R} ${cy}`, stroke:c, 'stroke-width':3, fill:'none' }, g);
+    mk('path', { d:`M${cx-R} ${cy} A${R} ${ry} 0 0 0 ${cx+R} ${cy}`, stroke:c, 'stroke-width':it.t === 'sphere' ? 2 : 3, fill:'none' }, g);
+    mk('path', { d:`M${cx-R} ${cy} A${R} ${ry} 0 0 1 ${cx+R} ${cy}`, stroke:c, 'stroke-width':2, fill:'none', 'stroke-dasharray':'7 6' }, g);
+    line(g, [cx, cy], [cx+R, cy], B, false, 2.5); mk('circle', { cx, cy, r:3.5, fill:GEO_COL.w }, g);
+    text(g, cx + R/2, cy - 14, lab('r', 'r'), Y);
+  }
+}
+// step badle to: naye hisse chalk se bano, abhi wale chamkein, aage wale chhupe rahein
+function geoSync(){
+  if (!custom || !custom.figure) return;
+  if (!custom.figEl){ custom.figEl = geoBuild(custom.figure); custom.figShown = 0; }
+  const svg = custom.figEl, upto = custom.hideAll ? 0 : (custom.upto || 0) + 1, now = (custom.hideAll ? 0 : stepIdx + 1);
+  const gs = [...svg.querySelectorAll('g[data-step]')];
+  if (!gs.length) return;
+  const n = custom.steps.length;
+  gs.forEach(g => {
+    const k = Math.min(+g.dataset.step, n), show = k <= upto;          // step ginti se aage wala hissa aakhri step pe
+    g.style.display = show ? '' : 'none';
+    g.classList.toggle('hot', show && k === now);
+    if (show && !g.dataset.drawn){ g.dataset.drawn = '1'; drawIn(g); }
+  });
+  if (!upto){ boardPic = null; return; }
+  boardPic = svg; boardCap = custom.figure.title || ''; boardPicNew = false;
+}
+
 function drawIn(svgEl){                              // marker se banta hua dikhe
   const shapes = [...svgEl.querySelectorAll('path,line,polyline,polygon,rect,circle,ellipse')];
   let delay = 0;
