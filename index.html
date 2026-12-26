@@ -781,7 +781,7 @@
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v53 · 25 Dec 2026';
+const JINI_VERSION = 'v56 · 25 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -2309,6 +2309,7 @@ COMMANDS
 - [Touch] sandesh: user ne screen chhui (sehlaya, gudgudi, zor se thapthapaya, aankh mein ungli, maara). Sirf ek chhoti line, mood ke hisaab se; gussa ho to bhi pyaar bhara.
 - BACHCHON KE KHEL: "game khelo" / "maths race" / "pahade ki race" -> start_game maths_race (umar se level). "tic tac toe" -> start_game tictactoe.
      "paheli poochho" -> start_game paheli, phir har paheli show_paheli se. "antakshari" -> start_game antakshari.
+     "game band karo" / "bas" / "kahani band" -> stop_game.
      Game chalte waqt app [Game] sandesh bhejta hai: unme jo likha hai bas wahi bolo, chhota. Bachcha jawab bole to khud mat jaancho, chup raho.
 - KAHANI: "kahani sunao" -> story_scene se 4-6 scene ki chitron wali kahani (jaanwar, jaadu, dosti; seekh wali, darawni nahi). Har scene ke baad
      dono raste bolke poochho; bachcha jo chune usi se agla scene. Aakhri scene end:true aur ek line ki seekh.
@@ -2406,6 +2407,7 @@ const TOOLS = [{ functionDeclarations: [
   { name:'stop_music', description:'Gaana band karo.', parameters:{ type:'OBJECT', properties:{} } },
   { name:'start_game', description:'Bachche ke saath bolke khelne wala game kholo: maths_race (10 sawal, 10 second har ek), tictactoe, paheli, antakshari.',
     parameters:{ type:'OBJECT', properties:{ game:{ type:'STRING', description:'maths_race | tictactoe | paheli | antakshari' }, level:{ type:'STRING', description:'aasaan | beech | mushkil (umar ke hisaab se: LKG-2 aasaan, 3-6 beech, 7+ mushkil)' }, table:{ type:'INTEGER', description:'Sirf ek pahade ki race chahiye to (jaise 7)' } }, required:['game'] } },
+  { name:'stop_game', description:'Khula hua game / kahani / paheli / likhavat card band karo (jab user kahe game band karo, bas, khel khatam).', parameters:{ type:'OBJECT', properties:{} } },
   { name:'show_paheli', description:'Ek paheli card pe dikhao (hint aur jawab button ke saath). Har nayi paheli pe bulao.',
     parameters:{ type:'OBJECT', properties:{ paheli:{ type:'STRING' }, hint:{ type:'STRING' }, answer:{ type:'STRING' } }, required:['paheli','answer'] } },
   { name:'story_scene', description:'Chitron wali kahani ka EK scene dikhao. Kahani 4-6 scene ki ho; har scene pe 2 raste (choices) do, bachcha chunega aur kahani mudegi. Aakhri scene pe end:true.',
@@ -2568,7 +2570,10 @@ function onMicChunk(e){
   G.micLevel = open && !MUS.playing ? rms : 0;        // gaana chal raha ho to sunne wali lehrein nahi (spectrum dikhta hai)
   if (!G.ready || !G.ws || G.ws.readyState !== 1) return;
   if (cfg.half && isPlaying(0.35)){                   // JINI bol raha hai: apni awaaz na sune, par user tez bole to (beech mein tokna) jaane do
-    if (rms > Math.max(0.03, G.nf * 4)) G.barge = now + 600;
+    const kidC = !document.getElementById('kidCard').hidden;      // kahani/game: bachche ki dheemi awaaz bhi suno ("band karo", "pehla wala")
+    const thr = kidC ? Math.max(0.014, G.nf * 3) : Math.max(0.03, G.nf * 4);
+    G.bargeRun = rms > thr ? (G.bargeRun || 0) + 1 : 0;
+    if (rms > thr && (!kidC || G.bargeRun >= 3)){ G.barge = now + (kidC ? 1600 : 600); if (kidC) duckVoice(); }
     if (now > (G.barge || 0)) return;
   }
   if (G.muted) return;
@@ -2652,6 +2657,11 @@ function playPCM(data){
   const t = G.nextT > now + 0.02 ? G.nextT : now + G.jb;
   s.start(t); G.nextT = t + buf.duration;
   G.sources.add(s); s.onended = () => G.sources.delete(s);
+}
+function duckVoice(){                                // bachcha bol raha hai: JINI ki awaaz dheemi, taaki saaf sune
+  if (!G.outGain) return; const t = G.outCtx.currentTime;
+  G.outGain.gain.cancelScheduledValues(t); G.outGain.gain.setTargetAtTime(0.3, t, 0.04);
+  clearTimeout(G.duckT); G.duckT = setTimeout(() => { if (G.outGain) G.outGain.gain.setTargetAtTime(1, G.outCtx.currentTime, 0.2); }, 1800);
 }
 function stopPlayback(){
   for (const s of G.sources){ try { s.stop(); } catch(_){} }
@@ -2840,12 +2850,16 @@ function onServer(m){
   const sc = m.serverContent; if (!sc) return;
   if (sc.interrupted && isPlaying() && G.outText) noteReply(true); else if (sc.turnComplete && G.outText && !S.asleep) noteReply(false);
   if (sc.interrupted){ stopPlayback(); G.outText = ''; }
+  if (sc.modelTurn) G.turnLive = true;
+  if (sc.interrupted || sc.turnComplete) G.turnLive = false;
+  if (G.muteTurn && (sc.interrupted || sc.turnComplete)) G.muteTurn = 0;      // band ki gayi kahani ki baaki awaaz khatam, ab naya jawab sun sakte hain
   if (sc.inputTranscription && sc.inputTranscription.text){
     if (sc.inputTranscription.text.trim()){ G.awaiting = Date.now(); G.userTalked = true; G.lastTalk = Date.now(); S.lastAct = performance.now(); }
     if (G.teach && /ruko|ruk jao|bas karo|stop|band karo|रुको|बस/i.test(G.inText + sc.inputTranscription.text)) G.teach.active = false;
     if (!G.inText.trim() && sc.inputTranscription.text.trim() && !S.asleep) emoContextOnSpeak();
     if (CL.on) clHear(sc.inputTranscription.text);
-    if (KID.on) kidHear(sc.inputTranscription.text);
+    if (!document.getElementById('kidCard').hidden) kidVoice(sc.inputTranscription.text);
+    else if (KID.stoppedKind){ KID.uHeard = ((KID.uHeard || '') + sc.inputTranscription.text).slice(-80); kidUnblock(KID.uHeard); }
     if (PX.open && PX.data){                            // page: "aage/peeche/phir se" turant
       PX.heard = ((PX.heard || '') + ' ' + sc.inputTranscription.text).toLowerCase().slice(-60);
       const h = ' ' + PX.heard.replace(/[.,!?।]/g, ' ') + ' ';
@@ -2869,7 +2883,7 @@ function onServer(m){
   if (sc.modelTurn || sc.turnComplete || sc.interrupted) G.awaiting = 0;
   if (sc.modelTurn && sc.modelTurn.parts && !S.asleep){
     for (const p of sc.modelTurn.parts){
-      if (p.inlineData && p.inlineData.data && /audio/.test(p.inlineData.mimeType || 'audio/pcm')) playPCM(p.inlineData.data);
+      if (p.inlineData && p.inlineData.data && /audio/.test(p.inlineData.mimeType || 'audio/pcm') && !(G.muteTurn && Date.now() - G.muteTurn < 8000)) playPCM(p.inlineData.data);
     }
   }
   if (sc.outputTranscription && sc.outputTranscription.text) CHAT.lastOut = Date.now();
@@ -3002,6 +3016,7 @@ async function handleTools(calls){
         else if (/paheli|riddle/.test(gm)){ kidClose(); res = { ok:true, note:'Paheli game: har paheli ke liye show_paheli bulao (umar ke hisaab se aasaan), phir bolke poochho. 3 sahi par give_star task "Paheli".' }; }
         else if (/antakshari|shabd|word/.test(gm)){ kidClose(); res = { ok:true, note:'Shabd antakshari: tum ek shabd bolo, bachcha us shabd ke aakhri akshar se naya shabd bolega, phir tum. Galat ho to pyaar se madad. 10 baari ke baad give_star task "Antakshari".' }; }
         else res = { ok:false, error:'game ka naam samajh nahi aaya' }; logStudy('game', gm); }
+      else if (c.name === 'stop_game'){ const was = !document.getElementById('kidCard').hidden; KID.stoppedKind = KID.kind; KID.stoppedAt = Date.now(); kidClose(); res = { ok:true, band_hua: was }; }
       else if (c.name === 'show_paheli') res = showPaheli(a);
       else if (c.name === 'story_scene') res = storyScene(a);
       else if (c.name === 'check_writing') res = await checkWriting(a);
@@ -5210,11 +5225,12 @@ async function geminiGen(body){
 const KID = { on:false, kind:'', heard:'', t:0 };
 const kc = id => document.getElementById(id);
 function kidOpen(kind, title){
-  KID.on = kind !== 'story' && kind !== 'write' && kind !== 'paheli'; KID.kind = kind; KID.heard = '';
+  KID.on = kind !== 'story' && kind !== 'write' && kind !== 'paheli'; KID.kind = kind; KID.heard = ''; KID.stopHeard = '';
   kc('kidT').textContent = title; kc('kidS').textContent = ''; kc('kidB').textContent = '';
   const card = kc('kidCard'); card.className = 'k-' + kind; card.hidden = false;
 }
 function kidClose(){
+  try { clearTimeout(STORY.waitT); STORY.choices = []; STORY.picked = ''; STORY.n = 0; } catch(_){}
   KID.on = false; KID.kind = ''; clearTimeout(KID.t); clearInterval(MR.tick); MR.on = false; TT.on = false;
   kc('kidCard').hidden = true;
 }
@@ -5244,8 +5260,24 @@ function heardNums(txt){
   if (acc != null) out.push(acc);
   return out;
 }
+// card khula ho to "game band karo" / "band karo" / "kahani band" sunte hi turant band (Gemini ka intezaar nahi)
+const KID_STOP = /(game|gem|khel|kahani|kahaani|story|paheli|board|tic ?tac ?toe|tic ?tac|card|race|likhavat|likhawat|गेम|खेल|कहानी|पहेली)\s*(ko\s*)?(band|bnd|khatam|khatm|stop|close|hatao|rok)|(band|bnd|stop|close)\s*(karo|kar do|kardo|kro|kar|ho)?\s*(game|khel|kahani|ye|isko|board)|^\s*(band karo|band kar do|bas karo|stop|close|बंद करो|बंद कर दो|बस करो)\s*[.!।]?\s*$|(गेम|खेल|कहानी|पहेली)\s*(को\s*)?(बंद|खत्म|रोक)|(kahani|kahaani|story|game|khel)\s*(ab\s*)?(bas|nahi sunni|nahi sunna|nahi khelna|mat sunao)|(ab\s*)?(nahi sunni|mat sunao)/i;
+function kidUnblock(t){ if (KID.stoppedKind && /(kahani|kahaani|kahaanee|story|कहानी|कहानियां|game|khel|गेम|खेल)/i.test(t) && !KID_STOP.test(t)) KID.stoppedKind = ''; }   // band karne ke BAAD naya maanga
+function kidVoice(t){
+  KID.stopHeard = ((KID.stopHeard || '') + t).slice(-60);              // tukde apne space ke saath aate hain
+  if (KID_STOP.test(KID.stopHeard.trim()) || KID_STOP.test(String(t).trim())){
+    const k = KID.kind; KID.stopHeard = ''; kidClose(); setMood('khush', 1200);
+    KID.stoppedAt = Date.now(); KID.stoppedKind = k; KID.uHeard = '';
+    if (S.talking || G.sources.size){ stopPlayback(); if (G.turnLive) G.muteTurn = Date.now(); }       // kahani sunana beech mein hi chup
+    showSub('👋 ' + (k === 'story' ? 'Kahani' : 'Game') + ' band', 1800);
+    if (G.ready) sendText(`[Game] Bachche ne bolke ${k === 'story' ? 'kahani' : k === 'write' ? 'likhavat card' : 'game'} band kar diya, card hat gaya. Sirf ek chhoti line bolo (jaise "Theek hai, phir khelenge!"). Game ke baare mein aur kuch mat bolo.`);
+    return;
+  }
+  if (KID.kind === 'story') storyPickVoice(t);
+  if (KID.on) kidHear(t);
+}
 function kidHear(t){
-  KID.heard = (KID.heard + ' ' + t).slice(-80);
+  KID.heard = (KID.heard + t).slice(-80);
   if (KID.kind === 'race') mrHear();
   else if (KID.kind === 'ttt') ttHear();
 }
@@ -5375,9 +5407,32 @@ function showPaheli(a){
 }
 
 /* ---------- KAHANI (chitron wali, bachcha mod chune) ---------- */
-const STORY = { n:0 };
+const STORY = { n:0, title:'', choices:[], row:null, heard:'', picked:'', waitT:0 };
+const ORD1 = /(pehl|pahl|pehel|first|पहल|pahila|ek number|number ek|left|baay|bay)/i, ORD2 = /(doosr|dusr|second|दूसर|do number|number do|right|daay|day)/i;
+function storyPickVoice(t){
+  if (!STORY.choices.length || STORY.picked) return;
+  STORY.heard = (STORY.heard + t).slice(-90);
+  const h = STORY.heard.toLowerCase(), words = new Set(h.split(/[^\p{L}\p{M}\p{N}]+/u).filter(w => w.length > 2));
+  const scores = STORY.choices.map(c => c.toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(w => w.length > 2 && !['karo','jao','kare','wala','wali','ko','ke'].includes(w)).filter(w => words.has(w) || [...words].some(x => x.length > 3 && (x.startsWith(w.slice(0, 4)) || w.startsWith(x.slice(0, 4))))).length);
+  let k = -1; const best = Math.max(...scores);
+  if (best > 0 && scores.filter(v => v === best).length === 1) k = scores.indexOf(best);
+  else if (ORD1.test(h) && !ORD2.test(h)) k = 0;
+  else if (ORD2.test(h) && !ORD1.test(h)) k = 1;
+  if (k >= 0 && STORY.row){ const b = STORY.row.querySelectorAll('button')[k]; if (b) storyPick(b, STORY.choices[k], true); }
+}
+function storyPick(b, c, byVoice){
+  if (STORY.picked) return; STORY.picked = c;
+  STORY.row.querySelectorAll('button').forEach(x => x.disabled = true); b.className = 'ok'; setMood('excited', 1200); S.bounce = 0.6;
+  const msg = `[Kahani] Bachche ne chuna: "${c}". Kahani isi hisaab se aage badhao (story_scene).`;
+  if (!byVoice) sendText(msg);
+  else { clearTimeout(STORY.waitT); STORY.waitT = setTimeout(() => { if (STORY.picked === c && KID.kind === 'story') sendText(msg); }, 4500); }   // bola: Gemini ne khud scene nahi badhaya to 4.5s baad yaad dilao
+}
 function storyScene(a){
-  if (KID.kind !== 'story'){ kidOpen('story', '📖 ' + String(a.title || 'Kahani').slice(0, 40)); STORY.n = 0; logStudy('story', a.title || 'Kahani'); }
+  if (KID.stoppedKind === 'story' && Date.now() - (KID.stoppedAt || 0) < 20000) return { ok:false, error:'User ne abhi kahani band karwai hai. Kahani mat badhao, scene mat dikhao. Sirf ek line bolo aur poochho aur kya karna hai.' };
+  clearTimeout(STORY.waitT);
+  const newTitle = a.title && String(a.title) !== STORY.title && !STORY.picked && STORY.n > 0;     // nayi kahani maangi to naya card
+  if (KID.kind !== 'story' || newTitle){ kidOpen('story', '📖 ' + String(a.title || 'Kahani').slice(0, 40)); STORY.n = 0; STORY.title = String(a.title || ''); logStudy('story', a.title || 'Kahani'); }
+  STORY.choices = []; STORY.row = null; STORY.heard = ''; STORY.picked = '';
   STORY.n++;
   kc('kidS').textContent = a.end ? 'The End 🌟' : 'Bhaag ' + STORY.n;
   const B = kc('kidB'); B.textContent = '';
@@ -5388,12 +5443,13 @@ function storyScene(a){
   const ch = (Array.isArray(a.choices) ? a.choices : []).map(String).filter(Boolean).slice(0, 3);
   if (ch.length && !a.end){
     const row = document.createElement('div'); row.className = 'mrch stch';
-    ch.forEach(c => { const b = document.createElement('button'); b.textContent = c; b.onclick = () => { row.querySelectorAll('button').forEach(x => x.disabled = true); b.className = 'ok'; sendText(`[Kahani] Bachche ne chuna: "${c}". Kahani isi hisaab se aage badhao (story_scene).`); }; row.appendChild(b); });
+    ch.forEach((c, i) => { const b = document.createElement('button'); b.textContent = (i ? '2️⃣ ' : '1️⃣ ') + c; b.onclick = () => storyPick(b, c, false); row.appendChild(b); });
+    STORY.choices = ch; STORY.row = row;
     B.appendChild(row);
   }
-  if (a.end){ const row = document.createElement('div'); row.className = 'mrch'; row.innerHTML = '<button>📖 Nayi kahani</button>'; row.firstChild.onclick = () => sendText('[Kahani] Bachcha ek aur nayi kahani sunna chahta hai. Nayi kahani shuru karo.'); B.appendChild(row); }
+  if (a.end){ const row = document.createElement('div'); row.className = 'mrch'; row.innerHTML = '<button>📖 Nayi kahani</button>'; row.firstChild.onclick = () => { KID.stoppedKind = ''; sendText('[Kahani] Bachcha ek aur nayi kahani sunna chahta hai. Nayi kahani shuru karo.'); }; B.appendChild(row); }
   setMood(a.end ? 'hasna' : 'excited', 1500);
-  return { ok:true, note: a.end ? 'Kahani ka ant dikha diya. Seekh 1 line mein batao.' : 'Scene board pe hai. Ab "text" ko kahani sunane wali awaaz mein bolo (alag-alag kirdaar ki awaaz), phir dono raste bolke poochho bachcha kya chunega. Bachcha bole ya button dabaye, tab agla story_scene.' };
+  return { ok:true, note: a.end ? 'Kahani ka ant dikha diya. Seekh 1 line mein batao.' : 'Scene board pe hai. Ab "text" ko kahani sunane wali awaaz mein bolo (alag-alag kirdaar ki awaaz), phir dono raste bolke poochho ("pehla: ..., ya doosra: ...?"). Bachcha bolke chune to turant usi raste se agla story_scene bulao (button bhi app khud daba dega). Bachcha nayi kahani maange to naye title ke saath story_scene.' };
 }
 
 /* ---------- LIKHAVAT SUDHAAR ---------- */
@@ -5797,7 +5853,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {TCH, touchReact, faceGeo, KID, MR, TT, heardNums, startRace, startTTT, checkWriting, kidClose, AWAKE, keepAwake, HG, watchGap, drawMood, GROOVE, CL, clStep, clTurnDone, clAudioStart, clHear, tapFix, onLiveClose, PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
+window.__JINI = {STORY, storyScene, KID, kidVoice, KID_STOP, TCH, touchReact, faceGeo, KID, MR, TT, heardNums, startRace, startTTT, checkWriting, kidClose, AWAKE, keepAwake, HG, watchGap, drawMood, GROOVE, CL, clStep, clTurnDone, clAudioStart, clHear, tapFix, onLiveClose, PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
 requestAnimationFrame(frame);
 })();
 </script>
