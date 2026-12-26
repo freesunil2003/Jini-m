@@ -353,7 +353,7 @@
   #flMsg{font-size:19px;font-weight:700;color:var(--c);text-align:center}
   .flBox small{opacity:.6;font-size:12px}
   #pageT{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;gap:10px;padding:10px;background:var(--board);border-radius:22px;border:3px solid #2A2C31;color:#F3F1ED}
-  #pageT[hidden],#songPanel[hidden],#pxWord[hidden],#pxAll[hidden],#pxMain[hidden]{display:none}
+  #voicePanel[hidden],#vpWiz[hidden],#vpNew[hidden],#pageT[hidden],#songPanel[hidden],#pxWord[hidden],#pxAll[hidden],#pxMain[hidden]{display:none}
   .pxHead{display:flex;gap:10px;align-items:center}
   #pxThumb{width:64px;height:64px;object-fit:cover;border-radius:10px;border:2px solid rgba(255,255,255,.4);cursor:zoom-in;flex:none}
   .pxT{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
@@ -378,6 +378,13 @@
   .pxNav .main{background:#FFE08A;color:#1a1300}
   #pxWord{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90%,460px);background:#141518;border:2px solid #FFE08A;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;box-shadow:0 10px 40px rgba(0,0,0,.6);z-index:6}
   #pxwW{font-family:Kalam,cursive;font-size:32px;color:#FFE08A}#pxwA{font-size:19px;line-height:1.45}#pxWord small{font-size:15px;opacity:.8}
+  #voicePanel{position:fixed;inset:0;z-index:41;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:18px}
+  #voicePanel .card{width:100%;max-width:600px;max-height:calc(100dvh - 36px);overflow:auto;background:#141518;border:1px solid var(--c-dim);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px}
+  #voicePanel h3{font-size:20px;color:var(--c)}
+  #vpNew{display:flex;flex-direction:column;gap:8px}
+  .vpRead{font-size:20px;line-height:1.5;background:#1f2126;border-radius:12px;padding:12px;color:#FFE07A;margin:0}
+  .vpMeter{height:10px;border-radius:6px;background:#2a2c31;overflow:hidden}
+  .vpMeter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9BE59B,#FFE07A,#FF8FA3);transition:width .15s}
   #songPanel{position:fixed;inset:0;z-index:41;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:18px}
   #songPanel .card{width:100%;max-width:600px;max-height:calc(100dvh - 36px);overflow:auto;background:#141518;border:1px solid var(--c-dim);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px}
   #songPanel h3{font-size:20px;color:var(--c)}
@@ -457,6 +464,12 @@
   #kidCard{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:24;width:min(96vw,640px);max-height:64dvh;overflow:auto;border-radius:22px}
   body.land #kidCard{left:auto;right:12px;transform:none;top:50%;bottom:auto;transform:translateY(-50%);width:min(56vw,720px);max-height:calc(100dvh - 24px)}
   #kidCard[hidden]{display:none}
+  #think{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:26;display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:22px;background:rgba(20,22,26,.85);border:1.5px solid var(--c);color:var(--ink);font-size:17px;pointer-events:none}
+  #think[hidden]{display:none}
+  #think i{width:9px;height:9px;border-radius:50%;background:var(--c);animation:thk 1s ease-in-out infinite}
+  #think i:nth-child(2){animation-delay:.15s}#think i:nth-child(3){animation-delay:.3s}
+  @keyframes thk{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-6px);opacity:1}}
+  #thinkT:empty{display:none}
   .tfx{position:fixed;z-index:30;pointer-events:none;font-size:34px;font-weight:800;color:#FF8FA3;transform:translate(-50%,-50%);animation:tfx 1.5s ease-out forwards}
   @keyframes tfx{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}15%{opacity:1;transform:translate(-50%,-70%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-260%) scale(.9)}}
   #kidCard .qc{background:#141518;border:2px solid var(--c);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.5);box-sizing:border-box}
@@ -487,6 +500,9 @@
   .stpic{background:#10243a;border-radius:16px;display:flex;justify-content:center;align-items:center;min-height:140px;font-size:80px}
   .stpic svg{width:100%;max-height:34dvh;height:auto}
   body.land .stpic svg{max-height:46dvh}
+  .stwait{display:flex;flex-direction:column;align-items:center;gap:6px;color:#9cc;animation:stw 1.2s ease-in-out infinite}
+  .stwait span{font-size:60px}
+  @keyframes stw{50%{opacity:.45;transform:scale(.94)}}
   .sttx{font-family:Kalam,cursive;font-size:clamp(19px,4.2vmin,26px);line-height:1.45;margin:0}
   .wrimg{position:relative;border-radius:12px;overflow:hidden}
   .wrimg img{display:block;width:100%}
@@ -534,6 +550,7 @@
 
 <canvas id="face"></canvas>
 <div id="sub"></div>
+<div id="think" hidden><i></i><i></i><i></i><span id="thinkT"></span></div>
 
 <!-- Tutor view -->
 <section id="tutor">
@@ -616,6 +633,20 @@
   <button id="sgAdd" class="wide">➕ Gaane daalo (Files se)</button><input id="sgFile" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav" multiple hidden>
   <input id="sgFind" placeholder="🔍 Gaana dhoondho" autocomplete="off">
   <div id="sgList" class="lpList"></div>
+</div></div>
+<div id="voicePanel" hidden><div class="card">
+  <div class="ah"><h3>🎙️ Apni awaaz</h3><button id="vpClose" aria-label="Band karo">✕</button></div>
+  <p class="note">Ghar ka koi bada apni awaaz de, to JINI usi awaaz mein <b>kahani, sandesh aur lori</b> suna sakta hai. Baatcheet JINI ki apni awaaz mein hi rahegi.</p>
+  <p class="note">🔒 Sirf <b>apni khud ki</b> awaaz banao (18+). Kisi aur ki awaaz uski marzi ke bina mat banao. Recording Google ko awaaz banane ke liye jaati hai aur phir iPad se mita di jaati hai; iPad pe sirf awaaz ka ID rehta hai. 🗑️ se Google se bhi hat jaati hai.</p>
+  <div id="vpList" class="lpList"></div>
+  <div id="vpNew">
+    <label>Awaaz ka naam (jaise Papa, Mummy, Dadi)<input id="vpName" maxlength="24" autocomplete="off" placeholder="Papa"></label>
+    <label>Sehmati ki bhasha<select id="vpLang"><option value="hi">हिंदी</option><option value="en">English</option></select></label>
+    <label class="row"><input type="checkbox" id="vpOk"> Ye meri apni awaaz hai, main 18+ hoon, aur main iski sehmati deta/deti hoon</label>
+    <button id="vpStart" class="wide">➕ Nayi awaaz banao (2 chhoti recording)</button>
+  </div>
+  <div id="vpWiz" hidden></div>
+  <button id="vpTota" class="wide">🦜 Tota mode chalao (JINI meri nakal kare)</button>
 </div></div>
 <div id="daysPanel" hidden><div class="card">
   <div class="ah"><h3>🎉 Khaas din</h3><button id="kdClose" aria-label="Band karo">✕</button></div>
@@ -763,6 +794,7 @@
     <div class="bk"><button type="button" id="gBackup">⬇ Backup</button><label class="filebtn">⬆ Restore<input type="file" id="gRestore" accept="application/json,.json"></label><button type="button" id="gWipe">🗑 Yaadein mitao</button></div>
     <button type="button" id="gLearn" class="wideBtn">🧠 JINI ne kya seekha</button>
     <button type="button" id="gDays" class="wideBtn">🎉 Khaas din (birthday, tyohaar)</button>
+    <button type="button" id="gVoices" class="wideBtn">🎙️ Apni awaaz (kahani papa/mummy ki awaaz mein)</button>
     <button type="button" id="gSongs" class="wideBtn">🎵 Mere gaane (apni library)</button>
     <div class="btns"><button id="gCancel">Band karo</button><button id="gSave" class="main">Save &amp; connect</button></div>
   </div>
@@ -781,7 +813,7 @@
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v56 · 25 Dec 2026';
+const JINI_VERSION = 'v59 · 26 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -1123,7 +1155,7 @@ function frameBody(now){
   else if (S.danceUntil && now < S.danceUntil){ want = Math.floor(now / 600) % 2 ? 'hasna' : 'cool'; S.tLookX = Math.sin(now / 250) * 0.9; S.bounce = Math.abs(Math.sin(now / 160)); }   // inaam ka naach
   else if (S.hold && now < S.hold) want = S.mood;
   else if (S.mode !== 'night' && hearing) want = 'sun';
-  else if (S.mode !== 'night' && G.awaiting && !isPlaying() && Date.now() - G.awaiting > 900 && Date.now() - G.awaiting < 8000) want = 'sochna';   // jawab soch raha hai
+  else if (S.mode !== 'night' && G.awaiting && !isPlaying() && Date.now() - G.awaiting > 900 && Date.now() - G.awaiting < 60000) want = 'sochna';   // jawab soch raha hai
   else if (S.mode === 'face' && !S.talking && !isPlaying() && now - S.lastActive > 45000) want = 'calm';   // idle = shaant
   else want = baseMood();
   if (hearing || isPlaying() || S.talking) S.lastActive = now;
@@ -2306,6 +2338,9 @@ COMMANDS
   "English practice" -> aasaan English mein baat karo, chhote sawaal poochho; galti ho to pyaar se sahi sentence bolke dohrane ko kaho;
      beech-beech mein Hindi mein madad. End mein log_study type english.
   "meri report" / "is hafte kya padha" -> get_report, 3-4 line mein: kya achha hua, kahan mehnat chahiye, shabaashi.
+- APNI AWAAZ: bani hui ghar walon ki awaazein: ${VOICE.list.length ? voiceNames() : 'abhi koi nahi'}. User kahe "papa ki awaaz mein kahani/sandesh/lori" to speak_as (voice_name) se bolo, khud mat bolo. Jo awaaz nahi bani, uske liye batao ki Settings → 🎙️ Apni awaaz mein ban sakti hai (sirf wahi insaan apni awaaz bana sakta hai).
+     Kisi ka sandesh dena ho aur us insaan ki awaaz bani ho, to sandesh usi ki awaaz mein speak_as se sunao.
+     "meri awaaz mein bolo" / "meri nakal karo" / "tota ban jao" -> tota_mode on:true (live baatcheet aapki awaaz mein nahi ho sakti; tota mode nakal karta hai).
 - [Touch] sandesh: user ne screen chhui (sehlaya, gudgudi, zor se thapthapaya, aankh mein ungli, maara). Sirf ek chhoti line, mood ke hisaab se; gussa ho to bhi pyaar bhara.
 - BACHCHON KE KHEL: "game khelo" / "maths race" / "pahade ki race" -> start_game maths_race (umar se level). "tic tac toe" -> start_game tictactoe.
      "paheli poochho" -> start_game paheli, phir har paheli show_paheli se. "antakshari" -> start_game antakshari.
@@ -2408,11 +2443,15 @@ const TOOLS = [{ functionDeclarations: [
   { name:'start_game', description:'Bachche ke saath bolke khelne wala game kholo: maths_race (10 sawal, 10 second har ek), tictactoe, paheli, antakshari.',
     parameters:{ type:'OBJECT', properties:{ game:{ type:'STRING', description:'maths_race | tictactoe | paheli | antakshari' }, level:{ type:'STRING', description:'aasaan | beech | mushkil (umar ke hisaab se: LKG-2 aasaan, 3-6 beech, 7+ mushkil)' }, table:{ type:'INTEGER', description:'Sirf ek pahade ki race chahiye to (jaise 7)' } }, required:['game'] } },
   { name:'stop_game', description:'Khula hua game / kahani / paheli / likhavat card band karo (jab user kahe game band karo, bas, khel khatam).', parameters:{ type:'OBJECT', properties:{} } },
+  { name:'speak_as', description:'Ghar ke kisi bade ki BANI HUI awaaz mein bolo (kahani, sandesh, lori, shabaashi). Sirf tab jab user maange, jaise "papa ki awaaz mein kahani sunao". App bolega; tum tab tak chup raho. Lambi kahani ko 3-6 line ke hisson mein baar-baar bulao.',
+    parameters:{ type:'OBJECT', properties:{ voice_name:{ type:'STRING', description:'Bani hui awaaz ka naam (jaise Papa)' }, text:{ type:'STRING', description:'Jo bolna hai (Hindi/Hinglish), poore vaakya' }, style:{ type:'STRING', description:'Andaaz, jaise "warm loving storyteller", "soft lullaby", "excited"' } }, required:['text'] } },
+  { name:'tota_mode', description:'Tota mode: user jo bole, JINI turant usi ki awaaz mein mazedaar effect (chuha, moti, robot, ulta, goonj, seedha) ke saath dohraata hai. "meri nakal karo", "tota ban jao", "meri awaaz mein bolo".',
+    parameters:{ type:'OBJECT', properties:{ on:{ type:'BOOLEAN' }, effect:{ type:'STRING', description:'chuha | moti | robot | ulta | goonj | seedha' } }, required:['on'] } },
   { name:'show_paheli', description:'Ek paheli card pe dikhao (hint aur jawab button ke saath). Har nayi paheli pe bulao.',
     parameters:{ type:'OBJECT', properties:{ paheli:{ type:'STRING' }, hint:{ type:'STRING' }, answer:{ type:'STRING' } }, required:['paheli','answer'] } },
   { name:'story_scene', description:'Chitron wali kahani ka EK scene dikhao. Kahani 4-6 scene ki ho; har scene pe 2 raste (choices) do, bachcha chunega aur kahani mudegi. Aakhri scene pe end:true.',
     parameters:{ type:'OBJECT', properties:{ title:{ type:'STRING', description:'Kahani ka naam (sirf pehle scene pe zaroori)' }, text:{ type:'STRING', description:'Is scene ki 2-4 chhoti lines, bachche ki bhasha me' },
-      svg:{ type:'STRING', description:'Rangeen <svg viewBox="0 0 400 300">: is scene ka saaf cartoon chitra (gol-matol kirdaar, ped, suraj, ghar). Gehra neela background chalega. Sirf basic shapes aur text, koi image/script nahi. Kam detail, bade aakaar.' },
+      scene:{ type:'STRING', description:'Chitra ke liye 1 chhoti line (English ya Hinglish): kaun, kahan, kya kar raha (jaise "white rabbit finds shiny golden key under big tree, sunny forest"). App khud chitra banayega, tum SVG mat likho.' },
       choices:{ type:'ARRAY', items:{ type:'STRING' }, description:'2 raste, har ek 2-6 shabd (jaise "Jungle ke andar jao", "Nadi paar karo")' }, end:{ type:'BOOLEAN' } }, required:['text'] } },
   { name:'check_writing', description:'Bachche ki copy ki likhavat (akshar, ank, spelling) camera se dekho: galtiyon pe laal gola aur sahi akshar banake dikhata hai.',
     parameters:{ type:'OBJECT', properties:{ back_camera:{ type:'BOOLEAN' } } } },
@@ -2568,10 +2607,11 @@ function onMicChunk(e){
   if (voice) G.voiceUntil = now + 380;                // shabdon ke beech chhota gap na kate, par baat khatam hote hi Gemini ko pata chale
   const open = now < G.voiceUntil;
   G.micLevel = open && !MUS.playing ? rms : 0;        // gaana chal raha ho to sunne wali lehrein nahi (spectrum dikhta hai)
+  if (TOTA.on) totaChunk(e.data.b, rms, voice, now);
   if (!G.ready || !G.ws || G.ws.readyState !== 1) return;
   if (cfg.half && isPlaying(0.35)){                   // JINI bol raha hai: apni awaaz na sune, par user tez bole to (beech mein tokna) jaane do
     const kidC = !document.getElementById('kidCard').hidden;      // kahani/game: bachche ki dheemi awaaz bhi suno ("band karo", "pehla wala")
-    const thr = kidC ? Math.max(0.014, G.nf * 3) : Math.max(0.03, G.nf * 4);
+    const thr = kidC ? Math.max(0.02, G.nf * 3) : Math.max(0.03, G.nf * 4);
     G.bargeRun = rms > thr ? (G.bargeRun || 0) + 1 : 0;
     if (rms > thr && (!kidC || G.bargeRun >= 3)){ G.barge = now + (kidC ? 1600 : 600); if (kidC) duckVoice(); }
     if (now > (G.barge || 0)) return;
@@ -2588,7 +2628,7 @@ function onMicChunk(e){
     const a = new Int16Array(e.data.b.slice(0)); for (let i = 0; i < a.length; i++) a[i] = a[i] * 0.15; pcm = a.buffer;
   }
   G.ws.send(JSON.stringify({ realtimeInput:{ audio:{ data:b64(pcm), mimeType:'audio/pcm;rate=16000' } } }));
-  if (voice){ if (!G.voiceStart || now - G.lastVoice > 1500) G.voiceStart = now; G.lastVoice = now; }
+  if (voice && !isPlaying(0.35)){ if (!G.voiceStart || now - G.lastVoice > 1500) G.voiceStart = now; G.lastVoice = now; }   // JINI ki apni awaaz (echo) ko user ki baat mat maano
 }
 async function restartMic(){
   if (G.micRestarting) return; G.micRestarting = true;
@@ -2613,11 +2653,16 @@ setInterval(() => {
   if (!G.want || S.asleep) { tapFix(false); return; }
   const now = performance.now(), wall = Date.now();
   const talking = G.lastVoice && now - G.lastVoice < 2500 && G.lastVoice - (G.voiceStart || now) > 1200;
-  if (G.ready && talking && wall - (G.lastSrv || wall) > 12000 && !G.stuckFix){
+  // kahani/class/game mein Gemini lamba chitra (SVG) bana raha hota hai: tab 30 sec tak sabr
+  if (TOTA.on || VOICE.playing) G.lastSrv = wall;               // tota/apni-awaaz: Gemini jaan-boojh ke chup hai
+  const busy = G.toolBusy || CL.on || !document.getElementById('kidCard').hidden || (G.lastTool && wall - G.lastTool < 30000);
+  const limit = busy ? 20000 : 15000;
+  if (G.ready && talking && !isPlaying(0.2) && wall - (G.lastSrv || wall) > limit && !G.stuckFix){
     G.stuckFix = true; setTimeout(() => { G.stuckFix = false; }, 20000);
-    if (wall - (G.lastStuck || 0) < 90000) G.resumeHandle = null;      // doosri baar: bilkul nayi baatcheet
+    G.stuckN = wall - (G.lastStuck || 0) < 180000 ? (G.stuckN || 0) + 1 : 1;
+    if (G.stuckN >= 3) G.resumeHandle = null;                            // teesri baar lagaataar: tabhi nayi baatcheet (warna yaad bani rahe)
     G.lastStuck = wall; G.lastClose = 'atka hua session, dobara joda · ' + new Date().toLocaleTimeString('en-IN');
-    showSub('Thoda atak gaya tha, dobara jud raha hoon…', 3000);
+    G.reconnects = (G.reconnects || 0) + 1;
     const w = G.ws; G.ws = null; G.ready = false; try { w && w.close(); } catch(_){} closeProbes && closeProbes(); connect();
   }
   const bad = [G.outCtx, G.micCtx].some(c => c && c.state !== 'running');
@@ -2707,7 +2752,7 @@ function setupMsg(model){
     systemInstruction:{ parts:[{ text: sysPrompt() }] },
     tools: G.noSearch ? TOOLS : TOOLS.concat([{ googleSearch:{} }]),
     inputAudioTranscription:{}, outputAudioTranscription:{},
-    sessionResumption: G.resumeHandle ? { handle: G.resumeHandle } : {},   // connection toote to baat wahin se
+    sessionResumption: (G.resumedSetup = !!G.resumeHandle, G.resumeHandle ? { handle: G.resumeHandle } : {}),   // connection toote to baat wahin se
     contextWindowCompression:{ slidingWindow:{} },                        // lambi class mein purani baatein chhoti ho jaati hain
     // jaldi jawab: baat khatam hote hi (0.5 sec chup) Gemini bolna shuru kare
     ...(G.noRIC ? {} : { realtimeInputConfig:{ automaticActivityDetection:{ endOfSpeechSensitivity:'END_SENSITIVITY_HIGH', silenceDurationMs: 500, prefixPaddingMs: 150 } } })
@@ -2817,8 +2862,40 @@ function onLiveClose(ws, ev){
   }
   setLiveUI('wait'); setTimeout(() => G.want && !G.ws && connect(), 700 * G.fails);
 }
+// ---- yaad: connection nayi bane (resume na ho) to Gemini ko pichhli baat aur chal rahi cheez bata do ----
+G.hist = []; G.inBuf = '';
+function histTurn(){
+  const u = (G.inBuf || '').trim(), j = (G.outText || '').trim(); G.inBuf = '';
+  if (!u && !j) return;
+  G.hist.push({ u: u.slice(-200), j: j.slice(-260) }); if (G.hist.length > 8) G.hist.shift();
+}
+function activityNow(){
+  try {
+    if (KID.kind === 'story' && STORY.n) return `Abhi kahani "${STORY.title || 'kahani'}" chal rahi hai, bhaag ${STORY.n} card pe dikh raha hai: "${(kc('kidB').querySelector('.sttx') || {}).textContent || ''}".` + (STORY.choices.length ? ` Bachche ko raste diye hain: 1) ${STORY.choices[0]} 2) ${STORY.choices[1] || ''}.` + (STORY.picked ? ` Bachche ne chuna: "${STORY.picked}" — isi se agla story_scene banao.` : ' Bachche ke chunne ka intezaar karo.') : '');
+    if (KID.kind === 'race' && MR.on) return `Maths race chal rahi hai: sawal ${MR.i + 1}/10, score ${MR.score}. App hi sawal bhejta hai, tum [Game] sandesh ka intezaar karo.`;
+    if (KID.kind === 'ttt' && TT.on) return 'Tic-tac-toe chal raha hai, app khel chala raha hai. Chup raho jab tak [Game] sandesh na aaye.';
+    if (KID.kind === 'paheli') return 'Paheli card khula hai, bachche ke jawab ka intezaar hai.';
+    if (CL.on && custom) return `Class chal rahi hai: "${custom.title}", step ${stepIdx + 1}/${custom.steps.length}: ${custom.steps[stepIdx] || ''}.`;
+  } catch(_){}
+  return '';
+}
+function recallMsg(){
+  const h = G.hist.slice(-6).map(x => (x.u ? `User: ${x.u}\n` : '') + (x.j ? `JINI: ${x.j}` : '')).join('\n');
+  return `[Yaad] Internet ki wajah se connection naya bana hai, isliye tumhe pichhli baat yaad nahi. Ye rahi abhi tak ki baatcheet:\n${h}\n${activityNow()}\nBilkul wahin se aage badho jaise kuch hua hi nahi. Namaste, parichay ya "main wapas aa gaya" mat bolo. Agar user ka koi sawal adhoora tha to usi ka jawab do; warna chup raho aur sunte raho.`;
+}
+// JINI jawab soch raha ho to dikhao (bachcha bore na ho, samjhe ki kaam chal raha hai)
+setInterval(() => {
+  const el = document.getElementById('think'); if (!el) return;
+  const now = Date.now(), w = G.ready && G.awaiting && !isPlaying() && S.mode !== 'night' && !S.asleep && !TOTA.on && !VOICE.playing ? now - G.awaiting : 0;
+  const on = w > 1100 && w < 60000;
+  if (el.hidden === on) el.hidden = !on;
+  if (!on){ G.thinkBeep = 0; return; }
+  const story = KID.kind === 'story';
+  document.getElementById('thinkT').textContent = w < 3500 ? '' : w < 9000 ? (story ? 'Kahani aage soch raha hoon…' : G.toolBusy ? 'Kaam kar raha hoon…' : 'Soch raha hoon…') : w < 18000 ? 'Bas ek second… 🙏' : 'Internet dheema hai, thoda ruko…';
+  if (w > 6000 && !G.thinkBeep){ G.thinkBeep = 1; try { const ac = sndCtx(), t = ac.currentTime; [523, 659, 784].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0.0001, t + i * 0.13); g.gain.exponentialRampToValueAtTime(0.07, t + i * 0.13 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.13 + 0.25); o.connect(g).connect(ac.destination); o.start(t + i * 0.13); o.stop(t + i * 0.13 + 0.3); }); } catch(_){} }
+}, 300);
 function sendText(t){
-  if (G.ready && G.ws && G.ws.readyState === 1) G.ws.send(JSON.stringify({ realtimeInput:{ text: t } }));
+  if (G.ready && G.ws && G.ws.readyState === 1){ G.ws.send(JSON.stringify({ realtimeInput:{ text: t } })); if (!/^\[(Touch|Yaad)\]/.test(t)) G.awaiting = Date.now(); }
 }
 // Gemini kabhi andar ke token (<ctrl46>, <ctrl100>…) jawab me chhod deta hai: board/caption/aawaz tak pahunchne se pehle hata do
 const CTRL_RE = /<\s*\/?\s*ctrl\s*\d{1,4}\s*>|&lt;\/?ctrl\d{1,4}&gt;|\bctrl\s?\d{1,4}\b|[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFD]/gi;
@@ -2834,6 +2911,8 @@ function onServer(m){
   try { if (!m.serverContent || !(m.serverContent.modelTurn && (m.serverContent.modelTurn.parts || []).every(p => p.inlineData))) m = cleanTok(m); } catch(_){}
   if (m.setupComplete){
     G.ready = true; G.fails = 0; setLiveUI('on'); G.muted = false; micBtn(); if (G.model) LS.set('jini_model_ok', G.model);
+    const fresh = !G.resumedSetup, again = G.hadSession; G.hadSession = true;
+    if (again && fresh && !G.wakeGreet && (G.hist.length || activityNow())){ sendText(recallMsg()); return; }   // nayi session: pichhli baat yaad dilao
     if (G.wakeGreet){ const t = G.wakeGreet; G.wakeGreet = ''; sendText(t); }
     else if (!G.greeted){ G.greeted = true; sendText(MEM.name ? `${MEM.name} ko naam leke ek line mein namaste bolo.` : 'Namaste bolo, ek line mein apna parichay do aur user ka naam poochho.'); }
     return;
@@ -2848,6 +2927,8 @@ function onServer(m){
   if (m.sessionResumptionUpdate && m.sessionResumptionUpdate.resumable && m.sessionResumptionUpdate.newHandle) G.resumeHandle = m.sessionResumptionUpdate.newHandle;
   if (m.goAway){ setTimeout(() => { if (G.want && G.ws){ const w = G.ws; G.ws = null; try { w.close(); } catch(_){} connect(); } }, 500); }
   const sc = m.serverContent; if (!sc) return;
+  if (sc.inputTranscription && sc.inputTranscription.text) G.inBuf = ((G.inBuf || '') + sc.inputTranscription.text).slice(-400);
+  if (sc.turnComplete || sc.interrupted) histTurn();
   if (sc.interrupted && isPlaying() && G.outText) noteReply(true); else if (sc.turnComplete && G.outText && !S.asleep) noteReply(false);
   if (sc.interrupted){ stopPlayback(); G.outText = ''; }
   if (sc.modelTurn) G.turnLive = true;
@@ -2858,6 +2939,7 @@ function onServer(m){
     if (G.teach && /ruko|ruk jao|bas karo|stop|band karo|रुको|बस/i.test(G.inText + sc.inputTranscription.text)) G.teach.active = false;
     if (!G.inText.trim() && sc.inputTranscription.text.trim() && !S.asleep) emoContextOnSpeak();
     if (CL.on) clHear(sc.inputTranscription.text);
+    if (VOICE.playing){ G.vStop = ((G.vStop || '') + sc.inputTranscription.text).slice(-50); if (/(band|bnd|stop|bas|ruk|chup|बंद|रुको|बस)/i.test(G.vStop)){ G.vStop = ''; voiceStop(); showSub('🎙️ Ruk gaya', 1500); } }
     if (!document.getElementById('kidCard').hidden) kidVoice(sc.inputTranscription.text);
     else if (KID.stoppedKind){ KID.uHeard = ((KID.uHeard || '') + sc.inputTranscription.text).slice(-80); kidUnblock(KID.uHeard); }
     if (PX.open && PX.data){                            // page: "aage/peeche/phir se" turant
@@ -2883,7 +2965,7 @@ function onServer(m){
   if (sc.modelTurn || sc.turnComplete || sc.interrupted) G.awaiting = 0;
   if (sc.modelTurn && sc.modelTurn.parts && !S.asleep){
     for (const p of sc.modelTurn.parts){
-      if (p.inlineData && p.inlineData.data && /audio/.test(p.inlineData.mimeType || 'audio/pcm') && !(G.muteTurn && Date.now() - G.muteTurn < 8000)) playPCM(p.inlineData.data);
+      if (p.inlineData && p.inlineData.data && /audio/.test(p.inlineData.mimeType || 'audio/pcm') && !(G.muteTurn && Date.now() - G.muteTurn < 8000) && !TOTA.on && !VOICE.playing) playPCM(p.inlineData.data);
     }
   }
   if (sc.outputTranscription && sc.outputTranscription.text) CHAT.lastOut = Date.now();
@@ -2909,6 +2991,10 @@ function onServer(m){
   }
 }
 async function handleTools(calls){
+  G.lastTool = Date.now(); G.toolBusy = true; setTimeout(() => { G.toolBusy = false; }, 60000);
+  try { return await handleTools_(calls); } finally { G.toolBusy = false; G.lastTool = Date.now(); }
+}
+async function handleTools_(calls){
   const out = [];
   for (const c of calls){
     let res = { ok:true };
@@ -3017,6 +3103,8 @@ async function handleTools(calls){
         else if (/antakshari|shabd|word/.test(gm)){ kidClose(); res = { ok:true, note:'Shabd antakshari: tum ek shabd bolo, bachcha us shabd ke aakhri akshar se naya shabd bolega, phir tum. Galat ho to pyaar se madad. 10 baari ke baad give_star task "Antakshari".' }; }
         else res = { ok:false, error:'game ka naam samajh nahi aaya' }; logStudy('game', gm); }
       else if (c.name === 'stop_game'){ const was = !document.getElementById('kidCard').hidden; KID.stoppedKind = KID.kind; KID.stoppedAt = Date.now(); kidClose(); res = { ok:true, band_hua: was }; }
+      else if (c.name === 'speak_as') res = await speakAs(a.voice_name, String(a.text || '').slice(0, 3000), a.style);
+      else if (c.name === 'tota_mode'){ if (a.on === false) { totaOff(); res = { ok:true, band:true }; } else res = totaOn(String(a.effect || '').toLowerCase()); }
       else if (c.name === 'show_paheli') res = showPaheli(a);
       else if (c.name === 'story_scene') res = storyScene(a);
       else if (c.name === 'check_writing') res = await checkWriting(a);
@@ -5230,6 +5318,7 @@ function kidOpen(kind, title){
   const card = kc('kidCard'); card.className = 'k-' + kind; card.hidden = false;
 }
 function kidClose(){
+  try { if (TOTA.on){ TOTA.on = false; TOTA.rec = null; } } catch(_){}
   try { clearTimeout(STORY.waitT); STORY.choices = []; STORY.picked = ''; STORY.n = 0; } catch(_){}
   KID.on = false; KID.kind = ''; clearTimeout(KID.t); clearInterval(MR.tick); MR.on = false; TT.on = false;
   kc('kidCard').hidden = true;
@@ -5261,7 +5350,7 @@ function heardNums(txt){
   return out;
 }
 // card khula ho to "game band karo" / "band karo" / "kahani band" sunte hi turant band (Gemini ka intezaar nahi)
-const KID_STOP = /(game|gem|khel|kahani|kahaani|story|paheli|board|tic ?tac ?toe|tic ?tac|card|race|likhavat|likhawat|गेम|खेल|कहानी|पहेली)\s*(ko\s*)?(band|bnd|khatam|khatm|stop|close|hatao|rok)|(band|bnd|stop|close)\s*(karo|kar do|kardo|kro|kar|ho)?\s*(game|khel|kahani|ye|isko|board)|^\s*(band karo|band kar do|bas karo|stop|close|बंद करो|बंद कर दो|बस करो)\s*[.!।]?\s*$|(गेम|खेल|कहानी|पहेली)\s*(को\s*)?(बंद|खत्म|रोक)|(kahani|kahaani|story|game|khel)\s*(ab\s*)?(bas|nahi sunni|nahi sunna|nahi khelna|mat sunao)|(ab\s*)?(nahi sunni|mat sunao)/i;
+const KID_STOP = /(tota|tote|totta|nakal|game|gem|khel|kahani|kahaani|story|paheli|board|tic ?tac ?toe|tic ?tac|card|race|likhavat|likhawat|गेम|खेल|कहानी|पहेली)\s*(ko\s*)?(band|bnd|khatam|khatm|stop|close|hatao|rok)|(band|bnd|stop|close)\s*(karo|kar do|kardo|kro|kar|ho)?\s*(game|khel|kahani|ye|isko|board)|^\s*(band karo|band kar do|bas karo|stop|close|बंद करो|बंद कर दो|बस करो)\s*[.!।]?\s*$|(गेम|खेल|कहानी|पहेली)\s*(को\s*)?(बंद|खत्म|रोक)|(kahani|kahaani|story|game|khel)\s*(ab\s*)?(bas|nahi sunni|nahi sunna|nahi khelna|mat sunao)|(ab\s*)?(nahi sunni|mat sunao)/i;
 function kidUnblock(t){ if (KID.stoppedKind && /(kahani|kahaani|kahaanee|story|कहानी|कहानियां|game|khel|गेम|खेल)/i.test(t) && !KID_STOP.test(t)) KID.stoppedKind = ''; }   // band karne ke BAAD naya maanga
 function kidVoice(t){
   KID.stopHeard = ((KID.stopHeard || '') + t).slice(-60);              // tukde apne space ke saath aate hain
@@ -5407,8 +5496,23 @@ function showPaheli(a){
 }
 
 /* ---------- KAHANI (chitron wali, bachcha mod chune) ---------- */
-const STORY = { n:0, title:'', choices:[], row:null, heard:'', picked:'', waitT:0 };
+const STORY = { n:0, title:'', picN:0, choices:[], row:null, heard:'', picked:'', waitT:0 };
 const ORD1 = /(pehl|pahl|pehel|first|पहल|pahila|ek number|number ek|left|baay|bay)/i, ORD2 = /(doosr|dusr|second|दूसर|do number|number do|right|daay|day)/i;
+// kahani ka chitra alag se (Live baatcheet ko rokta nahi): JINI bolta rahe, chitra 3-8 sec mein aa jaaye
+async function storyPic(scene, title, box){
+  const my = ++STORY.picN;
+  const body = { contents:[{ role:'user', parts:[{ text:
+`Draw ONE cute, colourful children's storybook illustration as a single SVG.
+Story: "${title}". Scene: ${scene}
+Rules: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">, full dark-blue or sky background rect, simple rounded cartoon shapes (circle, ellipse, rect, polygon, short path), bright friendly colours, big main character in the middle with eyes and smile, 15-35 elements. No text, no <image>, no <script>, no external links, no filters. Output ONLY the SVG code.` }] }],
+    generationConfig:{ temperature:0.7, maxOutputTokens:4000, thinkingConfig:{ thinkingBudget:0 } } };
+  try {
+    const t = await Promise.race([geminiGen(body), new Promise((_, no) => setTimeout(() => no(new Error('der')), 25000))]);
+    const m = String(t).match(/<svg[\s\S]*<\/svg>/i);
+    if (!m || my !== STORY.picN || !box.isConnected) return;
+    const el = svgSafe(m[0]); box.textContent = ''; box.appendChild(el); drawIn(el);
+  } catch(e){ if (my === STORY.picN && box.isConnected) box.innerHTML = '<span style="font-size:80px">🌈</span>'; }
+}
 function storyPickVoice(t){
   if (!STORY.choices.length || STORY.picked) return;
   STORY.heard = (STORY.heard + t).slice(-90);
@@ -5437,7 +5541,9 @@ function storyScene(a){
   kc('kidS').textContent = a.end ? 'The End 🌟' : 'Bhaag ' + STORY.n;
   const B = kc('kidB'); B.textContent = '';
   const pic = document.createElement('div'); pic.className = 'stpic';
-  if (a.svg){ try { const el = svgSafe(a.svg); pic.appendChild(el); drawIn(el); } catch(_){ pic.textContent = '🌈'; } } else pic.textContent = String(a.emoji || '🌈');
+  if (a.svg){ try { const el = svgSafe(a.svg); pic.appendChild(el); drawIn(el); } catch(_){ pic.textContent = '🌈'; } }
+  else if (a.scene || a.text){ pic.innerHTML = '<div class="stwait"><span>🎨</span><small>Chitra ban raha hai…</small></div>'; storyPic(String(a.scene || a.text).slice(0, 300), STORY.title, pic); }
+  else pic.textContent = String(a.emoji || '🌈');
   const tx = document.createElement('p'); tx.className = 'sttx'; tx.textContent = String(a.text || '').slice(0, 400);
   B.append(pic, tx);
   const ch = (Array.isArray(a.choices) ? a.choices : []).map(String).filter(Boolean).slice(0, 3);
@@ -5513,6 +5619,245 @@ function wrRender(url, items, d){
   if (!items.length){ const p = document.createElement('p'); p.className = 'wrtr'; p.textContent = '✅ Bahut saaf likha hai!'; list.appendChild(p); }
   B.appendChild(list);
   setMood(items.length > 3 ? 'khush' : 'hasna', 2000);
+}
+
+/* =========================================================
+   APNI AWAAZ (voice replication, Gemini TTS) + TOTA MODE
+   - Ghar ka koi bada apni awaaz + sehmati recording deta hai -> Google pe "awaaz" banti hai (sirf ID iPad pe)
+   - JINI us awaaz mein kahani / sandesh / lori sunata hai (Live baatcheet JINI ki apni awaaz mein hi rehti hai)
+   - Tota mode: jo bolo, JINI turant usi awaaz mein (mazedaar effect ke saath) dohraata hai. Recording kahin nahi jaati.
+   ========================================================= */
+const TTS_MODEL = 'gemini-3.8-flash-tts';
+const CONSENT = {
+  hi: 'मैं इस आवाज का मालिक हूं और मैं सिंथेटिक आवाज मॉडल बनाने के लिए Google को इस आवाज का उपयोग करने की सहमति देता हूं',
+  en: 'I am the owner of this voice and I consent to Google using this voice to create a synthetic voice model.'
+};
+const VOICE_READ = 'Ek chhota sa gaon tha, jahan ek pyaara sa khargosh rehta tha. Har subah woh suraj ke saath uthta, nadi ke kinare jaata, aur apne doston ko namaste kehta. Ek din use ek chamakti hui chaabi mili. Usne socha, ye chaabi kis darwaze ki hogi? Chalo, milkar dhoondhte hain!';
+const VOICE = { list: (() => { try { return JSON.parse(LS.get('jini_voices', '[]')) || []; } catch(_){ return []; } })(), playing:false, cancel:0 };
+const saveVoices = () => LS.set('jini_voices', JSON.stringify(VOICE.list));
+const voiceNames = () => VOICE.list.map(v => v.name).join(', ');
+
+// ---- Google se baat: key ho to seedha, warna Cloudflare worker se ----
+async function gVoiceApi(kind, payload){
+  let r;
+  if (cfg.key){
+    const base = 'https://generativelanguage.googleapis.com/v1beta/';
+    const h = { 'content-type':'application/json', 'x-goog-api-key': cfg.key };
+    if (kind === 'create') r = await fetch(base + 'voices', { method:'POST', headers:h, body: JSON.stringify(payload) });
+    else if (kind === 'tts') r = await fetch(base + 'interactions', { method:'POST', headers:h, body: JSON.stringify(payload) });
+    else if (kind === 'delete') r = await fetch(base + 'voices/' + encodeURIComponent(payload.id), { method:'DELETE', headers:h });
+  } else if (cfg.tokenUrl){
+    const key = { create:'voice_create', tts:'tts', delete:'voice_delete' }[kind];
+    r = await fetch(cfg.tokenUrl, { method:'POST', headers:{ 'content-type':'application/json', 'x-jini-secret': cfg.tokenSecret || '' }, body: JSON.stringify({ [key]: payload }) });
+  } else throw new Error('Gemini key ya token server chahiye');
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error){
+    const msg = (j.error && (j.error.message || j.error)) || ('HTTP ' + r.status);
+    if (r.status === 404 && cfg.tokenUrl && !cfg.key && !j.error) throw new Error('worker purana hai: naya worker code deploy karo');
+    throw new Error(String(msg).slice(0, 200));
+  }
+  return j;
+}
+function findAudio(o, d = 0){                      // jawab mein kahin bhi { type:'audio', data } ya output_audio dhoondho
+  if (!o || typeof o !== 'object' || d > 8) return null;
+  if (o.output_audio && o.output_audio.data) return { data:o.output_audio.data, mime:o.output_audio.mime_type || o.output_audio.mimeType || '' };
+  if ((o.type === 'audio' || /audio/.test(o.mime_type || o.mimeType || '')) && typeof o.data === 'string' && o.data.length > 100) return { data:o.data, mime:o.mime_type || o.mimeType || '' };
+  if (o.inlineData && o.inlineData.data) return { data:o.inlineData.data, mime:o.inlineData.mimeType || '' };
+  for (const k in o){ const f = findAudio(o[k], d + 1); if (f) return f; }
+  return null;
+}
+async function ttsBuffer(voiceId, text, style){
+  const body = { model: TTS_MODEL,
+    input:[{ type:'user_input', content:[{ type:'text', text, annotations:[{ type:'speech_metadata', style: style || 'warm, loving storyteller for children' }] }] }],
+    response_format:{ type:'audio' }, generation_config:{ speech_config:[{ voice: voiceId }] } };
+  const j = await gVoiceApi('tts', body), a = findAudio(j);
+  if (!a) throw new Error('awaaz wapas nahi aayi');
+  const bin = atob(a.data), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  audioCtxs();
+  if (u8[0] === 0x52 && u8[1] === 0x49 && u8[2] === 0x46) return await G.outCtx.decodeAudioData(u8.buffer.slice(0));   // WAV
+  const rate = +((a.mime.match(/rate=(\d+)/) || [])[1] || 24000), n = u8.length >> 1, f = new Float32Array(n), dv = new DataView(u8.buffer);
+  for (let i = 0; i < n; i++) f[i] = dv.getInt16(i * 2, true) / 32768;
+  const buf = G.outCtx.createBuffer(1, n, rate); buf.copyToChannel(f, 0); return buf;
+}
+function playBuf(buf, rate = 1, route){
+  return new Promise(res => {
+    const s = G.outCtx.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate;
+    (route ? route(s) : s.connect(G.outGain));
+    const now = G.outCtx.currentTime; s.start(now + 0.05); G.nextT = Math.max(G.nextT, now + 0.05 + buf.duration / rate);
+    G.sources.add(s); s.onended = () => { G.sources.delete(s); res(); };
+  });
+}
+// ghar wale ki awaaz mein bolo (lambi baat tukdon mein; agla tukda pehle se bana lo)
+async function speakAs(name, text, style){
+  const v = VOICE.list.find(x => x.name.toLowerCase() === String(name || '').toLowerCase()) || (VOICE.list.length === 1 && !name ? VOICE.list[0] : null)
+        || VOICE.list.find(x => String(name || '').toLowerCase().includes(x.name.toLowerCase()));
+  if (!v) return { ok:false, error: VOICE.list.length ? `"${name}" naam ki awaaz nahi bani. Bani hui: ${voiceNames()}` : 'Abhi koi awaaz nahi bani. Settings → 🎙️ Apni awaaz mein bana sakte hain.' };
+  const parts = String(text).replace(/\s+/g, ' ').match(/[^.!?।]+[.!?।]*\s*/g) || [String(text)];
+  const chunks = []; let cur = '';
+  parts.forEach(p => { if ((cur + p).length > 420 && cur){ chunks.push(cur); cur = ''; } cur += p; }); if (cur.trim()) chunks.push(cur);
+  const my = ++VOICE.cancel; VOICE.playing = true; stopPlayback(); setMood('khush', 1500);
+  showSub(`🎙️ ${v.name} ki awaaz mein…`, 2500);
+  try {
+    let next = ttsBuffer(v.id, chunks[0], style);
+    for (let i = 0; i < chunks.length; i++){
+      const buf = await next;
+      if (my !== VOICE.cancel) return { ok:true, beech_mein_roka:true };
+      next = chunks[i + 1] ? ttsBuffer(v.id, chunks[i + 1], style) : null;
+      await playBuf(buf);
+      if (my !== VOICE.cancel) return { ok:true, beech_mein_roka:true };
+    }
+    return { ok:true, bola: v.name };
+  } catch(e){ return { ok:false, error: e.message, salah: /worker purana/.test(e.message) ? 'User ko batao: naya worker code deploy karna hai.' : 'Apni awaaz mein bolo aur user ko batao ki us awaaz mein abhi nahi ho paya.' }; }
+  finally { if (my === VOICE.cancel) VOICE.playing = false; }
+}
+function voiceStop(){ VOICE.cancel++; VOICE.playing = false; stopPlayback(); }
+
+// ---- recording -> 24kHz mono 16-bit WAV ----
+async function recWav(maxSec, onTick, stopper){
+  const stream = (G.micStream && G.micStream.active) ? G.micStream : await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true, channelCount:1 } });
+  const ac = new (window.AudioContext || window.webkitAudioContext)(); await ac.resume();
+  const src = ac.createMediaStreamSource(stream), sp = ac.createScriptProcessor(4096, 1, 1), parts = [];
+  const mute = ac.createGain(); mute.gain.value = 0;
+  let peak = 0;
+  sp.onaudioprocess = e => { const d = e.inputBuffer.getChannelData(0); parts.push(new Float32Array(d)); for (let i = 0; i < d.length; i += 64) peak = Math.max(peak, Math.abs(d[i])); };
+  src.connect(sp); sp.connect(mute); mute.connect(ac.destination);
+  const t0 = Date.now();
+  await new Promise(done => { const iv = setInterval(() => { const s = (Date.now() - t0) / 1000; onTick && onTick(s, peak); peak *= 0.6; if (s >= maxSec || stopper.stop){ clearInterval(iv); done(); } }, 200); });
+  try { src.disconnect(); sp.disconnect(); } catch(_){}
+  if (stream !== G.micStream) stream.getTracks().forEach(t => t.stop());
+  const inRate = ac.sampleRate; ac.close();
+  const len = parts.reduce((a, p) => a + p.length, 0), all = new Float32Array(len); let o = 0; parts.forEach(p => { all.set(p, o); o += p.length; });
+  // 24k par lao, aawaz barabar karo
+  const outN = Math.floor(len * 24000 / inRate), out = new Int16Array(outN); let mx = 0;
+  for (let i = 0; i < len; i++) mx = Math.max(mx, Math.abs(all[i]));
+  const g = mx > 0.01 ? Math.min(4, 0.85 / mx) : 1;
+  for (let i = 0; i < outN; i++){ const x = i * inRate / 24000, k = Math.floor(x), f = x - k, v = ((all[k] || 0) * (1 - f) + (all[k + 1] || 0) * f) * g; out[i] = Math.max(-32767, Math.min(32767, v * 32767)); }
+  const wav = new DataView(new ArrayBuffer(44 + out.length * 2)), w = (p, s) => { for (let i = 0; i < s.length; i++) wav.setUint8(p + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); wav.setUint32(4, 36 + out.length * 2, true); w(8, 'WAVE'); w(12, 'fmt '); wav.setUint32(16, 16, true); wav.setUint16(20, 1, true); wav.setUint16(22, 1, true);
+  wav.setUint32(24, 24000, true); wav.setUint32(28, 48000, true); wav.setUint16(32, 2, true); wav.setUint16(34, 16, true); w(36, 'data'); wav.setUint32(40, out.length * 2, true);
+  for (let i = 0; i < out.length; i++) wav.setInt16(44 + i * 2, out[i], true);
+  const u8 = new Uint8Array(wav.buffer); let b = ''; for (let i = 0; i < u8.length; i += 0x8000) b += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return { b64: btoa(b), sec: outN / 24000, loud: mx };
+}
+
+// ---- Settings panel + wizard ----
+const vp = id => document.getElementById(id);
+function renderVoices(){
+  const L = vp('vpList'); L.textContent = '';
+  if (!VOICE.list.length){ L.innerHTML = '<p class="note">Abhi koi awaaz nahi bani.</p>'; return; }
+  VOICE.list.forEach((v, i) => {
+    const row = document.createElement('div'); row.className = 'lpRow';
+    row.innerHTML = `<span>🎙️ <b>${esc2(v.name)}</b> <small>${new Date(v.at).toLocaleDateString('en-IN')}</small></span><button>▶ Suno</button><button>🗑️</button>`;
+    const [play, del] = row.querySelectorAll('button');
+    play.onclick = async () => { play.disabled = true; const r = await speakAs(v.name, `Namaste! Main JINI hoon, aur ab main ${v.name} ki awaaz mein bol sakta hoon.`, 'warm and cheerful'); play.disabled = false; if (!r.ok) alert(r.error); };
+    del.onclick = async () => { if (!confirm(`"${v.name}" ki awaaz mita dein? Google se bhi hat jaayegi.`)) return; try { await gVoiceApi('delete', { id: v.id }); } catch(_){} VOICE.list.splice(i, 1); saveVoices(); renderVoices(); };
+    L.appendChild(row);
+  });
+}
+const WZ = { step:0, consent:null, sample:null, rec:null };
+function wizShow(step){
+  WZ.step = step; const W = vp('vpWiz'); W.hidden = false; vp('vpNew').hidden = true;
+  const lang = vp('vpLang') ? vp('vpLang').value : 'hi';
+  if (step === 1){
+    W.innerHTML = `<p class="note"><b>Kadam 1/2 — Sehmati.</b> Neeche ki line saaf-saaf, apni normal awaaz mein padho. Ye Google ki shart hai, taaki koi kisi aur ki awaaz bina poochhe na bana sake.</p>
+      <p class="vpRead">${esc2(CONSENT[lang])}</p><div class="vpMeter"><i id="vpLvl"></i></div><p id="vpT" class="note"></p>
+      <div class="mrch"><button id="vpRec">🔴 Record shuru</button><button id="vpCancel">✕ Chhodo</button></div>`;
+  } else if (step === 2){
+    W.innerHTML = `<p class="note"><b>Kadam 2/2 — Awaaz ka namoona.</b> Shaant kamre mein, iPad se ek haath ki doori pe, araam se kahani sunane jaise padho (kam se kam 12 second).</p>
+      <p class="vpRead">${esc2(VOICE_READ)}</p><div class="vpMeter"><i id="vpLvl"></i></div><p id="vpT" class="note"></p>
+      <div class="mrch"><button id="vpRec">🔴 Record shuru</button><button id="vpCancel">✕ Chhodo</button></div>`;
+  }
+  vp('vpCancel').onclick = wizEnd;
+  vp('vpRec').onclick = () => wizRec(step === 1 ? 14 : 30, step === 1 ? 3 : 12);
+}
+async function wizRec(maxS, minS){
+  const btn = vp('vpRec');
+  if (WZ.rec){ WZ.rec.stop = true; return; }
+  WZ.rec = { stop:false }; btn.textContent = '⏹️ Bas, ho gaya';
+  const wasMuted = G.muted; G.muted = true;                 // padhte waqt JINI/Gemini beech mein na bole
+  try {
+    const r = await recWav(maxS, (s, pk) => { const l = vp('vpLvl'); if (l) l.style.width = Math.min(100, pk * 260) + '%'; const t = vp('vpT'); if (t) t.textContent = `⏺ ${s.toFixed(0)} / ${maxS} sec`; }, WZ.rec);
+    WZ.rec = null; G.muted = wasMuted; G.awaiting = 0;
+    if (r.sec < minS){ vp('vpT').textContent = `Bahut chhota tha (${r.sec.toFixed(0)} sec). Kam se kam ${minS} second bolo.`; btn.textContent = '🔴 Dobara record'; return; }
+    if (r.loud < 0.04){ vp('vpT').textContent = 'Awaaz bahut dheemi aayi. Thoda paas aake, saaf bolo.'; btn.textContent = '🔴 Dobara record'; return; }
+    if (WZ.step === 1){ WZ.consent = r.b64; wizShow(2); }
+    else { WZ.sample = r.b64; wizSend(); }
+  } catch(e){ WZ.rec = null; G.muted = wasMuted; vp('vpT').textContent = 'Mic nahi mila: ' + e.message; btn.textContent = '🔴 Dobara record'; }
+}
+async function wizSend(){
+  const W = vp('vpWiz'), name = vp('vpName').value.trim().slice(0, 24);
+  W.innerHTML = '<div class="reading"><span></span><span></span><span></span></div><p class="note">Google pe awaaz ban rahi hai… (10-30 sec)</p>';
+  try {
+    const j = await gVoiceApi('create', { store:true, voice:{ model: TTS_MODEL, type:'replicated', display_name:'JINI ' + name,
+      replicated:{ source_audio:{ mime_type:'audio/wav', data: WZ.sample }, consent_audio:{ mime_type:'audio/wav', data: WZ.consent } } } });
+    const id = j.id || j.name && String(j.name).replace(/^voices\//, '') || j.key || (j.voice && (j.voice.id || j.voice.key));
+    if (!id) throw new Error('Google ne awaaz ka ID nahi diya');
+    VOICE.list = VOICE.list.filter(v => v.name.toLowerCase() !== name.toLowerCase()); VOICE.list.push({ name, id, at: Date.now() }); saveVoices();
+    WZ.consent = WZ.sample = null;                           // recordings yahin mita do
+    W.innerHTML = `<p class="note">✅ <b>${esc2(name)}</b> ki awaaz ban gayi! Ab bolo: "JINI, ${esc2(name)} ki awaaz mein kahani sunao".</p><div class="mrch"><button id="vpTry">▶ Suno</button><button id="vpDone">👍 Theek hai</button></div>`;
+    vp('vpTry').onclick = () => speakAs(name, `Namaste! Ab main ${name} ki awaaz mein kahaniyan sunaunga.`, 'warm and cheerful');
+    vp('vpDone').onclick = wizEnd; renderVoices();
+    if (G.ready) G.needPromptRefresh = true;
+  } catch(e){
+    let tip = 'Dobara koshish karo.';
+    if (/consent|verif|speaker|match/i.test(e.message)) tip = 'Sehmati wali aur namoone wali awaaz ek hi insaan ki, ek hi jagah se honi chahiye. Dobara dono record karo.';
+    else if (/permission|allow|not.*enabled|403/i.test(e.message)) tip = 'Aapke Google project mein ye suvidha chalu nahi hai (Google ki taraf se rok).';
+    else if (/worker purana|404/i.test(e.message)) tip = 'Naya worker code (jini-token-worker.js) Cloudflare pe deploy karo.';
+    W.innerHTML = `<p class="note">❌ Awaaz nahi bani: ${esc2(e.message)}</p><p class="note">${tip}</p><div class="mrch"><button id="vpAgain">🔁 Shuru se</button><button id="vpDone">Band karo</button></div>`;
+    vp('vpAgain').onclick = () => wizShow(1); vp('vpDone').onclick = wizEnd;
+  }
+}
+function wizEnd(){ if (WZ.rec) WZ.rec.stop = true; WZ.consent = WZ.sample = null; vp('vpWiz').hidden = true; vp('vpNew').hidden = false; }
+vp('gVoices').onclick = () => { renderVoices(); vp('voicePanel').hidden = false; };
+vp('vpClose').onclick = () => { wizEnd(); vp('voicePanel').hidden = true; };
+vp('vpStart').onclick = () => {
+  const n = vp('vpName').value.trim();
+  if (!n){ vp('vpName').focus(); return; }
+  if (!vp('vpOk').checked){ alert('Pehle sehmati wala box tick karo.'); return; }
+  wizShow(1);
+};
+vp('vpTota').onclick = () => { vp('voicePanel').hidden = true; totaOn('chuha'); };
+
+/* ---------- TOTA MODE 🦜 ---------- */
+const TOTA = { on:false, effect:'chuha', rec:null, pre:[], voiceMs:0, silentMs:0, playing:false, until:0 };
+const TOTA_FX = { chuha:['🐭 Chuha', 1.55], moti:['🐻 Moti', 0.72], robot:['🤖 Robot', 1], ulta:['🔄 Ulta', 1], goonj:['⛰️ Goonj', 1], seedha:['🙂 Seedha', 1] };
+function totaOn(fx){
+  TOTA.on = true; TOTA.effect = TOTA_FX[fx] ? fx : 'chuha'; TOTA.rec = null; TOTA.pre = [];
+  kidOpen('tota', '🦜 Tota mode'); KID.on = false;
+  const B = kc('kidB');
+  B.innerHTML = '<p class="phq">Kuch bolo… main tumhari nakal karunga! 🦜</p><div class="vpMeter"><i id="totaLvl"></i></div><div class="mrch" id="totaFx"></div><p class="tth">"Tota band karo" bolo ya ✕ dabao</p>';
+  Object.entries(TOTA_FX).forEach(([k, [lb]]) => { const b = document.createElement('button'); b.textContent = lb; b.className = k === TOTA.effect ? 'ok' : ''; b.onclick = () => { TOTA.effect = k; B.querySelectorAll('#totaFx button').forEach(x => x.className = ''); b.className = 'ok'; }; kc('totaFx').appendChild(b); });
+  stopPlayback(); setMood('masti', 1500);
+  return { ok:true, note:'Tota mode chalu. Ab TUM BILKUL CHUP raho (app khud nakal karega, tumhari awaaz band hai). Jab user "tota band" bole tab tota_mode on:false bulao.' };
+}
+function totaOff(){ if (!TOTA.on) return; TOTA.on = false; TOTA.rec = null; if (KID.kind === 'tota') kidClose(); }
+function totaChunk(buf, rms, voice, now){
+  if (!TOTA.on || TOTA.playing || now < TOTA.until) return;
+  const l = document.getElementById('totaLvl'); if (l) l.style.width = Math.min(100, rms * 900) + '%';
+  const c = new Int16Array(buf.slice(0));
+  if (!TOTA.rec){ TOTA.pre.push(c); if (TOTA.pre.length > 6) TOTA.pre.shift(); if (voice){ TOTA.rec = TOTA.pre.slice(); TOTA.pre = []; TOTA.voiceMs = 0; TOTA.silentMs = 0; } return; }
+  TOTA.rec.push(c);
+  if (voice){ TOTA.voiceMs += 50; TOTA.silentMs = 0; } else TOTA.silentMs += 50;
+  if (TOTA.silentMs >= 700 || TOTA.rec.length > 160){
+    const r = TOTA.rec; TOTA.rec = null;
+    if (TOTA.voiceMs >= 300) totaPlay(r.slice(0, r.length - Math.max(0, Math.floor(TOTA.silentMs / 50) - 4)));
+  }
+}
+async function totaPlay(chunks){
+  audioCtxs(); TOTA.playing = true;
+  const n = chunks.reduce((a, c) => a + c.length, 0), f = new Float32Array(n); let o = 0, mx = 0;
+  chunks.forEach(c => { for (let i = 0; i < c.length; i++){ const v = c[i] / 32768; f[o++] = v; mx = Math.max(mx, Math.abs(v)); } });
+  const g = mx > 0.01 ? Math.min(6, 0.9 / mx) : 1; for (let i = 0; i < n; i++) f[i] *= g;
+  if (TOTA.effect === 'ulta') f.reverse();
+  const buf = G.outCtx.createBuffer(1, n, 16000); buf.copyToChannel(f, 0);
+  const fx = TOTA.effect, ctx = G.outCtx;
+  let route = null;
+  if (fx === 'robot') route = s => { const ring = ctx.createGain(), osc = ctx.createOscillator(); ring.gain.value = 0; osc.frequency.value = 55; osc.connect(ring.gain); osc.start(); osc.stop(ctx.currentTime + buf.duration + 0.3); s.connect(ring).connect(G.outGain); };
+  if (fx === 'goonj') route = s => { const d = ctx.createDelay(1), fb = ctx.createGain(); d.delayTime.value = 0.22; fb.gain.value = 0.45; s.connect(G.outGain); s.connect(d); d.connect(fb).connect(d); d.connect(G.outGain); setTimeout(() => { try { d.disconnect(); fb.disconnect(); } catch(_){} }, (buf.duration + 2) * 1000); };
+  setMood(fx === 'moti' ? 'gussa' : fx === 'robot' ? 'confused' : 'hasna', 1500); S.bounce = 0.6;
+  await playBuf(buf, TOTA_FX[fx][1], route);
+  if (fx === 'goonj') await new Promise(r => setTimeout(r, 900));
+  TOTA.playing = false; TOTA.until = performance.now() + 450;
 }
 
 async function snapPage(msg){
@@ -5756,7 +6101,7 @@ function openSettings(msg){ withPin(() => openSettingsRaw(msg)); }
 function openSettingsRaw(msg){
   document.getElementById('gsetMsg').textContent = msg || '';
   document.getElementById('gVer').textContent = 'JINI ' + JINI_VERSION;
-  document.getElementById('gDiag').textContent = `Smoothness: ${HG.fps} fps${HG.stalls ? ' · ' + HG.stalls + ' baar atka' : ''}${CAM.detMs ? ' · face ' + Math.round(CAM.detMs) + 'ms' : ''} · ` + 'Gemini: ' + (G.ready ? '✓ juda hai' : G.want ? '… jud raha hai' : 'band') + (G.model ? ' · ' + G.model : '') + (G.lastClose ? ' · aakhri dikkat: ' + G.lastClose : '') + (ERRS.length ? ' · galti: ' + ERRS[ERRS.length - 1] : '');
+  document.getElementById('gDiag').textContent = `Smoothness: ${HG.fps} fps${HG.stalls ? ' · ' + HG.stalls + ' baar atka' : ''}${CAM.detMs ? ' · face ' + Math.round(CAM.detMs) + 'ms' : ''} · ` + 'Gemini: ' + (G.ready ? '✓ juda hai' : G.want ? '… jud raha hai' : 'band') + (G.model ? ' · ' + G.model : '') + (G.reconnects ? ' · atak ke juda: ' + G.reconnects + ' baar' : '') + (G.lastClose ? ' · aakhri dikkat: ' + G.lastClose : '') + (ERRS.length ? ' · galti: ' + ERRS[ERRS.length - 1] : '');
   document.getElementById('gKey').value = cfg.key;
   document.getElementById('gVoice').value = cfg.voice;
   document.getElementById('gModel').value = cfg.model;
@@ -5853,7 +6198,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {STORY, storyScene, KID, kidVoice, KID_STOP, TCH, touchReact, faceGeo, KID, MR, TT, heardNums, startRace, startTTT, checkWriting, kidClose, AWAKE, keepAwake, HG, watchGap, drawMood, GROOVE, CL, clStep, clTurnDone, clAudioStart, clHear, tapFix, onLiveClose, PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
+window.__JINI = {VOICE, TOTA, totaOn, speakAs, ttsBuffer, recWav, recallMsg, activityNow, STORY, storyScene, KID, kidVoice, KID_STOP, TCH, touchReact, faceGeo, KID, MR, TT, heardNums, startRace, startTTT, checkWriting, kidClose, AWAKE, keepAwake, HG, watchGap, drawMood, GROOVE, CL, clStep, clTurnDone, clAudioStart, clHear, tapFix, onLiveClose, PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
 requestAnimationFrame(frame);
 })();
 </script>
