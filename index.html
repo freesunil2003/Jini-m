@@ -500,6 +500,9 @@
   .stpic{background:#10243a;border-radius:16px;display:flex;justify-content:center;align-items:center;min-height:140px;font-size:80px}
   .stpic svg{width:100%;max-height:34dvh;height:auto}
   body.land .stpic svg{max-height:46dvh}
+  .stemo{width:100%;min-height:190px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+  .stemo span{animation:stem 2.4s ease-in-out infinite}
+  @keyframes stem{50%{transform:translateY(-8px) rotate(-4deg)}}
   .stwait{display:flex;flex-direction:column;align-items:center;gap:6px;color:#9cc;animation:stw 1.2s ease-in-out infinite}
   .stwait span{font-size:60px}
   @keyframes stw{50%{opacity:.45;transform:scale(.94)}}
@@ -813,7 +816,7 @@
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v59 · 26 Dec 2026';
+const JINI_VERSION = 'v60 · 26 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -5289,6 +5292,7 @@ async function geminiGen(body){
   let lastErr = '';
   for (const m of GEN_MODELS){
     let r, j;
+    if (!/^gemini-2\.5|^gemini-3/.test(m) && body.generationConfig && body.generationConfig.thinkingConfig){ body = JSON.parse(JSON.stringify(body)); delete body.generationConfig.thinkingConfig; }
     if (cfg.key){
       r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent', { method:'POST', headers:{ 'content-type':'application/json', 'x-goog-api-key': cfg.key }, body: JSON.stringify(body) });
     } else if (cfg.tokenUrl){
@@ -5499,19 +5503,46 @@ function showPaheli(a){
 const STORY = { n:0, title:'', picN:0, choices:[], row:null, heard:'', picked:'', waitT:0 };
 const ORD1 = /(pehl|pahl|pehel|first|पहल|pahila|ek number|number ek|left|baay|bay)/i, ORD2 = /(doosr|dusr|second|दूसर|do number|number do|right|daay|day)/i;
 // kahani ka chitra alag se (Live baatcheet ko rokta nahi): JINI bolta rahe, chitra 3-8 sec mein aa jaaye
+// har bhaag ka chitra: 2 koshish, adhoora SVG jod do, aur kuch na bane to emoji wala chitra (kabhi khaali/🌈 nahi)
+function svgRepair(t){
+  let m = String(t).replace(/```(?:svg|xml|html)?/gi, '');
+  const i = m.search(/<svg[\s>]/i); if (i < 0) return null;
+  m = m.slice(i);
+  const e = m.search(/<\/svg\s*>/i);
+  if (e >= 0) m = m.slice(0, e) + '</svg>';
+  else { const k = m.lastIndexOf('>'); if (k < 0) return null; m = m.slice(0, k + 1).replace(/<(g|defs|linearGradient|radialGradient)[^>]*>(?![\s\S]*<\/\1>)/gi, '') + '</svg>'; }   // kat gaya: aakhri poore tag tak rakh ke band karo
+  m = m.replace(/&(?!(?:[a-z]+|#\d+|#x[0-9a-f]+);)/gi, '&amp;');
+  if (!/xmlns=/.test(m.slice(0, 200))) m = m.replace(/<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+  return m;
+}
+const PIC_EMOJI = [[/khargosh|rabbit|bunny|खरगोश/i,'🐰'],[/haathi|hathi|elephant|हाथी/i,'🐘'],[/sher|lion|शेर/i,'🦁'],[/bandar|monkey|बंदर/i,'🐒'],[/kutta|dog|puppy|कुत्त/i,'🐶'],[/billi|cat|kitten|बिल्ली/i,'🐱'],
+  [/chidiya|bird|parrot|tota|चिड़िया/i,'🐦'],[/machhli|fish|मछली/i,'🐟'],[/kachhua|turtle|tortoise|कछुआ/i,'🐢'],[/lomdi|fox|लोमड़ी/i,'🦊'],[/bhalu|bear|भालू/i,'🐻'],[/saanp|snake|सांप/i,'🐍'],[/hiran|deer|हिरण/i,'🦌'],[/ped|tree|jungle|forest|जंगल|पेड़/i,'🌳'],
+  [/nadi|river|paani|water|lake|नदी/i,'🌊'],[/pahad|mountain|पहाड़/i,'⛰️'],[/ghar|house|home|घर/i,'🏠'],[/chaabi|key|चाबी/i,'🔑'],[/khazana|treasure|sona|gold|ख़ज़ाना/i,'💰'],[/raat|night|chaand|moon|रात/i,'🌙'],[/suraj|sun|subah|morning|सूरज/i,'☀️'],
+  [/phool|flower|फूल/i,'🌸'],[/naav|boat|नाव/i,'⛵'],[/pul|bridge|पुल/i,'🌉'],[/jaadu|magic|जादू/i,'✨'],[/raja|king|rani|queen|राजा/i,'👑'],[/bachcha|boy|girl|ladka|ladki|बच्च/i,'🧒'],[/kela|banana|aam|mango|fal|fruit/i,'🍌'],[/baarish|rain|बारिश/i,'🌧️'],[/taara|star|तारा/i,'⭐']];
+function emojiScene(scene, box){
+  const hit = PIC_EMOJI.filter(([re]) => re.test(scene)).map(x => x[1]).slice(0, 4);
+  const em = hit.length ? hit : ['🌈', '✨'], night = /raat|night|chaand|moon|रात/i.test(scene);
+  box.innerHTML = `<div class="stemo" style="background:linear-gradient(${night ? '#0d1b3e,#23305e' : '#7fc8f8,#c9f0d4'})">${em.map((e, i) => `<span style="font-size:${i ? 64 : 110}px;animation-delay:${i * 0.25}s">${e}</span>`).join('')}</div>`;
+}
 async function storyPic(scene, title, box){
   const my = ++STORY.picN;
-  const body = { contents:[{ role:'user', parts:[{ text:
-`Draw ONE cute, colourful children's storybook illustration as a single SVG.
+  await null;                                         // pehle card pe box lag jaane do
+  const ask = (simple) => ({ contents:[{ role:'user', parts:[{ text:
+`Draw ONE cute, colourful children's storybook illustration as a single small SVG.
 Story: "${title}". Scene: ${scene}
-Rules: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">, full dark-blue or sky background rect, simple rounded cartoon shapes (circle, ellipse, rect, polygon, short path), bright friendly colours, big main character in the middle with eyes and smile, 15-35 elements. No text, no <image>, no <script>, no external links, no filters. Output ONLY the SVG code.` }] }],
-    generationConfig:{ temperature:0.7, maxOutputTokens:4000, thinkingConfig:{ thinkingBudget:0 } } };
-  try {
-    const t = await Promise.race([geminiGen(body), new Promise((_, no) => setTimeout(() => no(new Error('der')), 25000))]);
-    const m = String(t).match(/<svg[\s\S]*<\/svg>/i);
-    if (!m || my !== STORY.picN || !box.isConnected) return;
-    const el = svgSafe(m[0]); box.textContent = ''; box.appendChild(el); drawIn(el);
-  } catch(e){ if (my === STORY.picN && box.isConnected) box.innerHTML = '<span style="font-size:80px">🌈</span>'; }
+Rules: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">, first a full background <rect>, then simple rounded cartoon shapes (circle, ellipse, rect, polygon; short paths only), bright friendly colours, the main character big in the middle with eyes and a smile. ${simple ? 'Maximum 14 elements, keep it very simple.' : '15-30 elements.'} No text, no <image>, no <script>, no gradients, no filters, no comments. Output ONLY the SVG code, nothing else.` }] }],
+    generationConfig:{ temperature: simple ? 0.4 : 0.7, maxOutputTokens: 8192, thinkingConfig:{ thinkingBudget:0 } } });
+  for (let tr = 0; tr < 2; tr++){
+    if (my !== STORY.picN || !box.isConnected) return;
+    try {
+      const t = await Promise.race([geminiGen(ask(tr > 0)), new Promise((_, no) => setTimeout(() => no(new Error('der')), tr ? 18000 : 22000))]);
+      if (my !== STORY.picN || !box.isConnected) return;
+      const m = svgRepair(t); if (!m) throw new Error('svg nahi mila');
+      const el = svgSafe(m); if (el.querySelectorAll('*').length < 3) throw new Error('khaali svg');
+      box.textContent = ''; box.appendChild(el); drawIn(el); return;
+    } catch(e){ STORY.picErr = e.message; await new Promise(r => setTimeout(r, 1200)); }
+  }
+  if (my === STORY.picN && box.isConnected) emojiScene(scene + ' ' + title, box);
 }
 function storyPickVoice(t){
   if (!STORY.choices.length || STORY.picked) return;
@@ -6198,7 +6229,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {VOICE, TOTA, totaOn, speakAs, ttsBuffer, recWav, recallMsg, activityNow, STORY, storyScene, KID, kidVoice, KID_STOP, TCH, touchReact, faceGeo, KID, MR, TT, heardNums, startRace, startTTT, checkWriting, kidClose, AWAKE, keepAwake, HG, watchGap, drawMood, GROOVE, CL, clStep, clTurnDone, clAudioStart, clHear, tapFix, onLiveClose, PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
+window.__JINI = {svgRepair, storyPic, VOICE, TOTA, totaOn, speakAs, ttsBuffer, recWav, recallMsg, activityNow, STORY, storyScene, KID, kidVoice, KID_STOP, TCH, touchReact, faceGeo, KID, MR, TT, heardNums, startRace, startTTT, checkWriting, kidClose, AWAKE, keepAwake, HG, watchGap, drawMood, GROOVE, CL, clStep, clTurnDone, clAudioStart, clHear, tapFix, onLiveClose, PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
 requestAnimationFrame(frame);
 })();
 </script>
