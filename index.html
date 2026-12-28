@@ -816,7 +816,7 @@
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v60 · 26 Dec 2026';
+const JINI_VERSION = 'v61 · 28 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -2034,6 +2034,8 @@ function watchStep(){
     if (L.length){
       const faces = L.map((lm, i) => ({ lm, i, size: dist2(lm[234], lm[454]), looking: isLooking(lm), sig: faceSig(lm) }));
       const main = faces.reduce((a, b) => b.size > a.size ? b : a);          // sabse paas wala chehra
+      if (FR3.grab) FR3.grab(main.lm, faces.length);                          // pehchaan v3: isi frame se chehra kaato
+      else if (!FR3.sess && !FR3.loading && !FR3.failed && now - (FR3.tryAt || -1e9) > 60000){ FR3.tryAt = now; setTimeout(() => loadFR3().catch(() => {}), 1500); }
       S.tLookX = Math.max(-1, Math.min(1, -(main.lm[1].x*2 - 1) * 1.4));    // look at the person (front camera is not mirrored)
       S.tLookY = Math.max(-1, Math.min(1, (main.lm[1].y*2 - 1) * 1.1));
       S.nextSaccade = 1.5;
@@ -5096,6 +5098,7 @@ function addEmb(list, d, max = 8){                             // naye angle wal
   return list;
 }
 async function whoIsSmart(sig){
+  if (hasFe()){ try { const m = await fr3Identify(); if (m !== undefined) return m; } catch(_){} }   // naya, zyada sahi tareeka
   if (hasEmb()){
     try {
       const f = (await faceDescs())[0];
@@ -5116,6 +5119,9 @@ async function whoIsSmart(sig){
 async function learnFace(a){
   const name = String(a.kaun || '').trim() || MEM.name;
   if (!name) throw new Error('naam chahiye');
+  { const own = MEM.name && name.toLowerCase() === MEM.name.toLowerCase() || /^(main|mera|mujhe|me|self)$/i.test(name);
+    try { await loadFR3(); } catch(_){}
+    if (FR3.sess) return await learnFace3(own ? MEM.name || name : name, own, a.rishta); }   // naya model chala to Face-ID jaisa tareeka
   if (!CAM.watching){ try { await faceWatch(true); } catch(_){} }
   if (!CAM.stream || camv.readyState < 2){ try { await camOpen('user'); await sleep(600); } catch(_){ throw new Error('camera nahi chala'); } }
   await loadFR();
@@ -5148,7 +5154,187 @@ async function learnFace(a){
   saveMem(); confetti(); setMood('hasna', 2000);
   return { ok:true, kaun: isOwner ? MEM.name : name, naksha: got.length, note:'Chehra achhe se yaad ho gaya. Ab pehchaan pehle se kahin behtar hogi.' };
 }
+/* =========================================================
+   CHEHRA PEHCHAAN v3 (mobile face-unlock jaisa tareeka):
+   1) MediaPipe ke 478 nishaan se aankh-naak-honth ke 5 bindu  2) chehra seedha karke 112x112 (har baar ek jaisa)
+   3) SFace model (Apache-2.0, 99.4% LFW) se 128 number ka naksha  4) 5 angle se 15+ naksha yaad
+   5) 3 frame ki "voting" se faisla: ek jhalak pe galat naam nahi. Sab kuch iPad pe, kuch upload nahi.
+   ========================================================= */
+const FR3 = { ort:null, sess:null, loading:null, failed:'', grab:null, lastAdd:{} };
+const ORT_CDN = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
+const FR3_MODEL = './sface.onnx';
+const FR3_T = [[38.2946, 51.6963], [73.5318, 51.5014], [56.0252, 71.7366], [41.5493, 92.3655], [70.7299, 92.2041]];   // ArcFace/SFace ka 112x112 naksha
+async function loadFR3(){
+  if (FR3.sess) return FR3.sess; if (FR3.failed) throw new Error(FR3.failed);
+  if (!FR3.loading) FR3.loading = (async () => {
+    const ort = await import(ORT_CDN + 'ort.wasm.min.mjs');
+    ort.env.wasm.wasmPaths = ORT_CDN; ort.env.wasm.numThreads = 1;
+    let buf = null, c = null;
+    try { c = await caches.open('jini-models'); const hit = await c.match(FR3_MODEL); if (hit) buf = await hit.arrayBuffer(); } catch(_){}
+    if (!buf){
+      const r = await fetch(FR3_MODEL, { cache:'no-store' });
+      if (!r.ok) throw new Error('sface.onnx nahi mili (GitHub pe index.html ke saath daalo)');
+      buf = await r.arrayBuffer();
+      if (buf.byteLength < 1e6) throw new Error('sface.onnx adhoori hai');
+      try { if (c) await c.put(FR3_MODEL, new Response(buf.slice(0))); } catch(_){}
+    }
+    FR3.ort = ort; FR3.sess = await ort.InferenceSession.create(buf, { executionProviders:['wasm'], graphOptimizationLevel:'all' });
+    return FR3.sess;
+  })().catch(e => { FR3.failed = e.message; FR3.loading = null; throw e; });
+  return FR3.loading;
+}
+// MediaPipe nishaan -> 5 bindu (pixel): [baayin aankh, daayin aankh, naak, honth baayan, honth daayan] (photo ke hisaab se)
+function fivePts(lm, vw, vh){
+  const P = i => [lm[i].x * vw, lm[i].y * vh], avg = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  let e1, e2;
+  if (lm.length > 473){ e1 = P(468); e2 = P(473); } else { e1 = avg(P(33), P(133)); e2 = avg(P(362), P(263)); }
+  if (e1[0] > e2[0]) [e1, e2] = [e2, e1];
+  let m1 = P(61), m2 = P(291); if (m1[0] > m2[0]) [m1, m2] = [m2, m1];
+  return [e1, e2, P(1), m1, m2];
+}
+function simT(src, dst){                                   // least-squares similarity: x' = a x - b y + tx, y' = b x + a y + ty
+  const n = src.length; let sx = 0, sy = 0, dx = 0, dy = 0;
+  for (let i = 0; i < n; i++){ sx += src[i][0]; sy += src[i][1]; dx += dst[i][0]; dy += dst[i][1]; }
+  sx /= n; sy /= n; dx /= n; dy /= n;
+  let num1 = 0, num2 = 0, den = 0;
+  for (let i = 0; i < n; i++){
+    const x = src[i][0] - sx, y = src[i][1] - sy, u = dst[i][0] - dx, v = dst[i][1] - dy;
+    num1 += x * u + y * v; num2 += x * v - y * u; den += x * x + y * y;
+  }
+  const a = num1 / den, b = num2 / den;
+  return { a, b, tx: dx - (a * sx - b * sy), ty: dy - (b * sx + a * sy) };
+}
+const FR3C = document.createElement('canvas'); FR3C.width = FR3C.height = 112;
+const FR3X = FR3C.getContext('2d', { willReadFrequently:true });
+function cropFace(src, pts){                               // src: video/image; pts: 5 bindu pixel mein
+  const t = simT(pts, FR3_T);
+  FR3X.setTransform(1, 0, 0, 1, 0, 0); FR3X.fillStyle = '#000'; FR3X.fillRect(0, 0, 112, 112);
+  FR3X.setTransform(t.a, t.b, -t.b, t.a, t.tx, t.ty); FR3X.drawImage(src, 0, 0);
+  FR3X.setTransform(1, 0, 0, 1, 0, 0);
+  return FR3X.getImageData(0, 0, 112, 112);
+}
+function faceQuality(pts){
+  const [e1, e2, n] = pts, ed = Math.hypot(e2[0] - e1[0], e2[1] - e1[1]) || 1, mid = [(e1[0] + e2[0]) / 2, (e1[1] + e2[1]) / 2];
+  const ux = (e2[0] - e1[0]) / ed, uy = (e2[1] - e1[1]) / ed;                   // aankhon ki line ke hisaab se (sir tedha ho to bhi sahi)
+  const rx = (n[0] - mid[0]) * ux + (n[1] - mid[1]) * uy, ry = -(n[0] - mid[0]) * uy + (n[1] - mid[1]) * ux;
+  return { eyePx: ed, yaw: rx / ed, pitch: ry / ed };
+}
+function sharpness(img){                                   // dhundhla to nahi? (Laplacian variance)
+  const d = img.data, g = new Float32Array(112 * 112);
+  for (let i = 0; i < g.length; i++) g[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11;
+  let s = 0, s2 = 0, n = 0;
+  for (let y = 20; y < 100; y++) for (let x = 20; x < 92; x++){ const k = y * 112 + x, l = 4 * g[k] - g[k - 1] - g[k + 1] - g[k - 112] - g[k + 112]; s += l; s2 += l * l; n++; }
+  return s2 / n - (s / n) ** 2;
+}
+async function embedImg(img){
+  const sess = await loadFR3(), d = img.data, N = 112 * 112, f = new Float32Array(3 * N);
+  for (let i = 0; i < N; i++){ f[i] = d[i * 4]; f[N + i] = d[i * 4 + 1]; f[2 * N + i] = d[i * 4 + 2]; }   // RGB, 0-255 (OpenCV jaisa)
+  const out = await sess.run({ [sess.inputNames[0]]: new FR3.ort.Tensor('float32', f, [1, 3, 112, 112]) });
+  const e = out[sess.outputNames[0]].data; let s = 0; for (let i = 0; i < e.length; i++) s += e[i] * e[i]; s = Math.sqrt(s) || 1;
+  return Array.from(e, v => v / s);
+}
+const cosS = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
+const unpackFe = list => (list || []).map(v => { const a = typeof v === 'string' ? Array.from(atob(v), ch => (ch.charCodeAt(0) - 128) / 127) : v.slice(); const n = Math.sqrt(a.reduce((x, y) => x + y * y, 0)) || 1; return a.map(x => x / n); });
+const packFe = e => { const m = Math.max(...e.map(Math.abs)) || 1; return btoa(String.fromCharCode(...e.map(v => Math.max(1, Math.min(255, Math.round(v / m * 127) + 128))))); };   // 128 byte me chhota (localStorage bache)
+function fr3People(){
+  const c = [];
+  if (MEM.name && MEM.ownerFe && MEM.ownerFe.length) c.push({ name: MEM.name, owner: true, fe: unpackFe(MEM.ownerFe), ref: MEM, key:'ownerFe' });
+  MEM.people.filter(p => p.fe && p.fe.length).forEach(p => c.push({ name: p.name, rishta: p.rishta, p, fe: unpackFe(p.fe), ref: p, key:'fe' }));
+  return c;
+}
+const hasFe = () => !!((MEM.ownerFe && MEM.ownerFe.length) || MEM.people.some(p => p.fe && p.fe.length));
+function fr3Score(e, people){
+  return people.map(c => { const s = c.fe.map(f => cosS(f, e)).sort((a, b) => b - a); return { ...c, s: s.length > 1 ? (s[0] + s[1]) / 2 : s[0] }; }).sort((a, b) => b.s - a.s);
+}
+// agle camera frame ka seedha kiya hua chehra (detection wale frame se hi, taaki chehra aur nishaan match karein)
+function fr3NextFace(timeout = 900){
+  return new Promise(res => { const t = setTimeout(() => { FR3.grab = null; res(null); }, timeout); FR3.grab = (lm, n) => { clearTimeout(t); FR3.grab = null;
+    try { const vw = camv.videoWidth, vh = camv.videoHeight, pts = fivePts(lm, vw, vh), q = faceQuality(pts), img = cropFace(camv, pts); res({ img, q, n, sharp: sharpness(img) }); } catch(e){ res(null); } }; });
+}
+const goodQ = f => f && f.q.eyePx >= 20 && Math.abs(f.q.yaw) < 0.42 && f.q.pitch > 0.15 && f.q.pitch < 1.3 && f.sharp > 18;
+// 2-3 second dekh ke faisla: 3 baar ek hi naam aaye tabhi pakka
+async function fr3Identify(maxMs = 3000){
+  const people = fr3People(); if (!people.length) return undefined;
+  await loadFR3();
+  const t0 = Date.now(), votes = {}, sums = {}; let unk = 0, frames = 0, lastE = null;
+  while (Date.now() - t0 < maxMs){
+    const f = await fr3NextFace(); if (!f || f.n !== 1 || !goodQ(f)) { await sleep(120); continue; }
+    const e = await embedImg(f.img); frames++; lastE = e;
+    const r = fr3Score(e, people), b = r[0], s2 = r[1];
+    if (b.s >= 0.36 && (!s2 || b.s - s2.s >= 0.06)){ votes[b.name] = (votes[b.name] || 0) + 1; sums[b.name] = (sums[b.name] || 0) + b.s; }
+    else if (b.s < 0.28) unk++;
+    const top = Object.entries(votes).sort((x, y) => y[1] - x[1])[0];
+    if (top && top[1] >= 3 && top[1] > unk) break;
+    if (unk >= 4 && !top) break;
+    await sleep(150);
+  }
+  CAM.fr3Frames = frames;
+  const top = Object.entries(votes).sort((x, y) => y[1] - x[1])[0];
+  if (!top || top[1] < 2 || unk > top[1]) return null;
+  const c = people.find(p => p.name === top[0]), avg = sums[top[0]] / top[1];
+  if (avg >= 0.5 && lastE && Date.now() - (FR3.lastAdd[c.name] || 0) > 10 * 60000 && c.fe.every(f => cosS(f, lastE) < 0.9)){   // pakka: nayi roshni/angle ka naksha bhi jod lo
+    const L = c.ref[c.key]; L.push(packFe(lastE)); if (L.length > 30) L.splice(5, 1); FR3.lastAdd[c.name] = Date.now(); saveMem();
+  }
+  return { name: c.name, owner: !!c.owner, rishta: c.rishta, p: c.p, d: 1 - avg, sure: avg >= 0.45, v3: true, score: +avg.toFixed(2) };
+}
+// Face ID jaisa: sir gol ghumao, 5 disha se naksha
+async function learnFace3(name, isOwner, rishta){
+  if (!CAM.watching){ try { await faceWatch(true); } catch(_){} }
+  if (!CAM.stream || camv.readyState < 2){ try { await camOpen('user'); await sleep(600); } catch(_){ throw new Error('camera nahi chala'); } }
+  await loadFR3();
+  const ov = document.getElementById('faceLearn'), msg = document.getElementById('flMsg'), ring = document.getElementById('flRing');
+  const POSE = [['seedha', 'Seedha mere taraf dekho 🙂'], ['ek', 'Ab sir dheere se ek taraf ghumao ↩️'], ['do', 'Ab doosri taraf ↪️'], ['upar', 'Thoda upar dekho ⬆️'], ['neeche', 'Thoda neeche dekho ⬇️']];
+  const got = { seedha:[], ek:[], do:[], upar:[], neeche:[] }; let base = null, k = 0; const t0 = Date.now();
+  const all = () => Object.values(got).flat();
+  ov.hidden = false;
+  try {
+    while (Date.now() - t0 < 45000){
+      const need = POSE.find(([p]) => got[p].length < 3);
+      if (!need || (Date.now() - t0 > 25000 && all().length >= 8)) break;
+      const f = await fr3NextFace(1200);
+      if (!f){ msg.textContent = 'Chehra nahi dikh raha, thoda paas aao'; continue; }
+      if (f.n > 1){ msg.textContent = 'Ek hi vyakti saamne rahe 🙏'; continue; }
+      if (f.q.eyePx < 20){ msg.textContent = 'Thoda paas aao 👀'; continue; }
+      if (f.sharp <= 18){ msg.textContent = 'Hilo mat, thoda ruko… (ya roshni badhao 💡)'; continue; }
+      const { yaw, pitch } = f.q;
+      if (base == null && Math.abs(yaw) < 0.12) base = pitch;
+      const pb = base == null ? 0.62 : base;
+      const pose = Math.abs(yaw) < 0.12 && Math.abs(pitch - pb) < 0.1 ? 'seedha' : yaw <= -0.17 ? 'ek' : yaw >= 0.17 ? 'do' : pitch < pb - 0.1 ? 'upar' : pitch > pb + 0.1 ? 'neeche' : '';
+      msg.textContent = need[1];
+      if (!pose || got[pose].length >= (pose === 'seedha' && Date.now() - t0 > 15000 ? 6 : 3) || Math.abs(yaw) > 0.55) continue;   // sir na ghuma paaye (chhota bachcha) to seedhe wale zyada
+      const e = await embedImg(f.img);
+      if (all().some(x => cosS(x, e) > 0.985)) continue;                 // bilkul ek jaisa: zaroorat nahi
+      got[pose].push(e); k++;
+      ring.style.setProperty('--p', Math.round(all().length / 15 * 100) + '%');
+      ring.querySelector('span').textContent = ['🙂', '😊', '😄', '🤩', '😎'][Math.min(4, Math.floor(all().length / 3))];
+      if (navigator.vibrate) navigator.vibrate(20);
+    }
+  } finally { ov.hidden = true; }
+  const list = all();
+  if (list.length < 5 || !got.seedha.length) throw new Error('chehra theek se nahi dikha (sirf ' + list.length + ' naksha). Roshni mein, ek haath ki doori se dobara try karo');
+  // apne aap se jaanch: kisi aur jaisa to nahi?
+  const others = fr3People().filter(c => isOwner ? !c.owner : (c.owner || c.name.toLowerCase() !== name.toLowerCase()));
+  for (const c of others){
+    const m = list.map(e => Math.max(...c.fe.map(f => cosS(f, e)))).sort((a, b) => b - a), med = m[Math.floor(m.length / 2)];
+    if (med > 0.45) throw new Error(`ye chehra ${c.name} jaisa lag raha hai; jinka yaad karna hai sirf woh akele saamne aayein`);
+  }
+  const packed = list.map(packFe);
+  if (isOwner) MEM.ownerFe = packed;
+  else {
+    let p = MEM.people.find(x => x.name.toLowerCase() === name.toLowerCase());
+    if (!p){ p = { name: name.slice(0, 40) }; MEM.people.push(p); }
+    if (rishta) p.rishta = String(rishta).slice(0, 40);
+    p.fe = packed;
+  }
+  saveMem(); confetti(); setMood('hasna', 2000);
+  return { ok:true, kaun: isOwner ? MEM.name : name, naksha: list.length, disha: Object.entries(got).filter(([, v]) => v.length).map(([k2]) => k2).join(', '), note:'Mobile face-unlock jaise 5 disha se chehra yaad ho gaya. Ab alag roshni aur angle mein bhi pehchaan lega.' };
+}
+
 function faceStatus(){
+  if (FR3.sess || hasFe()){
+    const own3 = MEM.ownerFe && MEM.ownerFe.length ? '✓' : '✗ (naya pehchaan system: mauka dekh ke poochho "Kya main aapka chehra naye tareeke se yaad kar loon? Sir dheere-dheere ghumana hoga, 15 second" — haan kahein to learn_face)';
+    return `Chehre yaad (naya v3): ${MEM.name || 'user'} ${own3}; ` + MEM.people.map(p => p.name + (p.fe && p.fe.length ? ' ✓' : ' ✗ (dobara yaad karna hoga)')).join(', ') + '.';
+  }
   const own = MEM.ownerEmb && MEM.ownerEmb.length ? '✓' : '✗ (mauka dekh ke poochho: "Kya main aapka chehra achhe se yaad kar loon? 10 second seedha dekhna hoga" — haan kahein to learn_face)';
   const ppl = MEM.people.map(p => p.name + (p.emb && p.emb.length ? ' ✓' : ' ✗')).join(', ');
   return `Chehre yaad (asli model): ${MEM.name || 'user'} ${own}${ppl ? '; ' + ppl : ''}.`;
@@ -6132,7 +6318,7 @@ function openSettings(msg){ withPin(() => openSettingsRaw(msg)); }
 function openSettingsRaw(msg){
   document.getElementById('gsetMsg').textContent = msg || '';
   document.getElementById('gVer').textContent = 'JINI ' + JINI_VERSION;
-  document.getElementById('gDiag').textContent = `Smoothness: ${HG.fps} fps${HG.stalls ? ' · ' + HG.stalls + ' baar atka' : ''}${CAM.detMs ? ' · face ' + Math.round(CAM.detMs) + 'ms' : ''} · ` + 'Gemini: ' + (G.ready ? '✓ juda hai' : G.want ? '… jud raha hai' : 'band') + (G.model ? ' · ' + G.model : '') + (G.reconnects ? ' · atak ke juda: ' + G.reconnects + ' baar' : '') + (G.lastClose ? ' · aakhri dikkat: ' + G.lastClose : '') + (ERRS.length ? ' · galti: ' + ERRS[ERRS.length - 1] : '');
+  document.getElementById('gDiag').textContent = `Smoothness: ${HG.fps} fps${HG.stalls ? ' · ' + HG.stalls + ' baar atka' : ''}${CAM.detMs ? ' · face ' + Math.round(CAM.detMs) + 'ms' : ''} · ` + 'Gemini: ' + (G.ready ? '✓ juda hai' : G.want ? '… jud raha hai' : 'band') + (G.model ? ' · ' + G.model : '') + (G.reconnects ? ' · atak ke juda: ' + G.reconnects + ' baar' : '') + ' · Pehchaan: ' + (FR3.sess ? 'v3 ✓' : FR3.failed ? 'purana (' + FR3.failed + ')' : FR3.loading ? 'v3 load ho raha' : 'purana') + (G.lastClose ? ' · aakhri dikkat: ' + G.lastClose : '') + (ERRS.length ? ' · galti: ' + ERRS[ERRS.length - 1] : '');
   document.getElementById('gKey').value = cfg.key;
   document.getElementById('gVoice').value = cfg.voice;
   document.getElementById('gModel').value = cfg.model;
@@ -6229,7 +6415,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {svgRepair, storyPic, VOICE, TOTA, totaOn, speakAs, ttsBuffer, recWav, recallMsg, activityNow, STORY, storyScene, KID, kidVoice, KID_STOP, TCH, touchReact, faceGeo, KID, MR, TT, heardNums, startRace, startTTT, checkWriting, kidClose, AWAKE, keepAwake, HG, watchGap, drawMood, GROOVE, CL, clStep, clTurnDone, clAudioStart, clHear, tapFix, onLiveClose, PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
+window.__JINI = {FR3, loadFR3, cropFace, embedImg, cosS, fr3Identify, learnFace3, fivePts, faceQuality, sharpness, packFe, unpackFe, svgRepair, storyPic, VOICE, TOTA, totaOn, speakAs, ttsBuffer, recWav, recallMsg, activityNow, STORY, storyScene, KID, kidVoice, KID_STOP, TCH, touchReact, faceGeo, KID, MR, TT, heardNums, startRace, startTTT, checkWriting, kidClose, AWAKE, keepAwake, HG, watchGap, drawMood, GROOVE, CL, clStep, clTurnDone, clAudioStart, clHear, tapFix, onLiveClose, PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
 requestAnimationFrame(frame);
 })();
 </script>
