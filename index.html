@@ -464,6 +464,44 @@
   #kidCard{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:24;width:min(96vw,640px);max-height:64dvh;overflow:auto;border-radius:22px}
   body.land #kidCard{left:auto;right:12px;transform:none;top:50%;bottom:auto;transform:translateY(-50%);width:min(56vw,720px);max-height:calc(100dvh - 24px)}
   #kidCard[hidden]{display:none}
+  #chess{position:fixed;left:0;right:0;top:20%;bottom:0;display:none;z-index:6;padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:10px;grid-template-columns:1fr;align-content:start;justify-items:center;overflow:auto}
+  body.mode-chess #chess{display:grid}
+  body.mode-chess.land #chess{left:20%;top:0;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 12px 12px;grid-template-columns:auto minmax(150px,1fr);align-items:center;align-content:center;justify-items:stretch}
+  #chBoard{--sz:min(calc(100vw - 16px),calc(80dvh - 190px));width:var(--sz);height:var(--sz);display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:10px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.5),0 0 0 3px #6b4a2b;container-type:inline-size;user-select:none;-webkit-user-select:none}
+  body.mode-chess.land #chBoard{--sz:min(calc(100dvh - 24px - env(safe-area-inset-top)),calc(80vw - 200px))}
+  .cs{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .cs.lt{background:#F0D9B5}.cs.dk{background:#B58863}
+  .cs.lm.lt{background:#F6EB72}.cs.lm.dk{background:#DCC34B}
+  .cs.sel{box-shadow:inset 0 0 0 4px #2E7D32;background:#9CCC65}
+  .cs.tg::after{content:'';width:28%;height:28%;border-radius:50%;background:rgba(20,60,20,.38);position:absolute}
+  .cs.tc::after{content:'';position:absolute;inset:4%;border-radius:50%;box-shadow:inset 0 0 0 5px rgba(20,60,20,.45)}
+  .cs.ck{background:radial-gradient(circle,#ff3b3b 0,#e53935 35%,rgba(229,57,53,0) 75%),#B58863}
+  .cs.hn{box-shadow:inset 0 0 0 5px #00C853}
+  .cs b{font-size:10cqw;line-height:1;position:relative;z-index:1;pointer-events:none;font-family:"Apple Symbols","Segoe UI Symbol","DejaVu Sans",serif}
+  .pw{color:#fff;-webkit-text-stroke:1.3px #2a2a2a;text-shadow:0 2px 3px rgba(0,0,0,.45)}
+  .pb{color:#202124;-webkit-text-stroke:.8px #000;text-shadow:0 1px 1px rgba(255,255,255,.3)}
+  .cs i{position:absolute;font-style:normal;font-size:2.4cqw;font-weight:700;opacity:.65;pointer-events:none}
+  .cs.lt i{color:#B58863}.cs.dk i{color:#F0D9B5}
+  .cs i.rk{left:3px;top:1px}.cs i.fl{right:3px;bottom:0}
+  #chSide{display:flex;flex-direction:column;gap:8px;width:min(100%,var(--sz,600px));color:var(--ink)}
+  body.mode-chess.land #chSide{width:auto;max-height:100%;min-height:0}
+  #chStat{font-size:clamp(16px,2.4vmin,22px);font-weight:700;color:var(--c);text-align:center}
+  #chLvl{font:inherit;font-size:15px;padding:8px;border-radius:10px;background:#1f2126;color:var(--ink);border:1px solid #34373e}
+  #chBtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  body.mode-chess.land #chBtns{grid-template-columns:1fr 1fr}
+  #chBtns button{font:inherit;font-size:14px;padding:9px 4px;border-radius:12px;border:1px solid #34373e;background:#1f2126;color:var(--ink)}
+  #chCap{display:flex;flex-direction:column;gap:2px;font-size:22px;min-height:24px}
+  #chCap small{font-size:13px;color:#9BE59B}
+  #chCap b{font-family:"Apple Symbols","Segoe UI Symbol","DejaVu Sans",serif;letter-spacing:-2px}
+  #chMoves{font-size:13px;line-height:1.7;color:#cdd;max-height:24dvh;overflow:auto;background:#16181c;border-radius:10px;padding:6px 8px}
+  body.mode-chess.land #chMoves{max-height:none;flex:1;min-height:60px}
+  #chMoves span{display:inline-block;margin-right:8px;white-space:nowrap}#chMoves i{opacity:.5;font-style:normal}
+  body:not(.land) #chMoves{display:none}
+  #chPromo{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;font-size:20px}
+  #chPromo[hidden]{display:none}
+  #chPromo div{display:flex;gap:10px}#chPromo button{width:72px;height:72px;border-radius:14px;border:0;background:#F0D9B5;font-size:48px}
+  body.mode-chess #sub{bottom:auto;top:calc(13% + env(safe-area-inset-top));font-size:13px;line-height:1.3;max-width:92vw;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:3px 10px;border-radius:10px;background:rgba(10,11,13,.75)}
+  body.mode-chess.land #sub{top:auto;bottom:calc(4% + env(safe-area-inset-bottom));left:10%;max-width:18vw;-webkit-line-clamp:4}
   #think{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:26;display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:22px;background:rgba(20,22,26,.85);border:1.5px solid var(--c);color:var(--ink);font-size:17px;pointer-events:none}
   #think[hidden]{display:none}
   #think i{width:9px;height:9px;border-radius:50%;background:var(--c);animation:thk 1s ease-in-out infinite}
@@ -731,11 +769,23 @@
   <p class="note">Alarm tab bajta hai jab JINI phone/iPad pe khula ho aur screen chalu ho. Dawai ka dose JINI nahi batata, sirf yaad dilata hai.</p>
 </div></div>
 
+<section id="chess" aria-label="Chess">
+  <div id="chBoard"></div>
+  <div id="chSide">
+    <div id="chStat">👉 Aapki baari</div>
+    <select id="chLvl" aria-label="Level"></select>
+    <div id="chBtns"><button id="chNew">🆕 Naya</button><button id="chUndo">↩️ Wapas</button><button id="chHint">💡 Hint</button><button id="chFlip">🔃 Rang badlo</button><button id="chTalk">🔊 Bolna</button><button id="chExit">✕ Band</button></div>
+    <div id="chCap"><div id="chCapW"></div><div id="chCapB"></div></div>
+    <div id="chMoves"></div>
+  </div>
+  <div id="chPromo" hidden><p>Pyaada kya banega?</p><div><button data-p="q"><b>♛&#xFE0E;</b></button><button data-p="r"><b>♜&#xFE0E;</b></button><button data-p="b"><b>♝&#xFE0E;</b></button><button data-p="n"><b>♞&#xFE0E;</b></button></div></div>
+</section>
 <!-- Dock (tap bottom edge / double-tap to show) -->
 <nav id="dock">
   <button data-mode="face" class="on"><span>🙂</span>Face</button>
   <button data-mode="tutor"><span>📘</span>Tutor</button>
   <button data-mode="night"><span>🌙</span>Night</button>
+  <button data-mode="chess"><span>♟️</span>Chess</button>
   <button id="bAlarm"><span>⏰</span>Alarm</button>
   <button id="bLive"><span>✨</span>Gemini</button>
   <button id="bWatch"><span>👀</span>Dekho</button>
@@ -813,10 +863,226 @@
   <p id="secWarn" hidden></p>
 </div>
 
+<script type="text/plain" id="chessEngineSrc">
+// ===== JINI CHESS ENGINE (mailbox 10x12) — main thread aur worker dono mein chalta hai =====
+var CE = (function(){
+  var N = -10, S = 10, E = 1, W = -1;
+  var DIRS = { n:[-21,-19,-12,-8,8,12,19,21], b:[-11,-9,9,11], r:[-10,-1,1,10], q:[-11,-9,9,11,-10,-1,1,10], k:[-11,-9,9,11,-10,-1,1,10] };
+  var VAL = { p:100, n:320, b:330, r:500, q:900, k:0 };
+  // piece-square tables (white ke hisaab se, a8..h8 pehli line)
+  var PST = {
+    p:[0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10, 5,5,10,25,25,10,5,5, 0,0,0,20,20,0,0,0, 5,-5,-10,0,0,-10,-5,5, 5,10,10,-20,-20,10,10,5, 0,0,0,0,0,0,0,0],
+    n:[-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40, -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30, -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30, -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
+    b:[-20,-10,-10,-10,-10,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,10,10,5,0,-10, -10,5,5,10,10,5,5,-10, -10,0,10,10,10,10,0,-10, -10,10,10,10,10,10,10,-10, -10,5,0,0,0,0,5,-10, -20,-10,-10,-10,-10,-10,-10,-20],
+    r:[0,0,0,0,0,0,0,0, 5,10,10,10,10,10,10,5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, 0,0,0,5,5,0,0,0],
+    q:[-20,-10,-10,-5,-5,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,5,5,5,0,-10, -5,0,5,5,5,5,0,-5, 0,0,5,5,5,5,0,-5, -10,5,5,5,5,5,0,-10, -10,0,5,0,0,0,0,-10, -20,-10,-10,-5,-5,-10,-10,-20],
+    k:[-30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -20,-30,-30,-40,-40,-30,-30,-20, -10,-20,-20,-20,-20,-20,-20,-10, 20,20,0,0,0,0,20,20, 20,30,10,0,0,10,30,20],
+    ke:[-50,-40,-30,-20,-20,-30,-40,-50, -30,-20,-10,0,0,-10,-20,-30, -30,-10,20,30,30,20,-10,-30, -30,-10,30,40,40,30,-10,-30, -30,-10,30,40,40,30,-10,-30, -30,-10,20,30,30,20,-10,-30, -30,-30,0,0,0,0,-30,-30, -50,-30,-30,-30,-30,-30,-30,-50]
+  };
+  function sq(f, r){ return 21 + r * 10 + f; }            // r: 0 = rank 8 (upar)
+  function fileOf(s){ return (s - 21) % 10; } function rowOf(s){ return ((s - 21) / 10) | 0; }
+  function idx64(s){ return rowOf(s) * 8 + fileOf(s); }
+  function name(s){ return 'abcdefgh'[fileOf(s)] + (8 - rowOf(s)); }
+  function parseSq(t){ var f = 'abcdefgh'.indexOf(t[0]), r = 8 - (+t[1]); return f < 0 || r < 0 || r > 7 ? -1 : sq(f, r); }
+  function isW(p){ return p >= 'A' && p <= 'Z'; }
+  function color(p){ return p === '.' || p === ' ' ? null : isW(p) ? 'w' : 'b'; }
+
+  function fromFEN(fen){
+    var b = [], i; for (i = 0; i < 120; i++) b.push(' ');
+    var parts = fen.trim().split(/\s+/), rows = parts[0].split('/');
+    for (var r = 0; r < 8; r++){ var f = 0; for (var k = 0; k < rows[r].length; k++){ var c = rows[r][k];
+      if (c >= '1' && c <= '8'){ for (var n = 0; n < +c; n++) b[sq(f++, r)] = '.'; } else b[sq(f++, r)] = c; } }
+    var cs = parts[2] || '-';
+    return { b:b, turn: parts[1] || 'w', castle:{ K: cs.indexOf('K') >= 0, Q: cs.indexOf('Q') >= 0, k: cs.indexOf('k') >= 0, q: cs.indexOf('q') >= 0 },
+             ep: parts[3] && parts[3] !== '-' ? parseSq(parts[3]) : -1, half: +(parts[4] || 0), full: +(parts[5] || 1) };
+  }
+  function toFEN(s){
+    var out = '';
+    for (var r = 0; r < 8; r++){ var e = 0; for (var f = 0; f < 8; f++){ var p = s.b[sq(f, r)]; if (p === '.') e++; else { if (e){ out += e; e = 0; } out += p; } } if (e) out += e; if (r < 7) out += '/'; }
+    var c = (s.castle.K ? 'K' : '') + (s.castle.Q ? 'Q' : '') + (s.castle.k ? 'k' : '') + (s.castle.q ? 'q' : '');
+    return out + ' ' + s.turn + ' ' + (c || '-') + ' ' + (s.ep >= 0 ? name(s.ep) : '-') + ' ' + s.half + ' ' + s.full;
+  }
+  var START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+  function attacked(s, t, by){                          // kya "by" rang ka koi mohra t pe hamla kar raha hai?
+    var b = s.b, i, d, x, p, w = by === 'w';
+    var pd = w ? [9, 11] : [-9, -11];                  // pawn t pe hamla karta hai agar t+pd pe ho
+    for (i = 0; i < 2; i++){ p = b[t + pd[i]]; if (p === (w ? 'P' : 'p')) return true; }
+    for (i = 0; i < 8; i++){ p = b[t + DIRS.n[i]]; if (p === (w ? 'N' : 'n')) return true; }
+    for (i = 0; i < 8; i++){ p = b[t + DIRS.k[i]]; if (p === (w ? 'K' : 'k')) return true; }
+    for (i = 0; i < 4; i++){ d = DIRS.b[i]; x = t + d; while (b[x] === '.') x += d; p = b[x]; if (p === (w ? 'B' : 'b') || p === (w ? 'Q' : 'q')) return true; }
+    for (i = 0; i < 4; i++){ d = DIRS.r[i]; x = t + d; while (b[x] === '.') x += d; p = b[x]; if (p === (w ? 'R' : 'r') || p === (w ? 'Q' : 'q')) return true; }
+    return false;
+  }
+  function kingSq(s, c){ var k = c === 'w' ? 'K' : 'k'; for (var i = 21; i < 99; i++) if (s.b[i] === k) return i; return -1; }
+  function inCheck(s, c){ c = c || s.turn; var k = kingSq(s, c); return k >= 0 && attacked(s, k, c === 'w' ? 'b' : 'w'); }
+
+  function pseudo(s, capsOnly){
+    var b = s.b, us = s.turn, them = us === 'w' ? 'b' : 'w', mv = [], from, p, t, d, i, x, q;
+    var fwd = us === 'w' ? N : S, startRow = us === 'w' ? 6 : 1, lastRow = us === 'w' ? 0 : 7;
+    function add(f, to, fl, promo){
+      if (promo){ var ps = us === 'w' ? ['Q','R','B','N'] : ['q','r','b','n']; for (var k = 0; k < 4; k++) mv.push({ from:f, to:to, p:b[f], cap:b[to] === '.' ? null : b[to], promo:ps[k], fl:fl }); }
+      else mv.push({ from:f, to:to, p:b[f], cap: fl === 'ep' ? (us === 'w' ? 'p' : 'P') : (b[to] === '.' ? null : b[to]), fl:fl });
+    }
+    for (from = 21; from < 99; from++){
+      p = b[from]; if (p === '.' || p === ' ' || color(p) !== us) continue;
+      t = p.toLowerCase();
+      if (t === 'p'){
+        x = from + fwd; var promo = rowOf(x) === lastRow;
+        if (b[x] === '.' && (!capsOnly || promo)){ add(from, x, null, promo);
+          if (!capsOnly && rowOf(from) === startRow && b[x + fwd] === '.') add(from, x + fwd, 'double'); }
+        for (i = -1; i <= 1; i += 2){ x = from + fwd + i;
+          if (b[x] !== ' ' && b[x] !== '.' && color(b[x]) === them) add(from, x, null, promo);
+          else if (x === s.ep) add(from, x, 'ep'); }
+      } else if (t === 'n' || t === 'k'){
+        d = DIRS[t];
+        for (i = 0; i < 8; i++){ x = from + d[i]; q = b[x]; if (q === ' ') continue;
+          if (q === '.'){ if (!capsOnly) add(from, x); } else if (color(q) === them) add(from, x); }
+        if (t === 'k' && !capsOnly){
+          var r = us === 'w' ? 7 : 0, ks = sq(4, r);
+          if (from === ks && !attacked(s, ks, them)){
+            if ((us === 'w' ? s.castle.K : s.castle.k) && b[ks + 1] === '.' && b[ks + 2] === '.' && b[ks + 3] === (us === 'w' ? 'R' : 'r') && !attacked(s, ks + 1, them) && !attacked(s, ks + 2, them)) add(from, ks + 2, 'castle');
+            if ((us === 'w' ? s.castle.Q : s.castle.q) && b[ks - 1] === '.' && b[ks - 2] === '.' && b[ks - 3] === '.' && b[ks - 4] === (us === 'w' ? 'R' : 'r') && !attacked(s, ks - 1, them) && !attacked(s, ks - 2, them)) add(from, ks - 2, 'castle');
+          }
+        }
+      } else {
+        d = DIRS[t];
+        for (i = 0; i < d.length; i++){ x = from + d[i];
+          while (b[x] === '.'){ if (!capsOnly) add(from, x); x += d[i]; }
+          if (b[x] !== ' ' && color(b[x]) === them) add(from, x); }
+      }
+    }
+    return mv;
+  }
+  function make(s, m){
+    var b = s.b, u = { m:m, castle:{ K:s.castle.K, Q:s.castle.Q, k:s.castle.k, q:s.castle.q }, ep:s.ep, half:s.half, full:s.full };
+    b[m.to] = m.promo || m.p; b[m.from] = '.';
+    if (m.fl === 'ep') b[m.to + (s.turn === 'w' ? S : N)] = '.';
+    if (m.fl === 'castle'){ if (m.to > m.from){ b[m.to - 1] = b[m.to + 1]; b[m.to + 1] = '.'; } else { b[m.to + 1] = b[m.to - 2]; b[m.to - 2] = '.'; } }
+    s.ep = m.fl === 'double' ? (m.from + m.to) / 2 : -1;
+    if (m.p === 'K'){ s.castle.K = s.castle.Q = false; } if (m.p === 'k'){ s.castle.k = s.castle.q = false; }
+    if (m.from === 98 || m.to === 98) s.castle.K = false; if (m.from === 91 || m.to === 91) s.castle.Q = false;
+    if (m.from === 28 || m.to === 28) s.castle.k = false; if (m.from === 21 || m.to === 21) s.castle.q = false;
+    s.half = (m.cap || m.p === 'P' || m.p === 'p') ? 0 : s.half + 1;
+    if (s.turn === 'b') s.full++;
+    s.turn = s.turn === 'w' ? 'b' : 'w';
+    return u;
+  }
+  function unmake(s, u){
+    var m = u.m, b = s.b; s.turn = s.turn === 'w' ? 'b' : 'w';
+    b[m.from] = m.p; b[m.to] = m.fl === 'ep' ? '.' : (m.cap || '.');
+    if (m.fl === 'ep') b[m.to + (s.turn === 'w' ? S : N)] = m.cap;
+    if (m.fl === 'castle'){ if (m.to > m.from){ b[m.to + 1] = b[m.to - 1]; b[m.to - 1] = '.'; } else { b[m.to - 2] = b[m.to + 1]; b[m.to + 1] = '.'; } }
+    s.castle = u.castle; s.ep = u.ep; s.half = u.half; s.full = u.full;
+  }
+  function legal(s, capsOnly){
+    var out = [], ps = pseudo(s, capsOnly), us = s.turn;
+    for (var i = 0; i < ps.length; i++){ var u = make(s, ps[i]); if (!inCheck(s, us)) out.push(ps[i]); unmake(s, u); }
+    return out;
+  }
+  function perft(s, d){ if (d === 0) return 1; var ms = legal(s), n = 0; if (d === 1) return ms.length;
+    for (var i = 0; i < ms.length; i++){ var u = make(s, ms[i]); n += perft(s, d - 1); unmake(s, u); } return n; }
+
+  // ---- notation ----
+  function uci(m){ return name(m.from) + name(m.to) + (m.promo ? m.promo.toLowerCase() : ''); }
+  function san(s, m, all){
+    all = all || legal(s); var t = m.p.toLowerCase(), out;
+    if (m.fl === 'castle') out = m.to > m.from ? 'O-O' : 'O-O-O';
+    else {
+      out = t === 'p' ? '' : t.toUpperCase();
+      if (t !== 'p'){ var same = all.filter(function(o){ return o !== m && o.p === m.p && o.to === m.to && o.from !== m.from; });
+        if (same.length){ var fu = same.some(function(o){ return fileOf(o.from) === fileOf(m.from); }), ru = same.some(function(o){ return rowOf(o.from) === rowOf(m.from); });
+          out += !fu ? name(m.from)[0] : !ru ? name(m.from)[1] : name(m.from); } }
+      if (m.cap){ if (t === 'p') out += name(m.from)[0]; out += 'x'; }
+      out += name(m.to); if (m.promo) out += '=' + m.promo.toUpperCase();
+    }
+    var u = make(s, m), chk = inCheck(s), mate = chk && legal(s).length === 0; unmake(s, u);
+    return out + (mate ? '#' : chk ? '+' : '');
+  }
+  function parse(s, txt){                                 // "e2e4", "e7e8q", "Nf3", "exd5", "O-O", "0-0-0", "e4"
+    var all = legal(s), t = String(txt || '').trim().replace(/[+#!?\s]/g, '').replace(/0/g, 'O');
+    if (!t) return null;
+    var low = t.toLowerCase();
+    for (var i = 0; i < all.length; i++){ if (uci(all[i]) === low || (uci(all[i]) + 'q' === low && false)) return all[i]; }
+    if (/^[a-h][1-8][a-h][1-8]$/.test(low)) for (i = 0; i < all.length; i++) if (uci(all[i]).slice(0, 4) === low && (!all[i].promo || all[i].promo.toLowerCase() === 'q')) return all[i];
+    var norm = function(x){ return x.replace(/[+#x=]/g, ''); }, tn = norm(t).replace(/^o-o-o$/i, 'O-O-O').replace(/^o-o$/i, 'O-O');
+    for (i = 0; i < all.length; i++){ var sn = norm(san(s, all[i], all)); if (sn === tn) return all[i]; }
+    for (i = 0; i < all.length; i++){ var sn2 = norm(san(s, all[i], all)); if (sn2.toLowerCase() === tn.toLowerCase() && /^[a-h]/.test(tn)) return all[i]; }   // pawn wali chaal chhote akshar mein
+    return null;
+  }
+
+  // ---- khel khatam? ----
+  function material(s){ var w = [], bl = []; for (var i = 21; i < 99; i++){ var p = s.b[i]; if (p === '.' || p === ' ' || p === 'K' || p === 'k') continue; (isW(p) ? w : bl).push(p.toLowerCase()); } return { w:w, b:bl }; }
+  function insufficient(s){ var m = material(s); function weak(a){ return a.length === 0 || (a.length === 1 && (a[0] === 'n' || a[0] === 'b')); } return weak(m.w) && weak(m.b); }
+  function status(s, reps){
+    var ms = legal(s);
+    if (!ms.length) return inCheck(s) ? { over:true, result: s.turn === 'w' ? '0-1' : '1-0', why:'checkmate' } : { over:true, result:'1/2', why:'stalemate' };
+    if (s.half >= 100) return { over:true, result:'1/2', why:'50 chaal' };
+    if (insufficient(s)) return { over:true, result:'1/2', why:'mohre kam' };
+    if (reps && reps >= 3) return { over:true, result:'1/2', why:'teen baar wahi' };
+    return { over:false, check: inCheck(s), moves: ms.length };
+  }
+  function posKey(s){ return toFEN(s).split(' ').slice(0, 4).join(' '); }
+
+  // ---- AI ----
+  function evaluate(s){                                   // + = safed aage
+    var sc = 0, i, p, t, k, mat = 0;
+    for (i = 21; i < 99; i++){ p = s.b[i]; if (p === '.' || p === ' ') continue; t = p.toLowerCase(); if (t !== 'k' && t !== 'p') mat += VAL[t]; }
+    var endg = mat < 2600;
+    for (i = 21; i < 99; i++){ p = s.b[i]; if (p === '.' || p === ' ') continue; t = p.toLowerCase();
+      k = idx64(i); var tab = t === 'k' && endg ? PST.ke : PST[t];
+      if (isW(p)) sc += VAL[t] + tab[k]; else sc -= VAL[t] + tab[(7 - (k >> 3)) * 8 + (k & 7)]; }
+    return sc;
+  }
+  function order(ms){ ms.forEach(function(m){ m.o = (m.cap ? 10 * VAL[m.cap.toLowerCase()] - VAL[m.p.toLowerCase()] + 1000 : 0) + (m.promo ? 800 : 0); }); ms.sort(function(a, b){ return b.o - a.o; }); return ms; }
+  var nodes = 0, deadline = 0, stopped = false;
+  function quies(s, a, b, d){
+    nodes++; var stand = (s.turn === 'w' ? 1 : -1) * evaluate(s);
+    if (stand >= b) return b; if (stand > a) a = stand; if (d <= 0) return a;
+    var ms = order(legal(s, true));
+    for (var i = 0; i < ms.length; i++){ var u = make(s, ms[i]), v = -quies(s, -b, -a, d - 1); unmake(s, u); if (v >= b) return b; if (v > a) a = v; }
+    return a;
+  }
+  function negamax(s, d, a, b, ply, useQ){
+    if ((++nodes & 1023) === 0 && Date.now() > deadline) stopped = true;
+    if (stopped) return 0;
+    if (d <= 0) return useQ ? quies(s, a, b, 4) : (s.turn === 'w' ? 1 : -1) * evaluate(s);
+    var ms = legal(s);
+    if (!ms.length) return inCheck(s) ? -100000 + ply : 0;
+    if (s.half >= 100) return 0;
+    order(ms);
+    for (var i = 0; i < ms.length; i++){ var u = make(s, ms[i]), v = -negamax(s, d - 1, -b, -a, ply + 1, useQ); unmake(s, u); if (stopped) return 0; if (v >= b) return b; if (v > a) a = v; }
+    return a;
+  }
+  // level 1-4: chhote bachche se mushkil
+  function best(fen, level, rnd){
+    rnd = rnd || Math.random; var s = fromFEN(fen), ms = legal(s); if (!ms.length) return null;
+    var L = [null, { d:1, q:false, t:300, blunder:0.35 }, { d:2, q:true, t:700, blunder:0.12 }, { d:3, q:true, t:1500, blunder:0 }, { d:5, q:true, t:2600, blunder:0 }][level || 2];
+    nodes = 0; stopped = false; deadline = Date.now() + L.t;
+    if (rnd() < L.blunder){ var pick = ms[Math.floor(rnd() * ms.length)]; return { move: uci(pick), san: san(s, pick, ms), score: 0, depth: 0, random:true }; }
+    var bestM = ms[0], bestV = -1e9, depthDone = 0, scored = [];
+    order(ms);
+    for (var d = 1; d <= L.d; d++){
+      var cand = null, cv = -1e9, a = -1e9, list = [];
+      for (var i = 0; i < ms.length; i++){ var u = make(s, ms[i]), v = -negamax(s, d - 1, -1e9, -a, 1, L.q); unmake(s, u); if (stopped) break;
+        list.push({ m: ms[i], v: v }); if (v > cv){ cv = v; cand = ms[i]; } if (v > a) a = v; }
+      if (stopped && d > 1) break;
+      if (cand){ bestM = cand; bestV = cv; depthDone = d; scored = list; }
+      ms.sort(function(x, y){ return (y === bestM) - (x === bestM); });
+      if (Math.abs(bestV) > 90000) break;
+    }
+    if (level === 2 && scored.length > 2 && rnd() < 0.3){      // aasaan: kabhi-kabhi doosri-teesri achhi chaal
+      scored.sort(function(x, y){ return y.v - x.v; }); var alt = scored[1 + Math.floor(rnd() * 2)]; if (alt && bestV - alt.v < 150){ bestM = alt.m; bestV = alt.v; } }
+    return { move: uci(bestM), san: san(s, bestM), score: (s.turn === 'w' ? 1 : -1) * bestV, depth: depthDone, nodes: nodes };
+  }
+  return { START:START, fromFEN:fromFEN, toFEN:toFEN, legal:legal, make:make, unmake:unmake, san:san, uci:uci, parse:parse, status:status, perft:perft,
+           inCheck:inCheck, best:best, evaluate:evaluate, name:name, parseSq:parseSq, sq:sq, posKey:posKey, fileOf:fileOf, rowOf:rowOf, kingSq:kingSq, material:material };
+})();
+</script>
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v61 · 28 Dec 2026';
+const JINI_VERSION = 'v62 · 29 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -956,6 +1222,7 @@ function setMode(m){
   S.tReg = regFor(m);
   if (m === 'face'){ S.tDim = 1; S.base = 'khush'; setMood('hasna', 1500); }
   else if (m === 'tutor'){ S.tDim = 1; S.base = 'khush'; setMood('excited', 1500); renderLesson(); }
+  else if (m === 'chess'){ S.tDim = 1; S.base = 'khush'; setMood('excited', 1200); chOpen(); }
   else if (m === 'night'){ S.tDim = 0.5; S.base = 'so'; setMood('calm', 2500); tickClock(); renderNight(); setTimeout(fitNight, 50); setTimeout(fitNight, 1500); }
   if (m === 'night'){ try { if (AC.open) acClose(); } catch(_){} sleepStart(); } else if (S.asleep) sleepEnd();
   if (m === 'night'){ try { kidClose(); } catch(_){} }
@@ -2347,6 +2614,8 @@ COMMANDS
      Kisi ka sandesh dena ho aur us insaan ki awaaz bani ho, to sandesh usi ki awaaz mein speak_as se sunao.
      "meri awaaz mein bolo" / "meri nakal karo" / "tota ban jao" -> tota_mode on:true (live baatcheet aapki awaaz mein nahi ho sakti; tota mode nakal karta hai).
 - [Touch] sandesh: user ne screen chhui (sehlaya, gudgudi, zor se thapthapaya, aankh mein ungli, maara). Sirf ek chhoti line, mood ke hisaab se; gussa ho to bhi pyaar bhara.
+- CHESS: "chess khelo" -> chess start (umar se level: chhote 1, 2; bade 3, 4). Mohre ke naam: pyaada=P, ghoda=N, oont=B, haathi=R, rani/wazir=Q, raja/badshah=K.
+     User bole "ghoda f3 pe" -> chess move "Nf3"; "e2 se e4" -> "e2e4"; "castle/kila" -> "O-O". "kya chalu?" -> chess hint. [Chess] sandesh pe sirf 1 chhoti line, chaalein dohrao mat.
 - BACHCHON KE KHEL: "game khelo" / "maths race" / "pahade ki race" -> start_game maths_race (umar se level). "tic tac toe" -> start_game tictactoe.
      "paheli poochho" -> start_game paheli, phir har paheli show_paheli se. "antakshari" -> start_game antakshari.
      "game band karo" / "bas" / "kahani band" -> stop_game.
@@ -2452,6 +2721,8 @@ const TOOLS = [{ functionDeclarations: [
     parameters:{ type:'OBJECT', properties:{ voice_name:{ type:'STRING', description:'Bani hui awaaz ka naam (jaise Papa)' }, text:{ type:'STRING', description:'Jo bolna hai (Hindi/Hinglish), poore vaakya' }, style:{ type:'STRING', description:'Andaaz, jaise "warm loving storyteller", "soft lullaby", "excited"' } }, required:['text'] } },
   { name:'tota_mode', description:'Tota mode: user jo bole, JINI turant usi ki awaaz mein mazedaar effect (chuha, moti, robot, ulta, goonj, seedha) ke saath dohraata hai. "meri nakal karo", "tota ban jao", "meri awaaz mein bolo".',
     parameters:{ type:'OBJECT', properties:{ on:{ type:'BOOLEAN' }, effect:{ type:'STRING', description:'chuha | moti | robot | ulta | goonj | seedha' } }, required:['on'] } },
+  { name:'chess', description:'Chess khel: action start (naya khel; color safed/kala, level 1-4), move (user ki chaal: SAN jaise "Nf3","e4","exd5","O-O" ya "e2e4"; bole hue "ghoda f3", "e2 se e4", "castle" ko isme badlo), hint, undo, level, state, end.',
+    parameters:{ type:'OBJECT', properties:{ action:{ type:'STRING' }, move:{ type:'STRING' }, color:{ type:'STRING' }, level:{ type:'INTEGER' } }, required:['action'] } },
   { name:'show_paheli', description:'Ek paheli card pe dikhao (hint aur jawab button ke saath). Har nayi paheli pe bulao.',
     parameters:{ type:'OBJECT', properties:{ paheli:{ type:'STRING' }, hint:{ type:'STRING' }, answer:{ type:'STRING' } }, required:['paheli','answer'] } },
   { name:'story_scene', description:'Chitron wali kahani ka EK scene dikhao. Kahani 4-6 scene ki ho; har scene pe 2 raste (choices) do, bachcha chunega aur kahani mudegi. Aakhri scene pe end:true.',
@@ -3110,6 +3381,7 @@ async function handleTools_(calls){
       else if (c.name === 'stop_game'){ const was = !document.getElementById('kidCard').hidden; KID.stoppedKind = KID.kind; KID.stoppedAt = Date.now(); kidClose(); res = { ok:true, band_hua: was }; }
       else if (c.name === 'speak_as') res = await speakAs(a.voice_name, String(a.text || '').slice(0, 3000), a.style);
       else if (c.name === 'tota_mode'){ if (a.on === false) { totaOff(); res = { ok:true, band:true }; } else res = totaOn(String(a.effect || '').toLowerCase()); }
+      else if (c.name === 'chess') res = await chessTool(a);
       else if (c.name === 'show_paheli') res = showPaheli(a);
       else if (c.name === 'story_scene') res = storyScene(a);
       else if (c.name === 'check_writing') res = await checkWriting(a);
@@ -3128,10 +3400,11 @@ async function handleTools_(calls){
 function regFor(m){
   const land = W > H * 1.05;
   if (m === 'tutor') return land ? {x:0,y:0,w:0.33,h:1} : {x:0,y:0,w:1,h:0.3};
+  if (m === 'chess') return land ? {x:0,y:0.05,w:0.2,h:0.9} : {x:0,y:0,w:1,h:0.2};
   if (m === 'night') return land ? {x:0.56,y:0.1,w:0.44,h:0.8} : {x:0,y:0.64,w:1,h:0.36};
   return {x:0,y:0,w:1,h:1};
 }
-addEventListener('resize', () => { S.tReg = regFor(S.mode); document.body.classList.toggle('land', W > H * 1.05); });
+addEventListener('resize', () => { S.tReg = regFor(S.mode); document.body.classList.toggle('land', W > H * 1.05); if (S.mode === 'chess' && typeof chRender === 'function') chRender(); });
 document.body.classList.toggle('land', W > H * 1.05);
 
 /* =========================================================
@@ -5330,6 +5603,205 @@ async function learnFace3(name, isOwner, rishta){
   return { ok:true, kaun: isOwner ? MEM.name : name, naksha: list.length, disha: Object.entries(got).filter(([, v]) => v.length).map(([k2]) => k2).join(', '), note:'Mobile face-unlock jaise 5 disha se chehra yaad ho gaya. Ab alag roshni aur angle mein bhi pehchaan lega.' };
 }
 
+/* =========================================================
+   ♟️ CHESS: baayein 20% JINI ka chehra, daayein 80% board. JINI khud khelta hai (Web Worker mein, chehra nahi atakta),
+   chaal pe chehra react karta hai aur Gemini zaroori mauke pe 1 line bolta hai. Ungli se ya bolke ("ghoda f3") chaal.
+   ========================================================= */
+const CE = new Function(document.getElementById('chessEngineSrc').textContent + '\nreturn CE;')();
+const CH = { s:null, moves:[], user:'w', level:2, talk:true, sel:-1, targets:[], last:null, hint:null, thinking:false, over:null, reps:{}, worker:null, wid:0, pendingPromo:null, lastScore:0, pairUser:null, built:false };
+const GLY = { k:'♚', q:'♛', r:'♜', b:'♝', n:'♞', p:'♟' };
+const LVL_NAME = ['', 'Shuruaat (chhote bachche)', 'Aasaan', 'Beech', 'Mushkil'];
+const chEl = id => document.getElementById(id);
+function chSave(){ try { LS.set('jini_chess', JSON.stringify({ moves: CH.moves, user: CH.user, level: CH.level, talk: CH.talk })); } catch(_){} }
+function chReplay(list){
+  CH.s = CE.fromFEN(CE.START); CH.moves = []; CH.reps = {}; CH.last = null; CH.over = null; CH.hint = null;
+  CH.reps[CE.posKey(CH.s)] = 1;
+  for (const u of list){ const m = CE.parse(CH.s, u); if (!m) break; chApply(m, true); }
+}
+function chApply(m, quiet){
+  const sanTxt = CE.san(CH.s, m);
+  CE.make(CH.s, m); CH.moves.push(CE.uci(m)); CH.last = m; CH.hint = null;
+  const k = CE.posKey(CH.s); CH.reps[k] = (CH.reps[k] || 0) + 1;
+  const st = CE.status(CH.s, CH.reps[k]); CH.over = st.over ? st : null;
+  if (!quiet) chSave();
+  return { san: sanTxt, st };
+}
+function chBuild(){
+  if (CH.built) return; CH.built = true;
+  const B = chEl('chBoard');
+  for (let i = 0; i < 64; i++){ const c = document.createElement('div'); c.className = 'cs'; c.onclick = () => chTap(+c.dataset.sq); B.appendChild(c); }
+  chEl('chLvl').innerHTML = [1, 2, 3, 4].map(l => `<option value="${l}">${LVL_NAME[l]}</option>`).join('');
+  chEl('chLvl').onchange = e => { CH.level = +e.target.value; chSave(); };
+  chEl('chNew').onclick = () => chNew(CH.user);
+  chEl('chUndo').onclick = chUndo;
+  chEl('chHint').onclick = () => chHint();
+  chEl('chFlip').onclick = () => chNew(CH.user === 'w' ? 'b' : 'w');
+  chEl('chTalk').onclick = () => { CH.talk = !CH.talk; chSave(); chRender(); };
+  chEl('chExit').onclick = () => setMode('face');
+  chEl('chPromo').querySelectorAll('button').forEach(b => b.onclick = () => { const p = CH.pendingPromo; chEl('chPromo').hidden = true; CH.pendingPromo = null;
+    if (p){ const m = CE.legal(CH.s).find(x => x.from === p.from && x.to === p.to && x.promo && x.promo.toLowerCase() === b.dataset.p); if (m) chUserMove(m); } });
+}
+function chOpen(){
+  chBuild();
+  if (!CH.s){ let d = null; try { d = JSON.parse(LS.get('jini_chess', 'null')); } catch(_){}
+    if (d && Array.isArray(d.moves)){ CH.user = d.user === 'b' ? 'b' : 'w'; CH.level = d.level || 2; CH.talk = d.talk !== false; chReplay(d.moves); } else chReplay([]); }
+  chEl('chLvl').value = CH.level; chRender();
+  S.tLookX = W > H * 1.05 ? 0.9 : 0; S.tLookY = W > H * 1.05 ? 0.1 : 0.9;
+  if (!CH.over && CH.s.turn !== CH.user) setTimeout(chJini, 600);
+}
+function chNew(color){
+  chStop(); CH.user = color === 'b' ? 'b' : 'w'; chReplay([]); chSave(); chRender(); setMood('excited', 1500);
+  chSay(`[Chess] Naya khel shuru! User ${CH.user === 'w' ? 'safed (pehle chalega)' : 'kale'} mohron se, level: ${LVL_NAME[CH.level]}. Sirf ek josheeli line bolo, phir chup.`);
+  if (CH.user === 'b') setTimeout(chJini, 900);
+}
+function chSay(t){ if (G.ready && (CH.talk || /^\[Chess\] (Naya|Khel khatam|User ne hint|User ne poocha)/.test(t))) sendText(t); }
+function chStop(){ if (CH.worker){ CH.worker.terminate(); CH.worker = null; } CH.thinking = false; }
+function chUndo(){
+  if (!CH.moves.length) return;
+  chStop();
+  let list = CH.moves.slice(0, -1);
+  if (list.length && (list.length % 2 === 0) !== (CH.user === 'w')) list = list.slice(0, -1);   // user ki baari tak wapas
+  chReplay(list); chSave(); chRender(); setMood('khush', 1000);
+}
+// ---- board dikhana ----
+function chRender(){
+  if (!CH.s || !CH.built) return;
+  const s = CH.s, flip = CH.user === 'b', cells = chEl('chBoard').children, chk = CE.inCheck(s) ? CE.kingSq(s, s.turn) : -1;
+  for (let i = 0; i < 64; i++){
+    const r = flip ? 7 - (i >> 3) : i >> 3, f = flip ? 7 - (i & 7) : i & 7, q = CE.sq(f, r), p = s.b[q], c = cells[i];
+    c.dataset.sq = q;
+    let cls = 'cs ' + ((r + f) % 2 ? 'dk' : 'lt');
+    if (CH.last && (q === CH.last.from || q === CH.last.to)) cls += ' lm';
+    if (q === CH.sel) cls += ' sel';
+    if (CH.targets.includes(q)) cls += p === '.' ? ' tg' : ' tc';
+    if (q === chk) cls += ' ck';
+    if (CH.hint && (q === CH.hint.from || q === CH.hint.to)) cls += ' hn';
+    c.className = cls;
+    const lbl = (f === (flip ? 7 : 0) ? `<i class="rk">${8 - r}</i>` : '') + (r === (flip ? 0 : 7) ? `<i class="fl">${'abcdefgh'[f]}</i>` : '');
+    c.innerHTML = (p !== '.' ? `<b class="${p === p.toUpperCase() ? 'pw' : 'pb'}">${GLY[p.toLowerCase()]}\uFE0E</b>` : '') + lbl;
+  }
+  const mat = CE.material(s), val = { q:9, r:5, b:3, n:3, p:1 }, full = { q:1, r:2, b:2, n:2, p:8 };
+  const lost = side => { const have = {}; mat[side].forEach(x => have[x] = (have[x] || 0) + 1); let out = '', pts = 0;
+    ['q','r','b','n','p'].forEach(t => { const n = Math.max(0, full[t] - (have[t] || 0)); out += GLY[t].repeat(n); pts += n * val[t]; }); return [out, pts]; };
+  const [lw, pw] = lost('w'), [lb, pb] = lost('b');
+  chEl('chCapW').innerHTML = `<b class="pb">${lw ? lw.split('').join('\uFE0E') + '\uFE0E' : ''}</b>`;      // safed ke gaye mohre
+  chEl('chCapB').innerHTML = `<b class="pw">${lb ? lb.split('').join('\uFE0E') + '\uFE0E' : ''}</b>` + (pw !== pb ? ` <small>${pw < pb ? 'Safed' : 'Kala'} +${Math.abs(pw - pb)}</small>` : '');
+  let st;
+  if (CH.over) st = CH.over.result === '1/2' ? `🤝 Barabar (${CH.over.why})` : ((CH.over.result === '1-0') === (CH.user === 'w') ? '🏆 Aap jeete!' : '🤖 JINI jeeta') + (CH.over.why === 'checkmate' ? ' — Checkmate' : '');
+  else if (CH.thinking) st = '🤔 JINI soch raha hai…';
+  else st = (s.turn === CH.user ? '👉 Aapki baari' : 'JINI ki baari') + (chk >= 0 ? ' — ⚠️ Check!' : '');
+  chEl('chStat').textContent = st;
+  chEl('chTalk').textContent = CH.talk ? '🔊 Bolna' : '🔇 Chup';
+  // chaal ki list
+  const L = []; let t = CE.fromFEN(CE.START);
+  CH.moves.forEach((u, i) => { const m = CE.parse(t, u); if (!m) return; const sn = CE.san(t, m); CE.make(t, m); if (i % 2 === 0) L.push(`<span><i>${(i >> 1) + 1}.</i> ${sn}`); else L[L.length - 1] += ` ${sn}</span>`; });
+  chEl('chMoves').innerHTML = L.map(x => x.endsWith('</span>') ? x : x + '</span>').join(' ');
+  chEl('chMoves').scrollTop = 1e6;
+}
+// ---- ungli se chaal ----
+function chTap(q){
+  if (!CH.s || CH.over || CH.thinking || CH.s.turn !== CH.user) return;
+  const p = CH.s.b[q], mine = p !== '.' && ((p === p.toUpperCase()) === (CH.user === 'w'));
+  if (CH.sel >= 0 && CH.targets.includes(q)){
+    const opts = CE.legal(CH.s).filter(m => m.from === CH.sel && m.to === q);
+    CH.sel = -1; CH.targets = [];
+    if (opts.length > 1 && opts[0].promo){ CH.pendingPromo = { from: opts[0].from, to: q };
+      chEl('chPromo').querySelectorAll('b').forEach(b => b.className = CH.user === 'w' ? 'pw' : 'pb'); chEl('chPromo').hidden = false; chRender(); return; }
+    if (opts[0]) chUserMove(opts[0]); return;
+  }
+  if (mine){ CH.sel = q; CH.targets = CE.legal(CH.s).filter(m => m.from === q).map(m => m.to); if (navigator.vibrate) navigator.vibrate(10);
+    const f = CE.fileOf(q); S.tLookX = (CH.user === 'w' ? f - 3.5 : 3.5 - f) / 4; }
+  else { CH.sel = -1; CH.targets = []; }
+  chRender();
+}
+function chUserMove(m){
+  const before = CE.evaluate(CH.s) * (CH.user === 'w' ? 1 : -1);
+  const r = chApply(m);
+  CH.pairUser = { san: r.san, cap: m.cap, before };
+  if (m.cap) setMood(m.cap.toLowerCase() === 'q' ? 'udaas' : 'confused', 1400); else if (r.st.check) setMood('excited', 1200);
+  chRender();
+  if (CH.over) return chEnd();
+  setTimeout(chJini, 350);
+}
+// ---- JINI ki chaal (worker mein soch) ----
+function chWorker(){
+  if (CH.worker) return CH.worker;
+  try { CH.worker = new Worker(URL.createObjectURL(new Blob([document.getElementById('chessEngineSrc').textContent + '\nonmessage = e => postMessage({ id: e.data.id, r: CE.best(e.data.fen, e.data.level) });'], { type:'text/javascript' }))); }
+  catch(_){ CH.worker = null; }
+  return CH.worker;
+}
+function chThink(fen, level){
+  return new Promise(res => {
+    const w = chWorker(), id = ++CH.wid;
+    if (!w){ setTimeout(() => res(CE.best(fen, level)), 30); return; }
+    const on = e => { if (e.data.id === id){ w.removeEventListener('message', on); res(e.data.r); } };
+    w.addEventListener('message', on); w.postMessage({ id, fen, level });
+  });
+}
+async function chJini(){
+  if (!CH.s || CH.over || CH.thinking || CH.s.turn === CH.user) return;
+  CH.thinking = true; chRender(); setMood('sochna', 9000); S.tLookX = W > H * 1.05 ? 0.9 : 0; S.tLookY = 0.6;
+  const fen = CE.toFEN(CH.s), t0 = Date.now(), myGame = CH.moves.length;
+  const r = await chThink(fen, CH.level);
+  await new Promise(z => setTimeout(z, Math.max(0, 700 - (Date.now() - t0))));     // turant chaal = ajeeb; thoda sochne ka natak
+  if (!CH.thinking || CH.moves.length !== myGame || !r) { CH.thinking = false; chRender(); return; }
+  CH.thinking = false;
+  const m = CE.parse(CH.s, r.move); if (!m) { chRender(); return; }
+  const res = chApply(m); chRender();
+  setMood(m.cap ? 'masti' : res.st.check ? 'mazak' : 'khush', 1500);
+  // Gemini ko batao (sirf zaroori mauke pe, taaki baar-baar na bole)
+  const jScore = r.score * (CH.user === 'w' ? -1 : 1);                 // JINI ke hisaab se
+  const u = CH.pairUser; CH.pairUser = null;
+  const blunder = u && jScore - CH.lastScore > 250 && CH.moves.length > 4;
+  CH.lastScore = jScore;
+  if (CH.over) return chEnd();
+  const notable = (u && u.cap) || m.cap || res.st.check || blunder || CH.moves.length % 8 === 0 || CH.moves.length <= 2;
+  if (notable){
+    const halat = Math.abs(jScore) < 80 ? 'barabar' : jScore > 0 ? `JINI aage (${(jScore / 100).toFixed(1)} pyaade)` : `user aage (${(-jScore / 100).toFixed(1)} pyaade)`;
+    chSay(`[Chess] User ne ${u ? u.san : '-'} chala${u && u.cap ? ' (mohra maara)' : ''}. Maine (JINI) ${res.san} chala${m.cap ? ' aur mohra maara' : ''}${res.st.check ? ', CHECK diya' : ''}. Halat: ${halat}.${blunder ? ' User ki pichhli chaal galti thi (mohra phas gaya); pyaar se batao aur bolo "↩️ Wapas" se badal sakte ho.' : ''} Sirf 1 chhoti line (5-12 shabd), bachche ko sikhane wali ya mazedaar. Board pe saari chaalein dikh rahi hain, unhe dohrao mat.`);
+  }
+}
+function chEnd(){
+  const o = CH.over; chRender();
+  const userWon = o.result !== '1/2' && ((o.result === '1-0') === (CH.user === 'w'));
+  if (userWon){ setMood('excited', 4000); confetti(); giveStar('Chess jeeta'); }
+  else if (o.result === '1/2') setMood('khush', 2500);
+  else { setMood('hasna', 2500); dance(3000); }
+  logStudy('game', 'Chess: ' + (userWon ? 'jeeta' : o.result === '1/2' ? 'barabar' : 'haara') + ' (' + LVL_NAME[CH.level] + ')');
+  chSay(`[Chess] Khel khatam: ${userWon ? 'USER JEET GAYA' : o.result === '1/2' ? 'barabar' : 'JINI jeeta'} (${o.why}), ${CH.moves.length} chaal. ${userWon ? 'Khoob badhai do (star mila)!' : o.result === '1/2' ? 'Dono achha khele.' : 'Himmat badhao, ek tip do, aur poochho phir khelna hai?'} 1-2 line.`);
+}
+async function chHint(){
+  if (!CH.s || CH.over || CH.thinking || CH.s.turn !== CH.user) return { ok:false, error:'abhi user ki baari nahi' };
+  chEl('chStat').textContent = '💡 Soch ke batata hoon…';
+  const r = await chThink(CE.toFEN(CH.s), 3); if (!r) return { ok:false };
+  const m = CE.parse(CH.s, r.move); CH.hint = m; chRender(); setMood('sochna', 1200);
+  const piece = { p:'pyaada', n:'ghoda', b:'oont', r:'haathi', q:'rani', k:'raja' }[m.p.toLowerCase()];
+  chSay(`[Chess] User ne hint maanga. Achhi chaal: ${r.san} (${piece} ${CE.name(m.from)} se ${CE.name(m.to)}), board pe hara dikh raha hai. 1-2 line mein bachche ki bhasha mein batao KYUN achhi hai (kya hamla/bachav hai).`);
+  return { ok:true, chaal: r.san, mohra: piece, se: CE.name(m.from), tak: CE.name(m.to) };
+}
+// ---- Gemini ka tool ----
+function chessTool(a){
+  const act = String(a.action || '').toLowerCase();
+  if (act === 'start'){ if (a.level) CH.level = Math.max(1, Math.min(4, +a.level || 2)); if (S.mode !== 'chess') setMode('chess');
+    chNew(/kala|black|b/i.test(String(a.color || '')) ? 'b' : 'w'); return { ok:true, note:'Board khul gaya. Ek line bolo. Chaal user ungli se ya bolke karega; JINI ki chaal app khud chalega aur [Chess] sandesh bhejega.' }; }
+  if (act === 'end'){ setMode('face'); return { ok:true, note:'Chess band, khel save hai (baad mein wahi se).' }; }
+  if (!CH.s){ if (S.mode !== 'chess') setMode('chess'); }
+  if (act === 'level'){ CH.level = Math.max(1, Math.min(4, +a.level || 2)); chEl('chLvl').value = CH.level; chSave(); return { ok:true, level: LVL_NAME[CH.level] }; }
+  if (act === 'undo'){ chUndo(); return { ok:true }; }
+  if (act === 'hint') return chHint();
+  if (act === 'state'){ const st = CE.status(CH.s); return { ok:true, fen: CE.toFEN(CH.s), user_rang: CH.user === 'w' ? 'safed' : 'kala', baari: CH.s.turn === CH.user ? 'user' : 'JINI', chaalein: CH.moves.length, check: !!st.check, khatam: CH.over ? CH.over.why : null }; }
+  if (act === 'move'){
+    if (S.mode !== 'chess') setMode('chess');
+    if (CH.over) return { ok:false, error:'khel khatam ho chuka; naya khel?' };
+    if (CH.s.turn !== CH.user || CH.thinking) return { ok:false, error:'abhi JINI ki baari hai, ruko' };
+    const m = CE.parse(CH.s, String(a.move || ''));
+    if (!m){ const ex = CE.legal(CH.s).slice(0, 12).map(x => CE.san(CH.s, x)); return { ok:false, error:`"${a.move}" chaal nahi ho sakti`, sahi_chaalein_udaharan: ex, note:'Pyaar se batao ye chaal kyun nahi ho sakti, ya poochho kaunsa mohra.' }; }
+    const sn = CE.san(CH.s, m); chUserMove(m);
+    return { ok:true, chala: sn, note:'Chaal ho gayi. Abhi kuch mat bolo; JINI ki chaal ke baad [Chess] sandesh aayega.' };
+  }
+  return { ok:false, error:'action: start | move | hint | undo | level | state | end' };
+}
+
 function faceStatus(){
   if (FR3.sess || hasFe()){
     const own3 = MEM.ownerFe && MEM.ownerFe.length ? '✓' : '✗ (naya pehchaan system: mauka dekh ke poochho "Kya main aapka chehra naye tareeke se yaad kar loon? Sir dheere-dheere ghumana hoga, 15 second" — haan kahein to learn_face)';
@@ -6415,7 +6887,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {FR3, loadFR3, cropFace, embedImg, cosS, fr3Identify, learnFace3, fivePts, faceQuality, sharpness, packFe, unpackFe, svgRepair, storyPic, VOICE, TOTA, totaOn, speakAs, ttsBuffer, recWav, recallMsg, activityNow, STORY, storyScene, KID, kidVoice, KID_STOP, TCH, touchReact, faceGeo, KID, MR, TT, heardNums, startRace, startTTT, checkWriting, kidClose, AWAKE, keepAwake, HG, watchGap, drawMood, GROOVE, CL, clStep, clTurnDone, clAudioStart, clHear, tapFix, onLiveClose, PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
+window.__JINI = {CH, CE, chessTool, chTap, chRender, FR3, loadFR3, cropFace, embedImg, cosS, fr3Identify, learnFace3, fivePts, faceQuality, sharpness, packFe, unpackFe, svgRepair, storyPic, VOICE, TOTA, totaOn, speakAs, ttsBuffer, recWav, recallMsg, activityNow, STORY, storyScene, KID, kidVoice, KID_STOP, TCH, touchReact, faceGeo, KID, MR, TT, heardNums, startRace, startTTT, checkWriting, kidClose, AWAKE, keepAwake, HG, watchGap, drawMood, GROOVE, CL, clStep, clTurnDone, clAudioStart, clHear, tapFix, onLiveClose, PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
 requestAnimationFrame(frame);
 })();
 </script>
