@@ -1082,7 +1082,7 @@ var CE = (function(){
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v62 · 29 Dec 2026';
+const JINI_VERSION = 'v63 · 29 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -1215,6 +1215,7 @@ function fitNight(){
 addEventListener('resize', () => setTimeout(fitNight, 120));
 setInterval(fitNight, 30000);
 function setMode(m){
+  if (S.mode === 'chess' && m !== 'chess'){ try { chStop(); chRender(); } catch(_){} }
   if (S.mode === 'night' && m !== 'night' && typeof soundStop === 'function' && NL.kind) soundStop();   // raat khatam: lori/baarish band
   S.mode = m;
   document.body.className = 'mode-' + m + (W > H * 1.05 ? ' land' : '');
@@ -1592,11 +1593,17 @@ let custom = null, stepIdx = 0;          // a photographed question solved step 
 const sawalBtn = document.createElement('button'); sawalBtn.textContent = '📷 Sawal'; sawalBtn.hidden = true; sawalBtn.className = 'keep';
 sawalBtn.onclick = () => { if (custom){ curSub = '📷 Sawal'; renderLesson(); } };
 const vishayBtn = document.createElement('button'); vishayBtn.textContent = '📚 Vishay'; vishayBtn.className = 'keep'; vishayBtn.hidden = true;
-vishayBtn.onclick = () => { clStop(); custom = null; boardPic = null; if (G.teach) G.teach.active = false; curSub = ''; renderLesson(); };   // sawal hatao, subject list dikhao
+vishayBtn.onclick = () => { clStop(); hushJini(); if (G.ready) sendText('[Note] User ne sawal hata ke vishay ki list kholi. Chup raho, user vishay chunega.'); custom = null; boardPic = null; if (G.teach) G.teach.active = false; curSub = ''; renderLesson(); };   // sawal hatao, subject list dikhao
 subjWrap.prepend(sawalBtn, vishayBtn);
-document.getElementById('tNew').onclick = () => {
-  if (G.ready){ sendText('[Note] User board pe naya sawal dikhana chahta hai. look_with_camera purpose sawal bulao.'); return; }
-  showSub('Naya sawal samjhane ke liye pehle ✨ Gemini jodo.', 3500);
+document.getElementById('tNew').onclick = async () => {               // seedha camera kholo (Gemini ke jawab ka intezaar nahi)
+  if (!G.ready){ showSub('Naya sawal samjhane ke liye pehle ✨ Gemini jodo.', 3500); return; }
+  clStop(); hushJini(); G.blockClassUntil = 0;
+  try {
+    const url = await snapCamera('sawal', false);
+    CAM.lastImg = url; CAM.lastImgAt = Date.now(); boardLoading(url);
+    if (G.ws && G.ws.readyState === 1) G.ws.send(JSON.stringify({ realtimeInput:{ video:{ data:url.split(',')[1], mimeType:'image/jpeg' } } }));
+    sendText('[Note] User ne abhi naye sawal ki photo bheji hai (upar). Use padh ke show_steps se board pe chhote steps mein hal karo.');
+  } catch(e){ showSub('📷 ' + (e && e.message || 'camera nahi chala'), 3500); }
 };
 function renderLesson(){
   const $ = id => document.getElementById(id), img = $('bImg');
@@ -1842,6 +1849,7 @@ document.getElementById('tSpeak').onclick = () => {
 
 document.getElementById('tExit').onclick = () => {
   if (G.teach) G.teach.active = false; try { pxClose(); } catch(_){} clStop();
+  hushJini(); G.blockClassUntil = Date.now() + 15000; G.uAfter = '';      // Gemini turant board wapas na khole
   setMode('face');
   if (G.ready) sendText('[Note] User ne class band kar di. Ek line mein bye bolo, aur poochho aur kuch chahiye.');
 };
@@ -1969,7 +1977,7 @@ function cycleMood(){
   setMood(MOOD_CYCLE[i], 4000); showSub(MOOD_NAME[MOOD_CYCLE[i]], 900);
 }
 
-document.querySelectorAll('#dock [data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+document.querySelectorAll('#dock [data-mode]').forEach(b => b.onclick = () => { G.blockClassUntil = 0; G.blockChessUntil = 0; setMode(b.dataset.mode); });
 document.getElementById('bMood').onclick = cycleMood;
 function micBtn(){
   const muted = G.ready && G.muted;
@@ -2615,6 +2623,7 @@ COMMANDS
      "meri awaaz mein bolo" / "meri nakal karo" / "tota ban jao" -> tota_mode on:true (live baatcheet aapki awaaz mein nahi ho sakti; tota mode nakal karta hai).
 - [Touch] sandesh: user ne screen chhui (sehlaya, gudgudi, zor se thapthapaya, aankh mein ungli, maara). Sirf ek chhoti line, mood ke hisaab se; gussa ho to bhi pyaar bhara.
 - CHESS: "chess khelo" -> chess start (umar se level: chhote 1, 2; bade 3, 4). Mohre ke naam: pyaada=P, ghoda=N, oont=B, haathi=R, rani/wazir=Q, raja/badshah=K.
+     "chess band karo" / "game band" -> chess end.
      User bole "ghoda f3 pe" -> chess move "Nf3"; "e2 se e4" -> "e2e4"; "castle/kila" -> "O-O". "kya chalu?" -> chess hint. [Chess] sandesh pe sirf 1 chhoti line, chaalein dohrao mat.
 - BACHCHON KE KHEL: "game khelo" / "maths race" / "pahade ki race" -> start_game maths_race (umar se level). "tic tac toe" -> start_game tictactoe.
      "paheli poochho" -> start_game paheli, phir har paheli show_paheli se. "antakshari" -> start_game antakshari.
@@ -3170,6 +3179,9 @@ setInterval(() => {
   document.getElementById('thinkT').textContent = w < 3500 ? '' : w < 9000 ? (story ? 'Kahani aage soch raha hoon…' : G.toolBusy ? 'Kaam kar raha hoon…' : 'Soch raha hoon…') : w < 18000 ? 'Bas ek second… 🙏' : 'Internet dheema hai, thoda ruko…';
   if (w > 6000 && !G.thinkBeep){ G.thinkBeep = 1; try { const ac = sndCtx(), t = ac.currentTime; [523, 659, 784].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0.0001, t + i * 0.13); g.gain.exponentialRampToValueAtTime(0.07, t + i * 0.13 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.13 + 0.25); o.connect(g).connect(ac.destination); o.start(t + i * 0.13); o.stop(t + i * 0.13 + 0.3); }); } catch(_){} }
 }, 300);
+function hushJini(){                                    // jo bol raha hai wahin roko, us jawab ki baaki awaaz mat bajao
+  try { stopPlayback(); if (G.turnLive) G.muteTurn = Date.now(); G.awaiting = 0; } catch(_){}
+}
 function sendText(t){
   if (G.ready && G.ws && G.ws.readyState === 1){ G.ws.send(JSON.stringify({ realtimeInput:{ text: t } })); if (!/^\[(Touch|Yaad)\]/.test(t)) G.awaiting = Date.now(); }
 }
@@ -3216,6 +3228,10 @@ function onServer(m){
     if (!G.inText.trim() && sc.inputTranscription.text.trim() && !S.asleep) emoContextOnSpeak();
     if (CL.on) clHear(sc.inputTranscription.text);
     if (VOICE.playing){ G.vStop = ((G.vStop || '') + sc.inputTranscription.text).slice(-50); if (/(band|bnd|stop|bas|ruk|chup|बंद|रुको|बस)/i.test(G.vStop)){ G.vStop = ''; voiceStop(); showSub('🎙️ Ruk gaya', 1500); } }
+    if (S.mode === 'chess') chessVoice(sc.inputTranscription.text);
+    if (G.blockChessUntil || G.blockClassUntil){ G.uAfter = ((G.uAfter || '') + sc.inputTranscription.text).slice(-60);       // band ke baad user ne khud maanga to rok hatao
+      if (/(chess|shatranj|शतरंज|चेस)/i.test(G.uAfter) && !CHESS_STOP.test(G.uAfter)) G.blockChessUntil = 0;
+      if (/(class|padhao|padhai|sawal|samjhao|पढ़ा|सवाल)/i.test(G.uAfter) && !/band|बंद/i.test(G.uAfter)) G.blockClassUntil = 0; }
     if (!document.getElementById('kidCard').hidden) kidVoice(sc.inputTranscription.text);
     else if (KID.stoppedKind){ KID.uHeard = ((KID.uHeard || '') + sc.inputTranscription.text).slice(-80); kidUnblock(KID.uHeard); }
     if (PX.open && PX.data){                            // page: "aage/peeche/phir se" turant
@@ -3273,11 +3289,14 @@ async function handleTools(calls){
 async function handleTools_(calls){
   const out = [];
   for (const c of calls){
-    let res = { ok:true };
+    let res = { ok:true }, timer;
+    const lim = /look_with_camera|check_writing|learn_face|speak_as|read_page|show_photo|page/.test(c.name) ? 70000 : 12000;
+    const job = (async () => { let res = { ok:true };
     try {
       const a = c.args || {};
       noteUse(c.name);
-      if (c.name === 'set_mode' && ['face','tutor','night'].includes(a.mode)){ setMode(a.mode); if (a.mode === 'night') res = { ok:true, note:'Good night bol chuke ho. Ab bilkul chup raho, kuch mat bolo.' }; }
+      if (c.name === 'set_mode' && a.mode === 'tutor' && Date.now() < (G.blockClassUntil || 0)) res = { ok:false, error:'User ne abhi class band ki hai.' };
+      else if (c.name === 'set_mode' && ['face','tutor','night','chess'].includes(a.mode)){ setMode(a.mode); if (a.mode === 'night') res = { ok:true, note:'Good night bol chuke ho. Ab bilkul chup raho, kuch mat bolo.' }; }
       else if (c.name === 'set_mood' && MOOD_LIST.includes(a.mood)) setMood(a.mood, 4000);
       else if (c.name === 'show_lesson'){ setMode('tutor'); res = { ok:true, note:'Sample lesson band hai. Topic ko show_steps se board pe likho.' }; }
       else if (c.name === 'look_with_camera'){
@@ -3288,6 +3307,7 @@ async function handleTools_(calls){
         res = { ok:true, note:'Photo abhi bheji gayi hai. Usse dekh ke upar diye niyam ke hisaab se jawab do.' };
         if (purpose === 'mood' && CAM.watching) res.phone_ne_dekha_mood = CAM.emo;
       }
+      else if (c.name === 'show_steps' && Date.now() < (G.blockClassUntil || 0)) res = { ok:false, error:'User ne abhi class band ki hai. Board mat kholo; sirf poochho aur kya karna hai.' };
       else if (c.name === 'show_steps'){
         const steps = (Array.isArray(a.steps) ? a.steps : []).map(x => String(x)).filter(Boolean).slice(0, 16);
         if (!steps.length) res = { ok:false, error:'steps khaali hain' };
@@ -3389,6 +3409,9 @@ async function handleTools_(calls){
       else if (c.name === 'show_photo') res = await showPhoto(String(a.query || ''), a.caption ? String(a.caption).slice(0, 60) : '');
       else res = { ok:false, error:'unknown tool or bad argument' };
     } catch(e){ res = { ok:false, error: String(e && e.message || e) }; }
+    return res; })();
+    res = await Promise.race([job, new Promise(r => { timer = setTimeout(() => { noteErr('tool', c.name + ' samay khatam'); r({ ok:false, error:'ye kaam samay pe poora nahi hua', note:'User ko ek line mein batao, phir aage baat karo.' }); }, lim); })]);
+    clearTimeout(timer);
     out.push({ id:c.id, name:c.name, response:res });
   }
   if (G.ws && G.ws.readyState === 1) G.ws.send(JSON.stringify({ toolResponse:{ functionResponses: out } }));
@@ -5637,7 +5660,7 @@ function chBuild(){
   chEl('chHint').onclick = () => chHint();
   chEl('chFlip').onclick = () => chNew(CH.user === 'w' ? 'b' : 'w');
   chEl('chTalk').onclick = () => { CH.talk = !CH.talk; chSave(); chRender(); };
-  chEl('chExit').onclick = () => setMode('face');
+  chEl('chExit').onclick = () => chQuit(false);
   chEl('chPromo').querySelectorAll('button').forEach(b => b.onclick = () => { const p = CH.pendingPromo; chEl('chPromo').hidden = true; CH.pendingPromo = null;
     if (p){ const m = CE.legal(CH.s).find(x => x.from === p.from && x.to === p.to && x.promo && x.promo.toLowerCase() === b.dataset.p); if (m) chUserMove(m); } });
 }
@@ -5654,7 +5677,7 @@ function chNew(color){
   chSay(`[Chess] Naya khel shuru! User ${CH.user === 'w' ? 'safed (pehle chalega)' : 'kale'} mohron se, level: ${LVL_NAME[CH.level]}. Sirf ek josheeli line bolo, phir chup.`);
   if (CH.user === 'b') setTimeout(chJini, 900);
 }
-function chSay(t){ if (G.ready && (CH.talk || /^\[Chess\] (Naya|Khel khatam|User ne hint|User ne poocha)/.test(t))) sendText(t); }
+function chSay(t){ if (S.mode !== 'chess') return; if (G.ready && (CH.talk || /^\[Chess\] (Naya|Khel khatam|User ne hint|User ne poocha)/.test(t))) sendText(t); }
 function chStop(){ if (CH.worker){ CH.worker.terminate(); CH.worker = null; } CH.thinking = false; }
 function chUndo(){
   if (!CH.moves.length) return;
@@ -5734,8 +5757,10 @@ function chThink(fen, level){
   return new Promise(res => {
     const w = chWorker(), id = ++CH.wid;
     if (!w){ setTimeout(() => res(CE.best(fen, level)), 30); return; }
-    const on = e => { if (e.data.id === id){ w.removeEventListener('message', on); res(e.data.r); } };
-    w.addEventListener('message', on); w.postMessage({ id, fen, level });
+    const fail = setTimeout(() => { w.removeEventListener('message', on); try { w.terminate(); } catch(_){} if (CH.worker === w) CH.worker = null; noteErr('chess', 'worker atka'); res(CE.best(fen, Math.min(level, 2))); }, 8000);
+    const on = e => { if (e.data.id === id){ clearTimeout(fail); w.removeEventListener('message', on); res(e.data.r); } };
+    w.addEventListener('message', on); w.addEventListener('error', () => { clearTimeout(fail); if (CH.worker === w) CH.worker = null; res(CE.best(fen, Math.min(level, 2))); }, { once:true });
+    w.postMessage({ id, fen, level });
   });
 }
 async function chJini(){
@@ -5779,12 +5804,23 @@ async function chHint(){
   chSay(`[Chess] User ne hint maanga. Achhi chaal: ${r.san} (${piece} ${CE.name(m.from)} se ${CE.name(m.to)}), board pe hara dikh raha hai. 1-2 line mein bachche ki bhasha mein batao KYUN achhi hai (kya hamla/bachav hai).`);
   return { ok:true, chaal: r.san, mohra: piece, se: CE.name(m.from), tak: CE.name(m.to) };
 }
+function chQuit(byVoice){
+  hushJini(); G.blockChessUntil = Date.now() + 15000; G.uAfter = ''; setMode('face'); setMood('khush', 1200);
+  if (G.ready) sendText(`[Note] User ne ${byVoice ? 'bolke ' : ''}chess band kar diya (khel save hai). Sirf ek chhoti line bolo, phir user ki baat suno.`);
+}
+const CHESS_STOP = /(chess|ches|shatranj|शतरंज|चेस|game|gem|gaim|khel|खेल|गेम)\s*(ko\s*)?(band|bnd|khatam|khatm|stop|close|rok|बंद|खत्म)|^\s*(band karo|band kar do|bas karo|stop|बंद करो|बस करो)\s*[.!।]?\s*$/i;
+function chessVoice(t){
+  CH.heard = ((CH.heard || '') + t).slice(-60);
+  if (CHESS_STOP.test(CH.heard.trim()) || CHESS_STOP.test(String(t).trim())){ CH.heard = ''; chQuit(true); }
+}
 // ---- Gemini ka tool ----
 function chessTool(a){
   const act = String(a.action || '').toLowerCase();
+  if (act !== 'end' && act !== 'state' && Date.now() < (G.blockChessUntil || 0) && S.mode !== 'chess') return { ok:false, error:'User ne abhi chess band kiya hai; dobara mat kholo jab tak user khud na kahe.' };
   if (act === 'start'){ if (a.level) CH.level = Math.max(1, Math.min(4, +a.level || 2)); if (S.mode !== 'chess') setMode('chess');
     chNew(/kala|black|b/i.test(String(a.color || '')) ? 'b' : 'w'); return { ok:true, note:'Board khul gaya. Ek line bolo. Chaal user ungli se ya bolke karega; JINI ki chaal app khud chalega aur [Chess] sandesh bhejega.' }; }
-  if (act === 'end'){ setMode('face'); return { ok:true, note:'Chess band, khel save hai (baad mein wahi se).' }; }
+  if (act === 'end'){ hushJini(); G.blockChessUntil = Date.now() + 15000; setMode('face'); return { ok:true, note:'Chess band, khel save hai. Ek line bolo aur user ki baat suno.' }; }
+  if (Date.now() < (G.blockChessUntil || 0) && S.mode !== 'chess') return { ok:false, error:'User ne abhi chess band kiya hai; dobara mat kholo jab tak user khud na kahe.' };
   if (!CH.s){ if (S.mode !== 'chess') setMode('chess'); }
   if (act === 'level'){ CH.level = Math.max(1, Math.min(4, +a.level || 2)); chEl('chLvl').value = CH.level; chSave(); return { ok:true, level: LVL_NAME[CH.level] }; }
   if (act === 'undo'){ chUndo(); return { ok:true }; }
@@ -6887,7 +6923,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {CH, CE, chessTool, chTap, chRender, FR3, loadFR3, cropFace, embedImg, cosS, fr3Identify, learnFace3, fivePts, faceQuality, sharpness, packFe, unpackFe, svgRepair, storyPic, VOICE, TOTA, totaOn, speakAs, ttsBuffer, recWav, recallMsg, activityNow, STORY, storyScene, KID, kidVoice, KID_STOP, TCH, touchReact, faceGeo, KID, MR, TT, heardNums, startRace, startTTT, checkWriting, kidClose, AWAKE, keepAwake, HG, watchGap, drawMood, GROOVE, CL, clStep, clTurnDone, clAudioStart, clHear, tapFix, onLiveClose, PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
+window.__JINI = {chQuit, CHESS_STOP, CH, CE, chessTool, chTap, chRender, FR3, loadFR3, cropFace, embedImg, cosS, fr3Identify, learnFace3, fivePts, faceQuality, sharpness, packFe, unpackFe, svgRepair, storyPic, VOICE, TOTA, totaOn, speakAs, ttsBuffer, recWav, recallMsg, activityNow, STORY, storyScene, KID, kidVoice, KID_STOP, TCH, touchReact, faceGeo, KID, MR, TT, heardNums, startRace, startTTT, checkWriting, kidClose, AWAKE, keepAwake, HG, watchGap, drawMood, GROOVE, CL, clStep, clTurnDone, clAudioStart, clHear, tapFix, onLiveClose, PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
 requestAnimationFrame(frame);
 })();
 </script>
