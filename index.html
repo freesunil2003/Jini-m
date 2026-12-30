@@ -353,7 +353,7 @@
   #flMsg{font-size:19px;font-weight:700;color:var(--c);text-align:center}
   .flBox small{opacity:.6;font-size:12px}
   #pageT{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;gap:10px;padding:10px;background:var(--board);border-radius:22px;border:3px solid #2A2C31;color:#F3F1ED}
-  #voicePanel[hidden],#vpWiz[hidden],#vpNew[hidden],#pageT[hidden],#songPanel[hidden],#pxWord[hidden],#pxAll[hidden],#pxMain[hidden]{display:none}
+  #robotPanel[hidden],#rbBlack[hidden],#voicePanel[hidden],#vpWiz[hidden],#vpNew[hidden],#pageT[hidden],#songPanel[hidden],#pxWord[hidden],#pxAll[hidden],#pxMain[hidden]{display:none}
   .pxHead{display:flex;gap:10px;align-items:center}
   #pxThumb{width:64px;height:64px;object-fit:cover;border-radius:10px;border:2px solid rgba(255,255,255,.4);cursor:zoom-in;flex:none}
   .pxT{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
@@ -378,6 +378,14 @@
   .pxNav .main{background:#FFE08A;color:#1a1300}
   #pxWord{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90%,460px);background:#141518;border:2px solid #FFE08A;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;box-shadow:0 10px 40px rgba(0,0,0,.6);z-index:6}
   #pxwW{font-family:Kalam,cursive;font-size:32px;color:#FFE08A}#pxwA{font-size:19px;line-height:1.45}#pxWord small{font-size:15px;opacity:.8}
+  #robotPanel{position:fixed;inset:0;z-index:41;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:18px}
+  #robotPanel .card{width:100%;max-width:560px;max-height:calc(100dvh - 36px);overflow:auto;background:#141518;border:1px solid var(--c-dim);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px}
+  #robotPanel h3{font-size:20px;color:var(--c)}
+  #robotPanel .mrch button{font-size:17px;min-width:120px;padding:10px 16px}
+  #robotPanel input#rbCode{width:100%;padding:10px 12px;border-radius:12px;border:1px solid #34373e;background:#1f2126;color:var(--c);margin-top:6px}
+  .rbGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;transition:opacity .3s}
+  .rbGrid button{font:inherit;font-size:15px;padding:12px 4px;border-radius:12px;border:1px solid #34373e;background:#1f2126;color:var(--ink)}
+  #rbBlack{position:fixed;inset:0;z-index:60;background:#000;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8vh;color:#333;text-align:center;font-size:16px}
   #voicePanel{position:fixed;inset:0;z-index:41;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:18px}
   #voicePanel .card{width:100%;max-width:600px;max-height:calc(100dvh - 36px);overflow:auto;background:#141518;border:1px solid var(--c-dim);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px}
   #voicePanel h3{font-size:20px;color:var(--c)}
@@ -689,6 +697,18 @@
   <div id="vpWiz" hidden></div>
   <button id="vpTota" class="wide">🦜 Tota mode chalao (JINI meri nakal kare)</button>
 </div></div>
+<div id="robotPanel" hidden><div class="card">
+  <div class="ah"><h3>🤖 Robot se jodo</h3><button id="rbClose" aria-label="Band karo">✕</button></div>
+  <p id="rbState" class="note"></p>
+  <label>Robot ki screen pe dikh raha code<input id="rbCode" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="ABCD-2345" style="font-size:22px;letter-spacing:3px;text-transform:uppercase"></label>
+  <div class="mrch"><button id="rbJodo">🔗 Jodo</button><button id="rbHatao">✂️ Hatao</button></div>
+  <label class="row"><input type="checkbox" id="rbMirror" checked> JINI ka chehra, munh aur naach robot pe bhi</label>
+  <div id="rbCtl" class="rbGrid"><button data-a="walk">⬆️ Aage</button><button data-a="back">⬇️ Peeche</button><button data-a="left">↩️ Baayein</button><button data-a="right">↪️ Daayein</button><button data-a="dance">💃 Naacho</button><button data-a="stop">⛔ Ruko</button><button data-a="nod">🙂 Haan</button><button data-a="shake">🙅 Nahi</button></div>
+  <p id="rbSense" class="note"></p>
+  <button id="rbScreen" class="wide">📱 Phone ki screen kaali karo (JINI sirf robot mein)</button>
+  <p class="note">Phone robot ke paas rakho: suno-bolo abhi phone se hota hai (robot ka mic/speaker agle kadam mein). Robot aur phone ka internet chalu hona chahiye.</p>
+</div></div>
+<div id="rbBlack" hidden><span>🤖 JINI robot mein hai<br><small>Wapas aane ke liye tap karo</small></span></div>
 <div id="daysPanel" hidden><div class="card">
   <div class="ah"><h3>🎉 Khaas din</h3><button id="kdClose" aria-label="Band karo">✕</button></div>
   <p class="note">JINI in dino pe sajaawat karta hai, badhai deta hai, aur ek din pehle yaad dilata hai. Bolkar bhi jod sakte ho: "Papa ka birthday 12 June ko hai".</p>
@@ -786,6 +806,7 @@
   <button data-mode="tutor"><span>📘</span>Tutor</button>
   <button data-mode="night"><span>🌙</span>Night</button>
   <button data-mode="chess"><span>♟️</span>Chess</button>
+  <button id="dockRobot" type="button"><span>🤖</span>Robot</button>
   <button id="bAlarm"><span>⏰</span>Alarm</button>
   <button id="bLive"><span>✨</span>Gemini</button>
   <button id="bWatch"><span>👀</span>Dekho</button>
@@ -847,6 +868,7 @@
     <div class="bk"><button type="button" id="gBackup">⬇ Backup</button><label class="filebtn">⬆ Restore<input type="file" id="gRestore" accept="application/json,.json"></label><button type="button" id="gWipe">🗑 Yaadein mitao</button></div>
     <button type="button" id="gLearn" class="wideBtn">🧠 JINI ne kya seekha</button>
     <button type="button" id="gDays" class="wideBtn">🎉 Khaas din (birthday, tyohaar)</button>
+    <button type="button" id="gRobot" class="wideBtn">🤖 Robot se jodo (JINI ko robot mein bhejo)</button>
     <button type="button" id="gVoices" class="wideBtn">🎙️ Apni awaaz (kahani papa/mummy ki awaaz mein)</button>
     <button type="button" id="gSongs" class="wideBtn">🎵 Mere gaane (apni library)</button>
     <div class="btns"><button id="gCancel">Band karo</button><button id="gSave" class="main">Save &amp; connect</button></div>
@@ -1082,7 +1104,7 @@ var CE = (function(){
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v63 · 29 Dec 2026';
+const JINI_VERSION = 'v64 · 30 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -2622,6 +2644,7 @@ COMMANDS
      Kisi ka sandesh dena ho aur us insaan ki awaaz bani ho, to sandesh usi ki awaaz mein speak_as se sunao.
      "meri awaaz mein bolo" / "meri nakal karo" / "tota ban jao" -> tota_mode on:true (live baatcheet aapki awaaz mein nahi ho sakti; tota mode nakal karta hai).
 - [Touch] sandesh: user ne screen chhui (sehlaya, gudgudi, zor se thapthapaya, aankh mein ungli, maara). Sirf ek chhoti line, mood ke hisaab se; gussa ho to bhi pyaar bhara.
+- ROBOT: JINI ka ek robot sharir ho sakta hai (screen wala chehra, do pair). Juda ho to user ke kehne pe robot tool se chalao/nachao; [Robot] sandesh = robot ki khabar (kinara, utha liya, gira), sirf 1 chhoti line.
 - CHESS: "chess khelo" -> chess start (umar se level: chhote 1, 2; bade 3, 4). Mohre ke naam: pyaada=P, ghoda=N, oont=B, haathi=R, rani/wazir=Q, raja/badshah=K.
      "chess band karo" / "game band" -> chess end.
      User bole "ghoda f3 pe" -> chess move "Nf3"; "e2 se e4" -> "e2e4"; "castle/kila" -> "O-O". "kya chalu?" -> chess hint. [Chess] sandesh pe sirf 1 chhoti line, chaalein dohrao mat.
@@ -2730,6 +2753,8 @@ const TOOLS = [{ functionDeclarations: [
     parameters:{ type:'OBJECT', properties:{ voice_name:{ type:'STRING', description:'Bani hui awaaz ka naam (jaise Papa)' }, text:{ type:'STRING', description:'Jo bolna hai (Hindi/Hinglish), poore vaakya' }, style:{ type:'STRING', description:'Andaaz, jaise "warm loving storyteller", "soft lullaby", "excited"' } }, required:['text'] } },
   { name:'tota_mode', description:'Tota mode: user jo bole, JINI turant usi ki awaaz mein mazedaar effect (chuha, moti, robot, ulta, goonj, seedha) ke saath dohraata hai. "meri nakal karo", "tota ban jao", "meri awaaz mein bolo".',
     parameters:{ type:'OBJECT', properties:{ on:{ type:'BOOLEAN' }, effect:{ type:'STRING', description:'chuha | moti | robot | ulta | goonj | seedha' } }, required:['on'] } },
+  { name:'robot', description:'JINI ka robot sharir chalao (agar juda hai): aage/peeche chalna, mudna, naachna, rukna, haan/nahi mein sir hilana. User kahe "aage chalo", "naacho", "ruk jao", "idhar aao".',
+    parameters:{ type:'OBJECT', properties:{ action:{ type:'STRING', description:'walk | back | left | right | dance | stop | nod | shake' }, steps:{ type:'INTEGER' }, style:{ type:'STRING', description:'naach: mix | swing | updown | moonwalk | crusaito | tiptoe | jitter | shuffle' } }, required:['action'] } },
   { name:'chess', description:'Chess khel: action start (naya khel; color safed/kala, level 1-4), move (user ki chaal: SAN jaise "Nf3","e4","exd5","O-O" ya "e2e4"; bole hue "ghoda f3", "e2 se e4", "castle" ko isme badlo), hint, undo, level, state, end.',
     parameters:{ type:'OBJECT', properties:{ action:{ type:'STRING' }, move:{ type:'STRING' }, color:{ type:'STRING' }, level:{ type:'INTEGER' } }, required:['action'] } },
   { name:'show_paheli', description:'Ek paheli card pe dikhao (hint aur jawab button ke saath). Har nayi paheli pe bulao.',
@@ -3401,6 +3426,7 @@ async function handleTools_(calls){
       else if (c.name === 'stop_game'){ const was = !document.getElementById('kidCard').hidden; KID.stoppedKind = KID.kind; KID.stoppedAt = Date.now(); kidClose(); res = { ok:true, band_hua: was }; }
       else if (c.name === 'speak_as') res = await speakAs(a.voice_name, String(a.text || '').slice(0, 3000), a.style);
       else if (c.name === 'tota_mode'){ if (a.on === false) { totaOff(); res = { ok:true, band:true }; } else res = totaOn(String(a.effect || '').toLowerCase()); }
+      else if (c.name === 'robot') res = rbAction(a);
       else if (c.name === 'chess') res = await chessTool(a);
       else if (c.name === 'show_paheli') res = showPaheli(a);
       else if (c.name === 'story_scene') res = storyScene(a);
@@ -5838,6 +5864,110 @@ function chessTool(a){
   return { ok:false, error:'action: start | move | hint | undo | level | state | end' };
 }
 
+/* =========================================================
+   🤖 ROBOT SE JODO (kadam 2): JINI ka dimaag phone pe, chehra + chaal ESP32 robot pe.
+   Rasta: MQTT (wss) — iPad ka https app ghar ke robot se seedha ws:// nahi jod sakta, isliye dono ek
+   broker pe milte hain: topic jini/r/<CODE>/cmd (app → robot), jini/r/<CODE>/ev (robot → app).
+   ========================================================= */
+const RBT = { client:null, code:'', connected:false, seen:0, robot:null, sense:null, mirror:true, black:false, lastMood:'', lastTalk:-1, lastLook:[9, 9], lookAt:0,
+             dancing:false, danceUntil:0, tellAt:0, battAt:0, broker:0, loading:null };
+const RB_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+{ const qb = new URLSearchParams(location.search).get('mqtt'); if (qb) RB_BROKERS.unshift(qb); }
+const RB_MOOD = { khush:'khush', hasna:'hasna', udaas:'udaas', gussa:'gussa', excited:'excited', calm:'normal', mazak:'masti', sochna:'sochna', confused:'confused',
+  sharmana:'pyaar', pyaar:'pyaar', thaka:'thaka', cool:'khush', sun:'normal', so:'neend', gaana:'excited', masti:'masti', sitare:'excited', headphone:'khush', disco:'excited', jhoom:'hasna' };
+const rbEl = id => document.getElementById(id);
+const rbTopic = k => `jini/r/${RBT.code}/${k}`;
+const rbOk = () => RBT.connected && Date.now() - RBT.seen < 6000;
+function rbSave(){ try { LS.set('jini_robot', JSON.stringify({ code: RBT.code, mirror: RBT.mirror, broker: RBT.broker })); } catch(_){} }
+function rbSend(o){ if (RBT.client && RBT.connected) try { RBT.client.publish(rbTopic('cmd'), JSON.stringify(o), { qos:0 }); } catch(_){} }
+async function rbConnect(code){
+  code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length < 6) throw new Error('code galat hai (robot ki screen pe 8 akshar ka code)');
+  rbDisconnect(); RBT.code = code; rbSave(); rbRender();
+  if (!RBT.loading) RBT.loading = import('https://cdn.jsdelivr.net/npm/mqtt@5.18.1/dist/mqtt.esm.js');
+  const mqtt = await RBT.loading;
+  const c = mqtt.connect(RB_BROKERS[RBT.broker % RB_BROKERS.length], { clientId: 'jini-app-' + Math.random().toString(36).slice(2, 10), keepalive: 30, reconnectPeriod: 3000, connectTimeout: 9000, clean: true });
+  RBT.client = c; let fails = 0;
+  c.on('connect', () => { RBT.connected = true; fails = 0; c.subscribe(rbTopic('ev'), { qos:0 }); rbSend({ t:'hello_app' }); rbRender(); });
+  c.on('close', () => { RBT.connected = false; rbRender(); });
+  c.on('error', () => { if (++fails >= 3 && RBT.client === c){ RBT.broker++; rbSave(); setTimeout(() => rbConnect(RBT.code).catch(() => {}), 500); } });   // doosra broker try karo
+  c.on('message', (t, payload) => { let m; try { m = JSON.parse(new TextDecoder().decode(payload)); } catch(_){ return; } rbEvent(m); });
+}
+function rbDisconnect(){ if (RBT.client){ try { RBT.client.end(true); } catch(_){} } RBT.client = null; RBT.connected = false; RBT.robot = null; RBT.lastMood = ''; RBT.lastTalk = -1; RBT.dancing = false; }
+function rbTell(t, gap = 8000, kind = t.slice(0, 12)){ const n = Date.now(); RBT.tellK = RBT.tellK || {};   // har khabar ki apni rok, taaki ek khabar doosri ko na dabaye
+  if (!G.ready || n - (RBT.tellK[kind] || 0) < gap || n - RBT.tellAt < 1500) return; RBT.tellK[kind] = n; RBT.tellAt = n; sendText('[Robot] ' + t + ' Sirf ek chhoti line bolo.'); }
+function rbEvent(m){
+  RBT.seen = Date.now();
+  switch (m.e){
+    case 'hello': { const first = !RBT.robot; RBT.robot = m; RBT.lastMood = ''; if (first){ setMood('excited', 1500); showSub('🤖 Robot se jud gaya!', 2500); rbTell('Robot ab jud gaya hai — ab tumhara chehra robot ki screen pe bhi hai. Khushi se batao.', 0); } break; }
+    case 'sense': RBT.sense = m; break;
+    case 'cliff': setMood('confused', 1800); rbTell('Robot mez ke kinare pe pahunch gaya tha, khud ruk ke peeche hata.'); break;
+    case 'blocked': rbTell(`Robot ne aage jaane se mana kiya (${m.why || 'kinara'}) taaki gire nahi.`); break;
+    case 'obstacle': rbTell('Robot ke saamne kuch aa gaya, wo ruk gaya.', 15000); break;
+    case 'fall': setMood('udaas', 3000); rbTell('Robot gir gaya! Kisi se seedha karne ko kaho.', 0); break;
+    case 'upright': setMood('hasna', 1500); rbTell('Kisi ne robot ko seedha kar diya, shukriya bolo.', 3000); break;
+    case 'pickup': setMood('excited', 2000); rbTell('Kisi ne robot ko god mein utha liya — mazedaar line bolo (jaise "Wah, main ud raha hoon!").'); break;
+    case 'putdown': setMood('khush', 1000); break;
+    case 'touch': setMood('hasna', 900); break;
+    case 'pet': try { touchReact('sehla', W / 2, H / 2); } catch(_){} break;
+    case 'tap3': try { touchReact('thapthapa', W / 2, H / 2); } catch(_){} break;
+    case 'batt_low': if (Date.now() - RBT.battAt > 300000){ RBT.battAt = Date.now(); rbTell('Robot ki battery kam hai, charge karne ko kaho.', 0); } break;
+  }
+  if (!rbEl('robotPanel').hidden) rbRender();
+}
+// phone ka chehra robot pe: mood, munh, nazar, naach (8 baar/second, sirf badlav)
+setInterval(() => {
+  if (!RBT.connected || !RBT.mirror || !RBT.client) return;
+  const now = Date.now();
+  let mood = S.mode === 'night' ? 'neend' : (RB_MOOD[S.mood] || 'normal');
+  if (S.mode === 'tutor' && (mood === 'khush' || mood === 'normal')) mood = 'padhai';
+  if (mood !== RBT.lastMood){ RBT.lastMood = mood; rbSend({ t:'face', mood }); }
+  const talk = isPlaying() ? Math.round(Math.min(1, (S.talkAmp || 0) * 1.6) * 10) / 10 : 0;
+  if (talk !== RBT.lastTalk){ RBT.lastTalk = talk; rbSend({ t:'talk', lvl: talk }); }
+  if (now - RBT.lookAt > 350){ const lx = +(S.lookX || 0).toFixed(2), ly = +(S.lookY || 0).toFixed(2);
+    if (Math.abs(lx - RBT.lastLook[0]) > 0.12 || Math.abs(ly - RBT.lastLook[1]) > 0.12){ RBT.lookAt = now; RBT.lastLook = [lx, ly]; rbSend({ t:'look', x: lx, y: ly, follow: CAM.watching ? 1 : 0 }); } }
+  const music = MUS.playing && GROOVE.on;
+  if (music && (!RBT.dancing || now > RBT.danceUntil - 400)){
+    const bpm = Math.max(60, Math.min(160, Math.round(60000 / (GROOVE.iv || 520))));
+    RBT.dancing = true; RBT.danceUntil = now + 16 * 60000 / bpm; rbSend({ t:'dance', style:'mix', bpm, beats:16 });
+  } else if (!music && RBT.dancing){ RBT.dancing = false; rbSend({ t:'stop' }); }
+}, 120);
+// ---- panel ----
+function rbRender(){
+  const P = rbEl('robotPanel'); if (!P) return;
+  const ok = rbOk(), s = RBT.sense;
+  rbEl('rbState').innerHTML = ok ? `<b style="color:#6f6">● Juda hai</b> ${RBT.robot ? '— ' + esc2(RBT.robot.name || 'robot') + ' v' + esc2(RBT.robot.ver || '') : ''}${s && s.batt ? ' · 🔋 ' + (+s.batt).toFixed(1) + 'V' : ''}`
+    : RBT.code ? (RBT.connected ? '<b style="color:#fc6">◐ Robot ka intezaar…</b> (robot chalu aur WiFi se juda hai?)' : '<b style="color:#f88">○ Jud raha hai…</b>') : 'Robot ki screen pe dikh raha code daalo.';
+  rbEl('rbCode').value = RBT.code ? RBT.code.slice(0, 4) + '-' + RBT.code.slice(4) : rbEl('rbCode').value;
+  rbEl('rbMirror').checked = RBT.mirror;
+  rbEl('rbCtl').style.opacity = ok ? 1 : 0.45;
+  rbEl('rbSense').textContent = s ? `Kinara L ${s.cl >= 9000 ? '∞' : s.cl} · R ${s.cr >= 9000 ? '∞' : s.cr} mm · Saamne ${s.fr >= 9000 ? '–' : s.fr} mm · ${s.fall ? 'GIRA' : s.lift ? 'Utha liya' : s.cliff ? 'KINARA' : s.ob ? 'Rukawat' : s.mv ? 'Chal raha' : 'Theek'}` : '';
+}
+function rbBlack(on){ RBT.black = on; rbEl('rbBlack').hidden = !on; if (on) rbEl('robotPanel').hidden = true; }
+rbEl('rbJodo').onclick = async () => { rbEl('rbState').textContent = 'Jud raha hai…'; try { await rbConnect(rbEl('rbCode').value); } catch(e){ rbEl('rbState').textContent = '❌ ' + e.message; } };
+rbEl('rbHatao').onclick = () => { rbDisconnect(); RBT.code = ''; rbSave(); rbEl('rbCode').value = ''; rbRender(); };
+rbEl('rbMirror').onchange = e => { RBT.mirror = e.target.checked; RBT.lastMood = ''; rbSave(); };
+rbEl('rbClose').onclick = () => { rbEl('robotPanel').hidden = true; };
+rbEl('rbScreen').onclick = () => rbBlack(true);
+rbEl('rbBlack').onclick = () => rbBlack(false);
+rbEl('rbCtl').querySelectorAll('button').forEach(b => b.onclick = () => { const a = b.dataset.a; rbAction({ action:a }); });
+function rbOpen(){ rbEl('robotPanel').hidden = false; rbRender(); }
+function rbAction(a){
+  if (!rbOk()) return { ok:false, error: RBT.code ? 'robot abhi juda nahi (chalu hai? WiFi?)' : 'robot juda nahi; Dock → 🤖 Robot mein code daalo' };
+  const act = String(a.action || '').toLowerCase(), n = Math.max(1, Math.min(10, +a.steps || 3));
+  if (/^(walk|aage|forward)$/.test(act)) rbSend({ t:'walk', dir:1, steps:n });
+  else if (/^(back|peeche|backward)$/.test(act)) rbSend({ t:'walk', dir:-1, steps:n });
+  else if (/^(left|baayein|baaye)$/.test(act)) rbSend({ t:'turn', dir:1, steps:Math.min(n, 4) });
+  else if (/^(right|daayein|daaye)$/.test(act)) rbSend({ t:'turn', dir:-1, steps:Math.min(n, 4) });
+  else if (/^(dance|naacho)$/.test(act)) rbSend({ t:'dance', style: String(a.style || 'mix'), bpm: MUS.playing && GROOVE.on ? Math.round(60000 / (GROOVE.iv || 520)) : 112, beats: 16 });
+  else if (/^(stop|ruko)$/.test(act)){ rbSend({ t:'stop' }); RBT.dancing = false; }
+  else if (/^(nod|haan)$/.test(act)) rbSend({ t:'nod' });
+  else if (/^(shake|nahi)$/.test(act)) rbSend({ t:'shake' });
+  else return { ok:false, error:'action: walk | back | left | right | dance | stop | nod | shake' };
+  return { ok:true, note:'Robot ko hukum bheja. Kinara ya rukawat ho to robot khud mana karega aur [Robot] sandesh aayega.' };
+}
+try { const d = JSON.parse(LS.get('jini_robot', 'null')); if (d){ RBT.mirror = d.mirror !== false; RBT.broker = d.broker || 0; if (d.code) setTimeout(() => rbConnect(d.code).catch(() => {}), 2500); } } catch(_){}
+
 function faceStatus(){
   if (FR3.sess || hasFe()){
     const own3 = MEM.ownerFe && MEM.ownerFe.length ? '✓' : '✗ (naya pehchaan system: mauka dekh ke poochho "Kya main aapka chehra naye tareeke se yaad kar loon? Sir dheere-dheere ghumana hoga, 15 second" — haan kahein to learn_face)';
@@ -6533,6 +6663,8 @@ async function wizSend(){
   }
 }
 function wizEnd(){ if (WZ.rec) WZ.rec.stop = true; WZ.consent = WZ.sample = null; vp('vpWiz').hidden = true; vp('vpNew').hidden = false; }
+document.getElementById('gRobot').onclick = () => rbOpen();
+document.getElementById('dockRobot').onclick = () => { document.getElementById('dock').classList.remove('show'); rbOpen(); };
 vp('gVoices').onclick = () => { renderVoices(); vp('voicePanel').hidden = false; };
 vp('vpClose').onclick = () => { wizEnd(); vp('voicePanel').hidden = true; };
 vp('vpStart').onclick = () => {
@@ -6923,7 +7055,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {chQuit, CHESS_STOP, CH, CE, chessTool, chTap, chRender, FR3, loadFR3, cropFace, embedImg, cosS, fr3Identify, learnFace3, fivePts, faceQuality, sharpness, packFe, unpackFe, svgRepair, storyPic, VOICE, TOTA, totaOn, speakAs, ttsBuffer, recWav, recallMsg, activityNow, STORY, storyScene, KID, kidVoice, KID_STOP, TCH, touchReact, faceGeo, KID, MR, TT, heardNums, startRace, startTTT, checkWriting, kidClose, AWAKE, keepAwake, HG, watchGap, drawMood, GROOVE, CL, clStep, clTurnDone, clAudioStart, clHear, tapFix, onLiveClose, PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
+window.__JINI = {RBT, rbConnect, rbAction, rbOpen, chQuit, CHESS_STOP, CH, CE, chessTool, chTap, chRender, FR3, loadFR3, cropFace, embedImg, cosS, fr3Identify, learnFace3, fivePts, faceQuality, sharpness, packFe, unpackFe, svgRepair, storyPic, VOICE, TOTA, totaOn, speakAs, ttsBuffer, recWav, recallMsg, activityNow, STORY, storyScene, KID, kidVoice, KID_STOP, TCH, touchReact, faceGeo, KID, MR, TT, heardNums, startRace, startTTT, checkWriting, kidClose, AWAKE, keepAwake, HG, watchGap, drawMood, GROOVE, CL, clStep, clTurnDone, clAudioStart, clHear, tapFix, onLiveClose, PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
 requestAnimationFrame(frame);
 })();
 </script>
