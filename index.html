@@ -453,10 +453,10 @@
   body.mode-night #nightCtl{display:flex}
   #nightCtl button{font:inherit;font-size:14px;padding:10px 14px;min-height:44px;border-radius:999px;border:1px solid rgba(255,194,74,.25);background:rgba(20,21,24,.7);color:var(--night);opacity:.7}
   #nightCtl button.on{opacity:1;background:rgba(255,194,74,.2)}
-  #reportPanel,#starPanel,#msgPanel{position:fixed;inset:0;z-index:38;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px}
-  #reportPanel[hidden],#starPanel[hidden],#msgPanel[hidden],#hwCard[hidden]{display:none}
-  #reportPanel .card,#starPanel .card,#msgPanel .card{width:100%;max-width:560px;max-height:calc(100dvh - 36px);overflow:auto;background:#141518;border:1px solid var(--c-dim);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px}
-  #reportPanel h3,#starPanel h3,#msgPanel h3{font-size:20px;color:var(--c)}
+  #reportPanel,#starPanel,#msgPanel,#profPanel{position:fixed;inset:0;z-index:38;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px}
+  #reportPanel[hidden],#starPanel[hidden],#msgPanel[hidden],#hwCard[hidden],#profPanel[hidden]{display:none}
+  #reportPanel .card,#starPanel .card,#msgPanel .card,#profPanel .card{width:100%;max-width:560px;max-height:calc(100dvh - 36px);overflow:auto;background:#141518;border:1px solid var(--c-dim);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px}
+  #reportPanel h3,#starPanel h3,#msgPanel h3,#profPanel h3{font-size:20px;color:var(--c)}
   #rpClose,#stClose,#msgClose{font:inherit;width:44px;height:44px;border-radius:50%;border:0;background:#24272c;color:var(--ink);font-size:18px}
   .rstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
   .rstats div{background:#0A0B0D;border-radius:14px;padding:10px 6px;text-align:center;display:flex;flex-direction:column}
@@ -582,6 +582,21 @@
   #stWeek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
   .wk{display:flex;flex-direction:column;gap:2px;font-size:11px}.wk span{min-height:2.4em;word-break:break-all;line-height:1.1}.wk b{font-size:12px;opacity:.7}
   #stTotal{font-weight:700;color:var(--c);text-align:center}
+  #pfList{display:flex;flex-direction:column;gap:8px}
+  .pfRow{display:flex;gap:8px;align-items:stretch}
+  .pfRow .pfPick{flex:1;display:flex;align-items:center;gap:12px;font:inherit;font-size:18px;min-height:64px;padding:8px 14px;border-radius:16px;border:2px solid #2A2C31;background:#0A0B0D;color:var(--ink);text-align:left}
+  .pfRow .pfPick.on{border-color:var(--c);background:rgba(255,194,74,.16)}
+  .pfRow .pfPick i{font-style:normal;font-size:34px}
+  .pfRow .pfPick small{display:block;font-size:13px;opacity:.75}
+  .pfRow .pfSm{font:inherit;font-size:18px;width:52px;border-radius:14px;border:1px solid #2A2C31;background:#0A0B0D;color:var(--ink)}
+  #profPanel details{background:#0A0B0D;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+  #profPanel details label{display:flex;flex-direction:column;gap:6px;font-size:14px;margin-top:8px}
+  #profPanel details label.row{flex-direction:row;align-items:center;gap:10px}
+  #profPanel input:not([type=checkbox]),#profPanel select{font:inherit;font-size:16px;padding:10px;border-radius:12px;border:1px solid var(--c-dim);background:#141518;color:var(--ink)}
+  #pfEmo{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  #pfEmo button{font-size:26px;width:48px;height:48px;border-radius:12px;border:2px solid #2A2C31;background:#141518}
+  #pfEmo button.on{border-color:var(--c)}
+  #profPanel .wide{margin-top:8px;width:100%}
   #starPanel details{background:#0A0B0D;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
   #starPanel details label{display:flex;flex-direction:column;gap:6px;font-size:14px;margin-top:8px}
   #starPanel textarea,#starPanel input{font:inherit;font-size:16px;padding:10px;border-radius:12px;border:1px solid var(--c-dim);background:#141518;color:var(--ink)}
@@ -744,7 +759,7 @@
 <div id="msgBadge" hidden>💌</div>
 <div id="nightCtl"><button id="nlBtn">💡 Light</button><button data-snd="baarish">🌧️ Baarish</button><button data-snd="lori">🎵 Lori</button></div>
 <div id="reportPanel" hidden><div class="card">
-  <div class="ah"><h3>📊 Padhaai ki report (7 din)</h3><button id="rpClose" aria-label="Band karo">✕</button></div>
+  <div class="ah"><h3 id="rpH">📊 Padhaai ki report (7 din)</h3><button id="rpClose" aria-label="Band karo">✕</button></div>
   <div class="rstats"><div><b id="rpTopics">0</b><small>topic padhe</small></div><div><b id="rpQuiz">—</b><small>quiz sahi</small></div><div><b id="rpHw">—</b><small>homework sahi</small></div><div><b id="rpStars">0</b><small>⭐ star</small></div></div>
   <div id="rpBars"></div>
   <div id="rpList"></div>
@@ -753,7 +768,7 @@
 <div id="kidCard" hidden><div class="qc"><div class="qh"><span id="kidT"></span><b id="kidS"></b><button id="kidX" aria-label="Band karo">✕</button></div><div id="kidB"></div></div></div>
 <div id="hwCard" hidden><div class="qc"><div class="qh"><span>✍️ <span id="hwTitle">Homework check</span></span><b id="hwScore"></b><button id="hwX" aria-label="Band karo">✕</button></div><div id="hwList"></div></div></div>
 <div id="starPanel" hidden><div class="card">
-  <div class="ah"><h3>⭐ Aaj ke kaam</h3><button id="stClose" aria-label="Band karo">✕</button></div>
+  <div class="ah"><h3 id="stH">⭐ Aaj ke kaam</h3><button id="stClose" aria-label="Band karo">✕</button></div>
   <div id="stToday"></div>
   <div id="stWeek"></div>
   <p id="stTotal"></p>
@@ -762,6 +777,21 @@
     <label>10 star ka inaam<input id="stReward" placeholder="jaise: Sunday ko park"></label>
     <button id="stSave" class="wide">Save</button>
   </details>
+</div></div>
+<div id="profPanel" hidden><div class="card">
+  <div class="ah"><h3>👨‍👩‍👧 Kaun hai JINI ke saath?</h3><button id="pfClose" aria-label="Band karo">✕</button></div>
+  <p class="note">Jo bachcha abhi JINI ke saath hai, uspe tap karo. Star, padhaai ka record, class, kamzor topic aur chess usi ke khaate mein jaayenge.</p>
+  <div id="pfList"></div>
+  <details id="pfAddBox"><summary id="pfAddSum">➕ Naya bachcha jodo</summary>
+    <label>Naam<input id="pfName" maxlength="20" autocomplete="off" placeholder="jaise Riya"></label>
+    <div id="pfEmo"></div>
+    <label>Class<select id="pfLevel"></select></label>
+    <label>Umar (saal)<input id="pfAge" type="number" min="2" max="25" inputmode="numeric" placeholder="jaise 8"></label>
+    <label class="row" id="pfMineRow"><input type="checkbox" id="pfMine" checked> Abhi tak ke star aur padhaai ka record isi bachche ka hai</label>
+    <button id="pfAdd" class="wide">Jodo</button>
+  </details>
+  <p class="note">Bachche ka chehra yaad ho to JINI use dekh ke apne aap profile badal deta hai. Chehra yaad karane ke liye bachcha camera ke saamne bole: "JINI, main Riya hoon, mera chehra yaad karo". Bolke bhi badal sakte ho: "JINI, ab Aarav padhega". Naam badalna ya profile mitana PIN se hota hai.</p>
+  <p id="pfMsg" class="note"></p>
 </div></div>
 <div id="msgPanel" hidden><div class="card">
   <div class="ah"><h3>💌 Ghar ke sandesh</h3><button id="msgClose" aria-label="Band karo">✕</button></div>
@@ -813,6 +843,7 @@
   <button id="bCam"><span>📷</span>Camera</button>
   <button id="bMood"><span>🎭</span>Mood</button>
   <button id="bMic"><span id="bMicI">🎤</span><b id="bMicT">Bolo</b></button>
+  <button id="bProf"><span id="bProfI">👨‍👩‍👧</span><b id="bProfT">Kaun</b></button>
   <button id="bStar"><span>⭐</span>Star</button>
   <button id="bReport"><span>📊</span>Report</button>
   <button id="bSet"><span>⚙️</span>Setting</button>
@@ -848,7 +879,7 @@
     <div id="gPeopleBox"><span>Jaan-pehchaan wale log</span><div id="gPeople"></div></div>
     <label class="row"><input type="checkbox" id="gWatch"> Camera dost: chehra aur mood pehchaano (camera on rahega, photo kahin nahi jaati)</label>
     <label class="row"><input type="checkbox" id="gYtOff"> Bachchon ke liye YouTube band (kid-safe on ho tab)</label>
-    <label>Padhne wale bachche ki class<select id="gLevel"><option value="">Pata nahi</option><option>LKG</option><option>UKG</option><option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option><option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option><option>College</option></select></label>
+    <label><span id="gLevelL">Padhne wale bachche ki class</span><select id="gLevel"><option value="">Pata nahi</option><option>LKG</option><option>UKG</option><option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option><option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option><option>College</option></select></label>
     <label>Page samjhane ki bhasha<select id="gExLang"><option value="hinglish">Hinglish (Roman)</option><option value="hindi">हिंदी (देवनागरी)</option><option value="english">English</option></select></label>
     <label>JINI ka andaaz<select id="gStyle"><option value="">Normal</option><option value="masti">Masti-khor 😄</option><option value="shaant">Shaant 😌</option><option value="gyaani">Gyaani 🤓</option></select></label>
     <label>Baatuni JINI (koi saamne chup baitha ho to khud se baat shuru kare)<select id="gChatty"><option value="zyada">Zyada (2 min)</option><option value="normal">Normal (4 min)</option><option value="kam">Kam (10 min)</option><option value="band">Band</option></select></label>
@@ -868,6 +899,7 @@
     <div class="bk"><button type="button" id="gBackup">⬇ Backup</button><label class="filebtn">⬆ Restore<input type="file" id="gRestore" accept="application/json,.json"></label><button type="button" id="gWipe">🗑 Yaadein mitao</button></div>
     <button type="button" id="gLearn" class="wideBtn">🧠 JINI ne kya seekha</button>
     <button type="button" id="gDays" class="wideBtn">🎉 Khaas din (birthday, tyohaar)</button>
+    <button type="button" id="gProf" class="wideBtn">👨‍👩‍👧 Bachchon ki alag profile</button>
     <button type="button" id="gRobot" class="wideBtn">🤖 Robot se jodo (JINI ko robot mein bhejo)</button>
     <button type="button" id="gVoices" class="wideBtn">🎙️ Apni awaaz (kahani papa/mummy ki awaaz mein)</button>
     <button type="button" id="gSongs" class="wideBtn">🎵 Mere gaane (apni library)</button>
@@ -1104,7 +1136,7 @@ var CE = (function(){
 <script>
 (() => {
 window.__JINI = {};
-const JINI_VERSION = 'v64 · 30 Dec 2026';
+const JINI_VERSION = 'v65 · 31 Dec 2026';
 document.getElementById('startVer').textContent = 'JINI ' + JINI_VERSION;
 /* =========================================================
    CANVAS + SIZING (always fills the entire screen)
@@ -2454,6 +2486,7 @@ async function identifyFace(sig){
       return sendText(`[Camera note] Saamne shayad ${label(who)} hain aur aaj unka ${bd.kind === 'birthday' ? 'BIRTHDAY' : 'ANNIVERSARY'} hai! Pehle pyaar se poochho "Aap ${who.name} ho na?". Haan kahein to bahut khushi se ${bd.kind === 'birthday' ? '"Happy Birthday"' : '"Happy Anniversary"'} bolo, ek pyaari si dua do. Phir get_messages bhi dekh lena.`); }
   }
   CAM.seen = who ? who.name : '';
+  if (who && profFace(who)) return;
   const waitingAll = [...new Set(MSGS.filter(m => !m.done).map(m => m.to))];
   if (who && who.owner && who.d < 0.05 && Date.now() - (MEM.sigAt || 0) > 3600e3){   // pakka owner: chehre ka naksha thoda sa behtar karo
     MEM.ownerSig = MEM.ownerSig.map((v, i) => +(v * 0.92 + sig[i] * 0.08).toFixed(4)); MEM.sigAt = Date.now(); saveMem(); }
@@ -2592,8 +2625,9 @@ Tumhe ye baatein yaad hain: ${MEM.facts.length ? MEM.facts.join('; ') : 'abhi ku
 Rakhe hue sandesh: ${MSGS.filter(m => !m.done).map(m => m.to).join(', ') || 'koi nahi'} (unke poochhne ya saamne aane pe get_messages).
 Tum in logon ko jaante ho: ${MEM.people.length ? MEM.people.map(p => p.name + (p.rishta ? ' (' + p.rishta + ')' : '') + (p.baat ? ': ' + p.baat : '')).join('; ') : 'abhi kisi ko nahi'}.
 ${faceStatus()}
+${profPrompt()}
 Camera se kisi naye vyakti ka pata chale to unse baat karo aur remember_person se unka naam, rishta aur ek-do baatein save karo. Kisi ko pehchaanne ka sirf andaza hota hai, isliye pehle poochh ke pakka karo.
-User koi kaam ki baat bataye (class, school, pasand, birthday, ghar wale) to remember_fact se save karo.
+User koi kaam ki baat bataye (class, school, pasand, birthday, ghar wale) to remember_fact se save karo (baat abhi wale bachche ki ho to bachche_ka:true).
 ${learnPrompt()}
 ${daysPrompt()}
 DOST BANKAR BAAT: tum user ke pakke dost ho. "[Baat shuru karo]" aaye to khud se chhoti, mazedaar baat shuru karo; jawab mile to baat aage badhao, sawaal poochho, unki baat yaad rakho.
@@ -2726,7 +2760,7 @@ const TOOLS = [{ functionDeclarations: [
   { name:'set_user_name', description:'User ka naam yaad rakho.',
     parameters:{ type:'OBJECT', properties:{ name:{ type:'STRING' } }, required:['name'] } },
   { name:'remember_fact', description:'User ke baare mein ek kaam ki baat yaad rakho, jaise "class 8 mein padhta hai".',
-    parameters:{ type:'OBJECT', properties:{ fact:{ type:'STRING' } }, required:['fact'] } },
+    parameters:{ type:'OBJECT', properties:{ fact:{ type:'STRING' }, bachche_ka:{ type:'BOOLEAN', description:'true agar baat abhi saamne wale bachche (profile) ki hai' } }, required:['fact'] } },
   { name:'get_weather', description:'Mausam laao: abhi ka temperature, haal, aur 5 din ka forecast. Mausam ke har sawaal pe pehle ye bulao.',
     parameters:{ type:'OBJECT', properties:{ city:{ type:'STRING', description:'Sirf tab jab user kisi aur shahar ka mausam poochhe' } } } },
   { name:'play_music', description:'Internet RADIO (live station, koi khaas gaana nahi chuna ja sakta). query = gaayak, mood ya genre ("arijit", "bhajan", "lofi", "bollywood"). Khaas gaana maanga ho to song mein naam do, par radio wahi gaana nahi bajata.',
@@ -2795,6 +2829,10 @@ const TOOLS = [{ functionDeclarations: [
   { name:'get_report', description:'Pichhle 7 din ki padhaai ka record: topic, quiz, homework, star.', parameters:{ type:'OBJECT', properties:{} } },
   { name:'log_study', description:'Padhaai ka record rakho: kitaab padhi (read) ya English practice (english).',
     parameters:{ type:'OBJECT', properties:{ type:{ type:'STRING', enum:['read','english','topic'] }, title:{ type:'STRING' } }, required:['type','title'] } },
+  { name:'switch_profile', description:'Abhi JINI ke saath kaun hai, woh badlo. Har bachche ki alag profile hai (star, padhai, class, chess). "main Aarav hoon", "ab Riya padhegi" -> us bachche ka naam. Bade ya mehmaan ("main papa hoon") -> "ghar".',
+    parameters:{ type:'OBJECT', properties:{ name:{ type:'STRING', description:'Bachche ka naam, ya "ghar"' } }, required:['name'] } },
+  { name:'add_profile', description:'Naye bachche ki profile banao ("Riya ki profile banao, class 3, 8 saal"). Ban ke wahi profile chalu ho jaati hai.',
+    parameters:{ type:'OBJECT', properties:{ name:{ type:'STRING' }, level:{ type:'STRING', description:'LKG, UKG, Class 1-12, College' }, age:{ type:'INTEGER' } }, required:['name'] } },
   { name:'give_star', description:'Bachche ne roz ka koi achha kaam kiya (brush, homework, padhaai, bag, paani, time pe sona) to star do.',
     parameters:{ type:'OBJECT', properties:{ task:{ type:'STRING' } }, required:['task'] } },
   { name:'leave_message', description:'Ghar ke kisi vyakti ke liye sandesh yaad rakho ("Papa ko bolna ...").',
@@ -3191,7 +3229,7 @@ function activityNow(){
 }
 function recallMsg(){
   const h = G.hist.slice(-6).map(x => (x.u ? `User: ${x.u}\n` : '') + (x.j ? `JINI: ${x.j}` : '')).join('\n');
-  return `[Yaad] Internet ki wajah se connection naya bana hai, isliye tumhe pichhli baat yaad nahi. Ye rahi abhi tak ki baatcheet:\n${h}\n${activityNow()}\nBilkul wahin se aage badho jaise kuch hua hi nahi. Namaste, parichay ya "main wapas aa gaya" mat bolo. Agar user ka koi sawal adhoora tha to usi ka jawab do; warna chup raho aur sunte raho.`;
+  return `[Yaad] Internet ki wajah se connection naya bana hai, isliye tumhe pichhli baat yaad nahi. Ye rahi abhi tak ki baatcheet:\n${h}\n${PROF.list.length ? profLine() + '\n' : ''}${activityNow()}\nBilkul wahin se aage badho jaise kuch hua hi nahi. Namaste, parichay ya "main wapas aa gaya" mat bolo. Agar user ka koi sawal adhoora tha to usi ka jawab do; warna chup raho aur sunte raho.`;
 }
 // JINI jawab soch raha ho to dikhao (bachcha bore na ho, samjhe ki kaam chal raha hai)
 setInterval(() => {
@@ -3367,6 +3405,7 @@ async function handleTools_(calls){
         saveMem(); setMood('hasna', 1800);
         res = { ok:true, chehra_yaad: !!(p.sig || p.emb), note: p.emb && p.emb.length ? '' : 'Pakki pehchaan ke liye learn_face (woh akele saamne aayein) karwa sakte ho.' };
       }
+      else if (c.name === 'remember_fact' && a.fact && a.bachche_ka && profCur()) res = profFact(a.fact);
       else if (c.name === 'remember_fact' && a.fact){
         const f = String(a.fact).trim().slice(0, 160);
         if (!MEM.facts.includes(f)){ MEM.facts.push(f); if (MEM.facts.length > 40) MEM.facts.shift(); saveMem(); }
@@ -3390,6 +3429,8 @@ async function handleTools_(calls){
       else if (c.name === 'get_report') res = { ok:true, ...weekSummary() };
       else if (c.name === 'log_study'){ logStudy(['read','english','topic'].includes(a.type) ? a.type : 'topic', a.title); }
       else if (c.name === 'give_star') res = giveStar(a.task);
+      else if (c.name === 'switch_profile') res = profSwitchByName(a.name);
+      else if (c.name === 'add_profile') res = profAdd(a, null, 'tool');
       else if (c.name === 'leave_message') res = leaveMessage(a);
       else if (c.name === 'get_messages'){ const m = takeMessages(a.for_name); res = m.length ? { ok:true, sandesh:m } : { ok:true, sandesh:[], note:'koi sandesh nahi' }; }
       else if (c.name === 'night_sound'){
@@ -4502,7 +4543,7 @@ document.getElementById('pinOk').onclick = async () => {
 document.getElementById('pinIn').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('pinOk').click(); });
 document.getElementById('pinCancel').onclick = () => { document.getElementById('pinGate').hidden = true; PIN.cb = null; };
 function backupData(){
-  return { app:'JINI', v:1, at:new Date().toISOString(), mem:MEM, alarms:ALM, dawai:DLOG, learn:LRN, days:DAYS, born: LS.get('jini_born', ''),
+  return { app:'JINI', v:1, at:new Date().toISOString(), mem:MEM, alarms:ALM, dawai:DLOG, learn:LRN, days:DAYS, born: LS.get('jini_born', ''), profiles: profBackup(),
            settings:{ voice:cfg.voice, model:cfg.model, accent:cfg.accent, city:cfg.city, autoSleep:cfg.autoSleep, half:cfg.half, kidSafe:cfg.kidSafe } };
 }
 document.getElementById('gBackup').onclick = () => {
@@ -4523,6 +4564,7 @@ document.getElementById('gRestore').onchange = async e => {
     if (Array.isArray(d.dawai)){ DLOG.length = 0; d.dawai.forEach(x => DLOG.push(x)); saveDlog(); }
     if (Array.isArray(d.days)){ DAYS.length = 0; d.days.forEach(x => { if (x && x.who && (x.md || x.date)) DAYS.push(x); }); saveDays(); }
     if (d.born && /^\d+$/.test(d.born)) LS.set('jini_born', d.born);
+    if (d.profiles) profRestore(d.profiles);
     if (d.learn && typeof d.learn === 'object'){ ['lessons','sleep','wake','weak','wakeAlt'].forEach(k => { if (Array.isArray(d.learn[k])) LRN[k] = d.learn[k]; }); if (d.learn.use) LRN.use = d.learn.use; saveLrn(); }
     document.getElementById('gsetMsg').textContent = '✓ Backup wapas aa gaya.'; openSettingsRaw('✓ Backup wapas aa gaya.');
   } catch(err){ document.getElementById('gsetMsg').textContent = 'Restore nahi hua: ' + (err.message || err); }
@@ -4568,6 +4610,7 @@ function weekSummary(){
   };
 }
 function renderReport(){
+  { const pc = profCur(); document.getElementById('rpH').textContent = pc ? '📊 ' + pc.name + ' ki report (7 din)' : '📊 Padhaai ki report (7 din)'; }
   const days = [...Array(7).keys()].map(i => dayKey(Date.now() - (6 - i) * 864e5));
   const per = days.map(d => {
     const L = STUDY.filter(x => x.d === d);
@@ -4652,6 +4695,7 @@ function giveStar(task){
 }
 function renderStars(){
   const el = document.getElementById('stToday'); if (!el) return;
+  { const pc = profCur(); document.getElementById('stH').textContent = pc ? '⭐ ' + pc.name + ' ke aaj ke kaam' : '⭐ Aaj ke kaam'; }
   const today = STARS.days[dayKey()] || {};
   el.textContent = '';
   STARS.tasks.forEach(t => {
@@ -5968,6 +6012,240 @@ function rbAction(a){
 }
 try { const d = JSON.parse(LS.get('jini_robot', 'null')); if (d){ RBT.mirror = d.mirror !== false; RBT.broker = d.broker || 0; if (d.code) setTimeout(() => rbConnect(d.code).catch(() => {}), 2500); } } catch(_){}
 
+/* =========================================================
+   HAR BACHCHE KI ALAG PROFILE: star, padhaai ka record, class, kamzor topic, chess aur pasand alag-alag.
+   Sab kuch sirf isi iPad pe. Badalna: 👨‍👩‍👧 button, bolke ("main Riya hoon"), ya chehra pakka pehchaan mein aaye to apne aap.
+   "Ghar" = koi bachcha nahi chuna (bade / mehmaan); uska bhi apna khaata hai.
+   ========================================================= */
+const PROF = (() => { let v = {}; try { v = JSON.parse(LS.get('jini_profiles', '{}')) || {}; } catch(_){}
+  return { list: Array.isArray(v.list) ? v.list.filter(p => p && p.id && p.name) : [], active: v.active || '', at: 0, emo: '👧', edit: '' }; })();
+if (PROF.active && !PROF.list.some(p => p.id === PROF.active)) PROF.active = '';
+const PROF_EMO = ['👧','👦','🧒','👶','👩','🧑','🦁','🐼','🐯','🦄','🚀','⚽'];
+const PROF_MAX = 8;
+const profSave = () => LS.set('jini_profiles', JSON.stringify({ list: PROF.list, active: PROF.active }));
+const profCur = () => PROF.list.find(p => p.id === PROF.active) || null;
+const profKey = id => 'jini_p_' + (id || '_ghar');
+const profNames = () => PROF.list.map(p => p.name).join(', ');
+function profFind(name){
+  const n = normT(name); if (!n) return null;
+  return PROF.list.find(p => normT(p.name) === n)
+      || PROF.list.find(p => { const m = normT(p.name); return n.split(' ').includes(m) || m.split(' ')[0] === n; }) || null;
+}
+function profSnap(){
+  return { stars: { tasks: STARS.tasks.slice(), days: STARS.days, reward: STARS.reward }, study: STUDY.slice(), level: cfg.level,
+           weak: LRN.weak.slice(), chess: LS.get('jini_chess', '') };
+}
+function profApply(d){
+  d = d || {}; const st = d.stars || {};
+  STARS.days = st.days && typeof st.days === 'object' ? st.days : {};
+  if (Array.isArray(st.tasks) && st.tasks.length) STARS.tasks = st.tasks;          // naye bachche ko pichhle wale kaam hi milte hain
+  if (typeof st.reward === 'string') STARS.reward = st.reward;
+  saveStars();
+  STUDY.length = 0; (Array.isArray(d.study) ? d.study : []).forEach(x => STUDY.push(x)); LS.set('jini_study', JSON.stringify(STUDY));
+  LRN.weak.length = 0; (Array.isArray(d.weak) ? d.weak : []).forEach(x => LRN.weak.push(x)); saveLrn();
+  try { if (d.chess) localStorage.setItem('jini_chess', d.chess); else localStorage.removeItem('jini_chess'); } catch(_){}
+  CH.s = null; CH.moves = []; CH.over = null;                                    // chess agli baar isi bachche ka khel kholega
+  const pc = profCur();
+  cfg.level = (pc ? pc.level : d.level) || ''; LS.set('jini_level', cfg.level);
+}
+function profStars(id){                                                            // kisi bhi profile ke kul star (panel ke liye)
+  if (id === PROF.active) return starTotal();
+  try { const d = JSON.parse(LS.get(profKey(id), 'null')); return d && d.stars ? Object.values(d.stars.days || {}).reduce((a, v) => a + Object.keys(v).length, 0) : 0; } catch(_){ return 0; }
+}
+function profInfo(){
+  const p = profCur(), today = Object.keys(STARS.days[dayKey()] || {}).length;
+  const weak = LRN.weak.slice().sort((a, b) => (b.miss || 0) - (a.miss || 0)).slice(0, 3).map(w => w.t);
+  return p ? { kaun: p.name, class: p.level || 'pata nahi', umar: p.age || null, star_kul: starTotal(), star_aaj: today, kamzor_topic: weak, pasand: (p.facts || []).slice(-6) }
+           : { kaun: 'ghar (koi bachcha nahi chuna)', bachche: profNames() };
+}
+function profLine(){
+  const p = profCur();
+  if (!p) return PROF.list.length ? `Abhi koi bachcha nahi chuna ("ghar" khaata: bade ya mehmaan). Ghar ke bachche: ${profNames()}.` : '';
+  const i = profInfo();
+  const bits = [p.age ? p.age + ' saal' : '', p.level].filter(Boolean).join(', ');
+  return `Abhi JINI ke saath ${p.name} hai${bits ? ' (' + bits + ')' : ''}`
+    + `. Star: ${i.star_kul} (aaj ${i.star_aaj}).` + (i.kamzor_topic.length ? ` Kamzor topic: ${i.kamzor_topic.join(', ')}.` : '')
+    + (i.pasand.length ? ` ${p.name} ki baatein: ${i.pasand.join('; ')}.` : '') + ` Star, padhaai, quiz, homework aur chess ab ${p.name} ke khaate mein jaayenge; padhaao uski class ke hisaab se.`;
+}
+function profPrompt(){
+  if (!PROF.list.length) return 'Ghar mein ek se zyada bachche JINI use karein to add_profile se har bachche ki alag profile ban sakti hai (star, padhaai, class alag).';
+  return `GHAR KE BACHCHE (har ek ki alag profile): ${PROF.list.map(p => p.name + (p.level ? ' (' + p.level + ')' : '')).join(', ')}.
+${profLine()}
+"main Aarav hoon", "ab Riya padhegi", "Riya ki baari" -> switch_profile (naam). Bade ya mehmaan ("main papa hoon") -> switch_profile ghar.
+Star dena, class, quiz, homework ya chess shuru karna ho aur abhi "ghar" khaata ho par saamne bachcha lag raha ho, to ek baar poochho "kaun hai: ${profNames()}?".
+"[Profile]" sandesh = profile badli: sirf ek chhoti line. Naya bachcha -> add_profile. Profile mitana ya naam badalna sirf bade Settings se (PIN) karte hain.`;
+}
+function profSwitch(id, how = 'haath'){
+  id = id || '';
+  if (id && !PROF.list.some(p => p.id === id)) return { ok:false, error:'aisi profile nahi hai' };
+  if (id === PROF.active) return { ok:true, pehle_se:true, ...profInfo() };
+  if (S.mode === 'chess'){ try { chSave(); } catch(_){} setMode('face'); }
+  try { localStorage.setItem(profKey(PROF.active), JSON.stringify(profSnap())); }
+  catch(_){ return { ok:false, error:'iPad mein jagah kam hai, profile save nahi hui' }; }
+  let d = null; try { d = JSON.parse(LS.get(profKey(id), 'null')); } catch(_){}
+  PROF.active = id; PROF.at = Date.now();
+  profApply(d);
+  const p = profCur(); if (p) p.seen = Date.now();
+  profSave(); profUI();
+  showSub(p ? p.emoji + ' Ab ' + p.name + ' ki baari' : '🏠 Ghar ka khaata', 2500);
+  try { rbSend && RBT.connected && rbSend({ t:'banner', text: p ? p.name : 'JINI', ms: 2500 }); } catch(_){}
+  if (G.ready && how !== 'tool'){
+    const msgs = p ? pendingFor(p.name).length : 0;
+    sendText(`[Profile] ${how === 'chehra' ? 'Chehre se lagta hai saamne ' + (p ? p.name : 'koi') + ' hai (pakka nahi), isliye profile badli. ' : 'Profile badli. '}${profLine() || 'Ab ghar ka khaata.'}`
+      + (msgs ? ` ${p.name} ke liye ${msgs} sandesh rakha hai: pakka karke get_messages.` : '')
+      + (how === 'chehra' ? ` Naam leke ek line mein hello bolo; galat ho to bachcha bata dega.` : ' Sirf ek chhoti line bolo.'));
+  }
+  return { ok:true, ...profInfo() };
+}
+function profSwitchByName(name){
+  const n = normT(name);
+  if (!n || /^(ghar|ghar wale|bade|bada|koi nahi|none|mehmaan|guest|papa|mummy|mumma|maa|dada|dadi|nana|nani)$/.test(n)) return profSwitch('', 'tool');
+  const p = profFind(name);
+  if (!p) return { ok:false, error: PROF.list.length ? `"${name}" naam ki profile nahi. Profile hain: ${profNames()}. Naya bachcha ho to add_profile.` : 'Abhi koi profile nahi bani. add_profile se banao.' };
+  return profSwitch(p.id, 'tool');
+}
+function profLevel(l){
+  if (!l) return '';
+  return LEVELS.find(x => x.toLowerCase() === String(l).toLowerCase()) || (/^\d+$/.test(String(l)) && +l >= 1 && +l <= 12 ? 'Class ' + (+l) : '')
+      || LEVELS.find(x => normT(x).replace(/\s/g, '') === normT(l).replace(/\s|th|st|nd|rd/g, '').replace(/^(\d+)$/, 'class$1')) || '';
+}
+function profAdd(a, takeOver, how = 'haath'){
+  const name = String(a.name || '').replace(/[^\p{L}\p{N} .'-]/gu, '').trim().slice(0, 20);
+  if (name.length < 2) return { ok:false, error:'naam chahiye' };
+  if (profFind(name) && normT(profFind(name).name) === normT(name)) return { ok:false, error: name + ' ki profile pehle se hai. Badalni ho to switch_profile.' };
+  if (PROF.list.length >= PROF_MAX) return { ok:false, error:'zyada se zyada ' + PROF_MAX + ' profile' };
+  const age = parseInt(a.age, 10);
+  const p = { id: 'k' + Date.now().toString(36), name, emoji: PROF_EMO.includes(a.emoji) ? a.emoji : PROF_EMO[PROF.list.length % 2],
+              level: profLevel(a.level), age: age >= 2 && age <= 25 ? age : null, facts: [], made: Date.now() };
+  const first = !PROF.list.length;
+  if (takeOver == null) takeOver = first;            // pehla bachcha: ab tak ka record usi ka maana jaata hai
+  PROF.list.push(p);
+  if (takeOver && !PROF.active){                      // record wahi rehta hai, bas ab is bachche ke naam
+    PROF.active = p.id; PROF.at = Date.now();
+    if (p.level){ cfg.level = p.level; LS.set('jini_level', p.level); } else p.level = cfg.level || '';
+    profSave(); profUI();
+    if (G.ready && how !== 'tool') sendText(`[Profile] ${p.name} ki profile bani aur chalu hai. ${profLine()} Ek line mein khushi se ${p.name} ka swagat karo.`);
+    return { ok:true, bani: p.name, note: first ? `Ab tak ke star aur padhaai ka record ${p.name} ke naam ho gaya.` : '', ...profInfo() };
+  }
+  profSave();
+  const r = profSwitch(p.id, how === 'tool' ? 'tool' : 'naya');
+  return { ...r, bani: p.name };
+}
+function profFact(f){
+  const p = profCur(); if (!p) return { ok:false };
+  f = String(f).trim().slice(0, 140); p.facts = p.facts || [];
+  if (!p.facts.includes(f)){ p.facts.push(f); if (p.facts.length > 20) p.facts.shift(); profSave(); }
+  return { ok:true, kiska: p.name };
+}
+function profDelete(id){
+  const p = PROF.list.find(x => x.id === id); if (!p) return;
+  if (PROF.active === id) profSwitch('', 'chup');
+  PROF.list = PROF.list.filter(x => x.id !== id);
+  try { localStorage.removeItem(profKey(id)); } catch(_){}
+  profSave(); profUI();
+}
+// Chehra pakka pehchaana gaya aur woh kisi bachche ki profile hai: khel/class ke beech nahi, aur haath se badalne ke 10 min tak nahi
+function profFace(who){
+  const p = profFind(who.name);
+  if (!p || p.id === PROF.active || who.sure !== true) return false;
+  if (Date.now() - PROF.at < 10*60e3 || CL.on || KID.on || S.mode === 'chess' || S.mode === 'night') return false;
+  profSwitch(p.id, 'chehra'); return true;
+}
+function profBackup(){
+  const data = {};
+  try { data[profKey(PROF.active)] = profSnap(); } catch(_){}
+  ['', ...PROF.list.map(p => p.id)].forEach(id => { const k = profKey(id); if (!data[k]){ try { const d = JSON.parse(LS.get(k, 'null')); if (d) data[k] = d; } catch(_){} } });
+  return { list: PROF.list, active: PROF.active, data };
+}
+function profRestore(b){
+  if (!b || !Array.isArray(b.list)) return;
+  PROF.list = b.list.filter(p => p && p.id && p.name).slice(0, PROF_MAX);
+  PROF.active = PROF.list.some(p => p.id === b.active) ? b.active : '';
+  Object.entries(b.data || {}).forEach(([k, v]) => { if (/^jini_p_[\w]+$/.test(k) && v) LS.set(k, JSON.stringify(v)); });
+  let d = null; try { d = JSON.parse(LS.get(profKey(PROF.active), 'null')); } catch(_){}
+  if (d) profApply(d);
+  profSave(); profUI();
+}
+// ---- panel ----
+function profUI(){
+  const pc = profCur();
+  const bi = document.getElementById('bProfI'), bt = document.getElementById('bProfT');
+  if (bi){ bi.textContent = pc ? pc.emoji : '👨‍👩‍👧'; bt.textContent = pc ? pc.name : (PROF.list.length ? 'Ghar' : 'Kaun'); }
+  if (!document.getElementById('profPanel').hidden) profRender();
+}
+function profRender(){
+  const list = document.getElementById('pfList'); list.textContent = '';
+  const row = (id, emoji, title, sub, on) => {
+    const r = document.createElement('div'); r.className = 'pfRow';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pfPick' + (on ? ' on' : '');
+    const i = document.createElement('i'); i.textContent = emoji;
+    const t = document.createElement('span'); t.textContent = title; const sm = document.createElement('small'); sm.textContent = sub; t.appendChild(sm);
+    b.append(i, t); b.onclick = () => { profSwitch(id); document.getElementById('profPanel').hidden = true; };
+    r.appendChild(b); list.appendChild(r); return r;
+  };
+  PROF.list.forEach(p => {
+    const fe = MEM.people.find(x => normT(x.name) === normT(p.name));
+    const face = fe && ((fe.fe && fe.fe.length) || (fe.emb && fe.emb.length)) ? '🙂 chehra yaad' : '🙂 chehra yaad nahi';
+    const r = row(p.id, p.emoji, p.name + (p.id === PROF.active ? '  ✓' : ''), [p.level, p.age ? p.age + ' saal' : '', '⭐ ' + profStars(p.id), face].filter(Boolean).join(' · '), p.id === PROF.active);
+    const e = document.createElement('button'); e.type = 'button'; e.className = 'pfSm'; e.textContent = '✏️'; e.setAttribute('aria-label', p.name + ' badlo');
+    e.onclick = () => withPin(() => { document.getElementById('profPanel').hidden = false; profForm(p); });
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'pfSm'; x.textContent = '🗑'; x.setAttribute('aria-label', p.name + ' mitao');
+    let arm = 0;
+    x.onclick = () => withPin(() => {
+      document.getElementById('profPanel').hidden = false;
+      if (Date.now() - arm > 4000){ arm = Date.now(); document.getElementById('pfMsg').textContent = `${p.name} ki profile aur uske star/padhaai ka record mit jaayega. Pakka ho to 🗑 dobara dabao.`; return; }
+      profDelete(p.id); document.getElementById('pfMsg').textContent = '✓ ' + p.name + ' ki profile hata di.';
+    });
+    r.append(e, x);
+  });
+  row('', '🏠', 'Ghar wale / bade' + (!PROF.active ? '  ✓' : ''), PROF.list.length ? 'koi bachcha nahi · ⭐ ' + profStars('') : 'abhi sab isi khaate mein hai', !PROF.active);
+  document.getElementById('pfMineRow').hidden = !!(PROF.list.length || PROF.edit);
+}
+function profForm(p){
+  PROF.edit = p ? p.id : '';
+  document.getElementById('pfAddBox').open = true;
+  document.getElementById('pfAddSum').textContent = p ? '✏️ ' + p.name + ' ki profile badlo' : '➕ Naya bachcha jodo';
+  document.getElementById('pfName').value = p ? p.name : '';
+  document.getElementById('pfLevel').value = p ? (p.level || '') : '';
+  document.getElementById('pfAge').value = p && p.age ? p.age : '';
+  document.getElementById('pfAdd').textContent = p ? 'Save' : 'Jodo';
+  PROF.emo = p ? p.emoji : PROF_EMO[PROF.list.length % 2]; profEmoUI(); profRender();
+}
+function profEmoUI(){
+  const box = document.getElementById('pfEmo'); box.textContent = '';
+  PROF_EMO.forEach(e => { const b = document.createElement('button'); b.type = 'button'; b.textContent = e; b.className = e === PROF.emo ? 'on' : '';
+    b.onclick = () => { PROF.emo = e; profEmoUI(); }; box.appendChild(b); });
+}
+function openProf(){
+  const sel = document.getElementById('pfLevel');
+  if (!sel.options.length){ const o = document.createElement('option'); o.value = ''; o.textContent = 'Pata nahi'; sel.appendChild(o);
+    LEVELS.forEach(l => { const x = document.createElement('option'); x.value = l; x.textContent = l; sel.appendChild(x); }); }
+  document.getElementById('pfMsg').textContent = '';
+  profForm(null); document.getElementById('pfAddBox').open = !PROF.list.length;
+  document.getElementById('profPanel').hidden = false; profRender();
+}
+document.getElementById('bProf').onclick = () => openProf();
+document.getElementById('gProf').onclick = () => { document.getElementById('gset').hidden = true; openProf(); };
+document.getElementById('pfClose').onclick = () => { document.getElementById('profPanel').hidden = true; };
+document.getElementById('pfAdd').onclick = () => {
+  const msg = document.getElementById('pfMsg'), name = document.getElementById('pfName').value;
+  const level = document.getElementById('pfLevel').value, age = document.getElementById('pfAge').value;
+  if (PROF.edit){
+    const p = PROF.list.find(x => x.id === PROF.edit); if (!p) return;
+    const nn = String(name).replace(/[^\p{L}\p{N} .'-]/gu, '').trim().slice(0, 20);
+    if (nn.length < 2){ msg.textContent = 'Naam likho.'; return; }
+    const clash = PROF.list.find(x => x.id !== p.id && normT(x.name) === normT(nn)); if (clash){ msg.textContent = nn + ' naam pehle se hai.'; return; }
+    p.name = nn; p.level = level; p.emoji = PROF.emo; const ag = parseInt(age, 10); p.age = ag >= 2 && ag <= 25 ? ag : null;
+    if (p.id === PROF.active){ cfg.level = level; LS.set('jini_level', level); }
+    profSave(); profForm(null); document.getElementById('pfAddBox').open = false; profUI(); msg.textContent = '✓ Save ho gaya.'; return;
+  }
+  const r = profAdd({ name, level, age, emoji: PROF.emo }, PROF.list.length ? false : document.getElementById('pfMine').checked);
+  if (!r.ok){ msg.textContent = r.error || 'Nahi bana.'; return; }
+  profForm(null); document.getElementById('pfAddBox').open = false; profRender();
+  msg.textContent = '✓ ' + r.bani + ' ki profile ban gayi aur chalu hai.' + (r.note ? ' ' + r.note : '');
+};
+profUI();
+
 function faceStatus(){
   if (FR3.sess || hasFe()){
     const own3 = MEM.ownerFe && MEM.ownerFe.length ? '✓' : '✗ (naya pehchaan system: mauka dekh ke poochho "Kya main aapka chehra naye tareeke se yaad kar loon? Sir dheere-dheere ghumana hoga, 15 second" — haan kahein to learn_face)';
@@ -6853,7 +7131,7 @@ function pageNav(a){
 function setLevel(l){
   const k = LEVELS.find(x => x.toLowerCase() === String(l || '').toLowerCase()) || (/^\d+$/.test(String(l)) ? 'Class ' + l : null);
   if (!k || !LEVELS.includes(k)) return { ok:false, error:'level: LKG, UKG, Class 1-12, College' };
-  cfg.level = k; LS.set('jini_level', k); return { ok:true, level:k };
+  cfg.level = k; LS.set('jini_level', k); const pc = profCur(); if (pc){ pc.level = k; profSave(); profUI(); } return { ok:true, level:k };
 }
 document.getElementById('pxClose').onclick = () => pxClose();
 document.getElementById('pxNext').onclick = () => pxGo(PX.i + 1);
@@ -6969,7 +7247,7 @@ function openSettingsRaw(msg){
   document.getElementById('gKid').checked = cfg.kidSafe;
   document.getElementById('gChatty').value = cfg.chatty;
   document.getElementById('gStyle').value = cfg.style;
-  document.getElementById('gLevel').value = cfg.level;
+  document.getElementById('gLevel').value = cfg.level; { const pc = profCur(); document.getElementById('gLevelL').textContent = pc ? pc.name + ' ki class' : 'Padhne wale bachche ki class'; }
   document.getElementById('gExLang').value = cfg.explainLang;
   document.getElementById('gYtOff').checked = cfg.ytOff;
   document.getElementById('gPin').value = ''; document.getElementById('gPinOff').checked = false;
@@ -7001,7 +7279,7 @@ document.getElementById('gSave').onclick = () => {
   cfg.kidSafe = document.getElementById('gKid').checked; LS.set('jini_kid', cfg.kidSafe ? '1' : '0');
   cfg.chatty = document.getElementById('gChatty').value; LS.set('jini_chatty', cfg.chatty);
   cfg.style = document.getElementById('gStyle').value; LS.set('jini_style', cfg.style);
-  cfg.level = document.getElementById('gLevel').value; LS.set('jini_level', cfg.level);
+  cfg.level = document.getElementById('gLevel').value; LS.set('jini_level', cfg.level); { const pc = profCur(); if (pc){ pc.level = cfg.level; profSave(); profUI(); } }
   cfg.explainLang = document.getElementById('gExLang').value; LS.set('jini_exlang', cfg.explainLang);
   cfg.ytOff = document.getElementById('gYtOff').checked; LS.set('jini_ytoff', cfg.ytOff ? '1' : '0'); CHAT.quietUntil = 0; CHAT.ignored = 0;
   cfg.tokenUrl = document.getElementById('gTokUrl').value.trim(); LS.set('jini_tok_url', cfg.tokenUrl);
@@ -7055,7 +7333,7 @@ document.getElementById('go').onclick = async () => {
   else setTimeout(() => speak('Namaste! Main JINI hoon.', 'hasna'), 700);
 };
 
-window.__JINI = {RBT, rbConnect, rbAction, rbOpen, chQuit, CHESS_STOP, CH, CE, chessTool, chTap, chRender, FR3, loadFR3, cropFace, embedImg, cosS, fr3Identify, learnFace3, fivePts, faceQuality, sharpness, packFe, unpackFe, svgRepair, storyPic, VOICE, TOTA, totaOn, speakAs, ttsBuffer, recWav, recallMsg, activityNow, STORY, storyScene, KID, kidVoice, KID_STOP, TCH, touchReact, faceGeo, KID, MR, TT, heardNums, startRace, startTTT, checkWriting, kidClose, AWAKE, keepAwake, HG, watchGap, drawMood, GROOVE, CL, clStep, clTurnDone, clAudioStart, clHear, tapFix, onLiveClose, PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
+window.__JINI = {PROF, profSwitch, profSwitchByName, profAdd, profFace, profBackup, profRestore, profLine, profPrompt, profCur, STARS, starTotal, renderStars, backupData, logStudy, weekSummary, RBT, rbConnect, rbAction, rbOpen, chQuit, CHESS_STOP, CH, CE, chessTool, chTap, chRender, FR3, loadFR3, cropFace, embedImg, cosS, fr3Identify, learnFace3, fivePts, faceQuality, sharpness, packFe, unpackFe, svgRepair, storyPic, VOICE, TOTA, totaOn, speakAs, ttsBuffer, recWav, recallMsg, activityNow, STORY, storyScene, KID, kidVoice, KID_STOP, TCH, touchReact, faceGeo, KID, MR, TT, heardNums, startRace, startTTT, checkWriting, kidClose, AWAKE, keepAwake, HG, watchGap, drawMood, GROOVE, CL, clStep, clTurnDone, clAudioStart, clHear, tapFix, onLiveClose, PX, readPage, pxGo, pageNav, setLevel, geminiGen, addSongs, findSongs, playMySong, playSongId, songMeta, whoIsSmart, YT, playYouTube, ytLoad, learnFace, matchEmb, addEmb, eDist, hasEmb, faceStatus, DAYS, PARTY, eventsOn, upcoming, addSpecialDay, removeSpecialDay, celebrate, personaPrompt, daysPrompt, jiniBorn, CHAT, chatAllowed, setChatty, readEmotion, onEmotion, emoContextOnSpeak, SPEC, MUS, playStation, stopMusic, LRN, learnLesson, markWeak, reviseDone, noteSleep, noteWake, habitText, learnPrompt, isWake, noteWakeMiss, noteTapWake, noteReply, sysPrompt, onServer, WAKE, parseSleepAlarm, handleSleepAlarm, S, setMode, setMood, G, handleCommand, WAKE, MEM, onGuest, faceSig, sigDist, curModel, ALM, addAlarm, cfg, fetchToken, chalkify, svgSafe, giveStar, STUDY, MSGS, soundPlay, soundStop, nightLight, takeMessages, NL, identifyFace, whoIs, pendingFor, CAM, AC, acOpen, acClose, showLensCard, takePhoto, openGallery, smileTick};
 requestAnimationFrame(frame);
 })();
 </script>
